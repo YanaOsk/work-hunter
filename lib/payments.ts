@@ -91,9 +91,10 @@ export async function verifyAndActivate(orderId: string): Promise<"paid" | "pend
   await saveSubscription(order.userEmail, order.userName, order.plan);
 
   const plan = PLANS[order.plan];
+  const expiryDate = plan.renewalDays ? new Date(Date.now() + plan.renewalDays * 24 * 3600 * 1000) : null;
   const priceStr = `${plan.displayPrice}${plan.per ? ` ${plan.per}` : ""}`;
   await Promise.allSettled([
-    sendPurchaseConfirmationEmail(order.userEmail, order.userName, plan),
+    sendPurchaseConfirmationEmail(order.userEmail, order.userName, plan, expiryDate),
     sendAdminPurchaseNotificationEmail(
       order.userName || order.userEmail,
       order.userEmail,

@@ -104,82 +104,104 @@ export async function sendAdminPurchaseNotificationEmail(
   });
 }
 
+function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+}
+
+/** מייל "ברוכים הבאים" אחרי רכישת מנוי — בצבעי האתר (אושר ע"י יאנה, 24.12.2026). */
+export function buildWelcomeEmailHtml(opts: {
+  name: string;
+  plan: Plan;
+  expiryDate: Date | null;
+  appUrl: string;
+}): string {
+  const firstName = escapeHtml((opts.name || "").trim().split(/\s+/)[0] || "");
+  const { plan } = opts;
+  const planLine = `${plan.nameHe} · ${plan.displayPrice}`;
+  const expiry = opts.expiryDate
+    ? opts.expiryDate.toLocaleDateString("he-IL", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Jerusalem" }).replace(/\//g, ".")
+    : "ללא הגבלה";
+  const service = (icon: string, title: string, desc: string, last = false) => `
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:${last ? 6 : 14}px"><tr>
+          <td style="width:44px;vertical-align:top"><div style="width:40px;height:40px;border-radius:12px;background:#eef0fc;text-align:center;line-height:40px;font-size:19px">${icon}</div></td>
+          <td style="padding-right:12px;vertical-align:top">
+            <div style="color:#1c1d33;font-size:16px;font-weight:700">${title}</div>
+            <div style="color:#5d6079;font-size:14px;line-height:1.6">${desc}</div>
+          </td>
+        </tr></table>`;
+
+  return `<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>
+<body style="margin:0;padding:0;background:#e9ebf7;font-family:Heebo,'Segoe UI',Arial,sans-serif;direction:rtl">
+<div style="max-width:600px;margin:0 auto;padding:28px 14px 36px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #dfe2f2;direction:rtl;text-align:right">
+    <tr>
+      <td style="background:#5e6ad2;background-image:linear-gradient(135deg,#5e6ad2 0%,#7b6fe0 100%);padding:32px 28px 30px">
+        <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+          <td style="width:40px;height:40px;background:rgba(255,255,255,0.18);border-radius:12px;text-align:center;vertical-align:middle;color:#ffffff;font-size:20px;font-weight:800">W</td>
+          <td style="padding-right:10px;color:#ffffff;font-size:17px;font-weight:700;letter-spacing:.2px">Work Hunter</td>
+        </tr></table>
+        <h1 style="margin:26px 0 8px;color:#ffffff;font-size:26px;line-height:1.3;font-weight:800">ברוכים הבאים ל-Work Hunter${firstName ? `, ${firstName}` : ""}!</h1>
+        <p style="margin:0;color:rgba(255,255,255,0.88);font-size:16px;line-height:1.6">התשלום התקבל והמסלול שלכם פעיל. מהיום תוכלו ליהנות מכל השירותים באתר, בלי הגבלה.</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:24px 28px 4px">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef0fc;border-radius:14px">
+          <tr>
+            <td style="padding:16px 18px">
+              <div style="color:#5d6079;font-size:12px;font-weight:700;letter-spacing:.5px">המסלול שלכם</div>
+              <div style="color:#1c1d33;font-size:20px;font-weight:800;margin-top:2px">${planLine}</div>
+            </td>
+            <td style="padding:16px 18px;text-align:left">
+              <div style="color:#5d6079;font-size:12px;font-weight:700;letter-spacing:.5px">פעיל עד</div>
+              <div style="color:#4651b8;font-size:17px;font-weight:700;margin-top:2px">${expiry}</div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:22px 28px 6px">
+        <div style="color:#1c1d33;font-size:17px;font-weight:800;margin-bottom:14px">מה מחכה לכם באתר</div>
+        ${service("🧭", "ייעוץ תעסוקתי", "אבחון אישיות (MBTI ו-Holland), כיוון מקצועי שמתאים לכם, יועץ קריירה בצ'אט בלי הגבלה וראיון עבודה מדומה.")}
+        ${service("🔍", "חיפוש עבודה", "הסקאוט מחפש בשבילכם משרות שמתאימות לכם ולתנאים שלכם, ואת כל ההגשות עוקבים במקום אחד.")}
+        ${service("📄", "בניית קורות חיים", "בנייה עם AI ב-20 תבניות, שדרוג וציון ATS, תרגום בין עברית לאנגלית, מכתב מקדים והורדה ל-PDF.", true)}
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:18px 28px 26px;text-align:center">
+        <a href="${opts.appUrl}/profile" style="display:inline-block;background:#5e6ad2;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none;padding:14px 34px;border-radius:12px">לאזור האישי שלי</a>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:0 28px 26px">
+        <div style="border-top:1px solid #dfe2f2;padding-top:16px;color:#5d6079;font-size:13px;line-height:1.7">
+          הקבלה על התשלום נשלחה אליכם במייל נפרד מ-Morning (חשבונית ירוקה).<br>
+          המסלול חד-פעמי ולא מתחדש אוטומטית.<br>
+          שאלות? כתבו לנו ל-yanaoskin35@gmail.com
+        </div>
+      </td>
+    </tr>
+  </table>
+  <p style="text-align:center;color:#8a8da6;font-size:12px;margin:14px 0 0">© 2026 Work Hunter · עבודה שמתאימה לחיים שלכם</p>
+</div>
+</body></html>`;
+}
+
 export async function sendPurchaseConfirmationEmail(
   toEmail: string,
   toName: string,
   plan: Plan,
+  expiryDate: Date | null = null,
 ): Promise<void> {
-  const firstName = toName?.split(" ")[0] ?? "";
-  const priceStr =
-    plan.price === 0 ? "חינם" : `${plan.displayPrice}${plan.per ? ` ${plan.per}` : ""}`;
-
-  const featuresHtml = plan.featuresHe
-    .map(
-      (f) => `<tr><td style="padding:7px 0;color:rgba(240,240,245,0.85);font-size:15px">
-        <span style="color:#10b981;margin-left:10px;font-weight:700">✓</span>${f}
-      </td></tr>`,
-    )
-    .join("");
-
-  const appUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
-
-  const html = `<!DOCTYPE html>
-<html dir="rtl" lang="he">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#0f0e1a;font-family:'Segoe UI',Arial,sans-serif;direction:rtl;color:#f0f0f5">
-<div style="max-width:560px;margin:0 auto;padding:40px 16px">
-
-  <div style="text-align:center;margin-bottom:36px">
-    <div style="display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#a855f7,#ec4899,#10b981);margin-bottom:10px">
-      <span style="font-size:26px">🎯</span>
-    </div>
-    <div style="color:#a855f7;font-weight:800;font-size:18px">Work Hunter</div>
-  </div>
-
-  <div style="background:#1a1730;border:1px solid rgba(168,85,247,0.25);border-radius:24px;padding:36px 32px;margin-bottom:20px">
-    <div style="text-align:center;margin-bottom:28px">
-      <div style="font-size:44px;margin-bottom:14px">🎉</div>
-      <h1 style="margin:0 0 10px;font-size:22px;font-weight:800;color:#f0f0f5">
-        ${firstName ? `שלום ${firstName},` : "שלום!"}
-      </h1>
-      <p style="margin:0;color:rgba(240,240,245,0.65);font-size:16px;line-height:1.6">
-        איזה כיף שרכשת את המסלול<br>
-        <strong style="color:#a855f7;font-size:19px">${plan.nameHe}</strong>!
-      </p>
-    </div>
-
-    <div style="background:linear-gradient(135deg,rgba(124,58,237,0.25),rgba(16,185,129,0.12));border:1px solid rgba(168,85,247,0.35);border-radius:16px;padding:18px 24px;margin-bottom:28px;text-align:center">
-      <div style="color:rgba(240,240,245,0.45);font-size:11px;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px;font-weight:600">המסלול שלכם</div>
-      <div style="color:#f0f0f5;font-size:26px;font-weight:800">${plan.nameHe}</div>
-      <div style="color:#a855f7;font-size:15px;font-weight:600;margin-top:4px">${priceStr}</div>
-    </div>
-
-    <div>
-      <div style="color:rgba(240,240,245,0.45);font-size:12px;text-transform:uppercase;letter-spacing:1.2px;font-weight:600;margin-bottom:14px">
-        מעכשיו הכלים הזמינים לכם:
-      </div>
-      <table style="width:100%;border-collapse:collapse"><tbody>${featuresHtml}</tbody></table>
-    </div>
-  </div>
-
-  <div style="text-align:center;margin-bottom:32px">
-    <a href="${appUrl}/advisor?profileId=default-advisor"
-       style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#ffffff;font-weight:700;font-size:16px;padding:16px 40px;border-radius:14px;text-decoration:none">
-      התחילו עכשיו ←
-    </a>
-  </div>
-
-  <div style="text-align:center;color:rgba(240,240,245,0.22);font-size:12px;line-height:1.8">
-    <p style="margin:0">Work Hunter — הסקאוט האישי שלכם לקריירה</p>
-    <p style="margin:0">© 2026 Work Hunter. כל הזכויות שמורות.</p>
-  </div>
-</div>
-</body></html>`;
-
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || "https://work-hunter-five.vercel.app").replace(/\/$/, "");
+  const html = buildWelcomeEmailHtml({ name: toName, plan, expiryDate, appUrl });
   await getTransporter().sendMail({
     from: process.env.SMTP_FROM ?? "Work Hunter <noreply@workhunter.com>",
     to: toEmail,
-    subject: `🎉 ברוך הבא למסלול ${plan.nameHe}! | Work Hunter`,
+    subject: "ברוכים הבאים ל-Work Hunter! המסלול שלכם פעיל",
     html,
   });
 }
