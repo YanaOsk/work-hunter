@@ -51,17 +51,23 @@ export async function POST(request: NextRequest) {
           /"workPreference"\s*:\s*"remote"/.test(profileText) ||
           /מרחוק מלא|עבודה מהבית בלבד|remote only|fully remote|רוצה לעבוד מהבית|"remote"|מרחוק/i.test(profileText);
 
+        const t0 = Date.now();
+        const stats = { found: 0, lowScore: 0, notRemote: 0, sent: 0, entryPath: false };
         const { demoMode } = await runJobSearch(
           profileText,
           (job: JobResult) => {
-            if (job.matchScore < 38) return;
+            stats.found++;
+            if (job.matchScore < 38) { stats.lowScore++; return; }
             // Hard filter: never send onsite jobs to remote-only candidates
-            if (wantsRemoteOnly && !job.isRemote) return;
+            if (wantsRemoteOnly && !job.isRemote) { stats.notRemote++; return; }
+            stats.sent++;
             send({ type: "job", job });
           },
           lang,
-          (entryPath: EntryPathResult) => { send({ type: "entryPath", data: entryPath }); },
+          (entryPath: EntryPathResult) => { stats.entryPath = true; send({ type: "entryPath", data: entryPath }); },
         );
+        // שורת סיכום ללוג — כדי לאבחן חיפושים שמסתיימים בלי תוצאות
+        console.log("search-jobs summary", JSON.stringify({ ...stats, demoMode, seconds: Math.round((Date.now() - t0) / 1000) }));
         send({ type: "done", demoMode });
       } catch (err) {
         console.error("search-jobs stream error:", err);
