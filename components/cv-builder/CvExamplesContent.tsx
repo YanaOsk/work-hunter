@@ -7,52 +7,12 @@ import { getSampleCv } from "@/lib/cvSamples";
 import { CV_ACCENT_COLORS, CV_TEMPLATES, type CvData, type CvTemplate } from "@/lib/cvBuilder";
 import { getTemplateShowcaseCv } from "@/lib/cvTemplateSample";
 import CvPreview from "./CvPreview";
-import { EMPTY_FILTERS, GalleryFilterBar, TemplateGrid, TemplateThumb, type GalleryFilters } from "./TemplateGallery";
+import CvCarousel, { type CarouselItem } from "./CvCarousel";
+import { CV_EXAMPLES, CV_EXAMPLE_CATEGORIES } from "@/lib/cvExamples";
+import { EMPTY_FILTERS, GalleryFilterBar, TemplateThumb, filterTemplates, type GalleryFilters } from "./TemplateGallery";
 
-const CATEGORIES = [
-  { id: "all", label: "הכל" },
-  { id: "tech", label: "טכנולוגיה" },
-  { id: "marketing", label: "שיווק" },
-  { id: "finance", label: "כספים" },
-  { id: "medical", label: "רפואה" },
-  { id: "education", label: "חינוך" },
-  { id: "management", label: "ניהול" },
-  { id: "design", label: "עיצוב" },
-  { id: "law", label: "משפטים" },
-  { id: "hr", label: "משאבי אנוש" },
-];
-
-// Each profession example is shown in a template that suits it.
-const EXAMPLES: { id: string; title: string; category: string; accent: string; exp: string; template: CvTemplate }[] = [
-  { id: "software-engineer", title: "מהנדס/ת תוכנה", category: "tech", accent: "#4f46e5", exp: "5 שנות ניסיון", template: "tech" },
-  { id: "product-manager", title: "מנהל/ת מוצר", category: "tech", accent: "#2563eb", exp: "4 שנות ניסיון", template: "atlas" },
-  { id: "data-scientist", title: "מדען/ית נתונים", category: "tech", accent: "#0891b2", exp: "3 שנות ניסיון", template: "slate" },
-  { id: "devops", title: "מהנדס/ת DevOps", category: "tech", accent: "#0d9488", exp: "4 שנות ניסיון", template: "plain" },
-  { id: "qa-engineer", title: "מהנדס/ת QA", category: "tech", accent: "#7c3aed", exp: "3 שנות ניסיון", template: "minimal" },
-  { id: "fullstack", title: "מפתח/ת Full Stack", category: "tech", accent: "#1d4ed8", exp: "4 שנות ניסיון", template: "split" },
-  { id: "marketing-manager", title: "מנהל/ת שיווק", category: "marketing", accent: "#e11d48", exp: "6 שנות ניסיון", template: "creative" },
-  { id: "social-media", title: "מנהל/ת מדיה חברתית", category: "marketing", accent: "#db2777", exp: "2 שנות ניסיון", template: "campus" },
-  { id: "content-writer", title: "כותב/ת תוכן", category: "marketing", accent: "#ea580c", exp: "3 שנות ניסיון", template: "clean" },
-  { id: "sales-manager", title: "מנהל/ת מכירות", category: "marketing", accent: "#16a34a", exp: "5 שנות ניסיון", template: "bold" },
-  { id: "accountant", title: "רואה חשבון", category: "finance", accent: "#1e3a5f", exp: "7 שנות ניסיון", template: "meridian" },
-  { id: "financial-analyst", title: "אנליסט/ית פיננסי", category: "finance", accent: "#0369a1", exp: "4 שנות ניסיון", template: "ats" },
-  { id: "cfo", title: "סמנכ\"ל/ית כספים", category: "finance", accent: "#92400e", exp: "12 שנות ניסיון", template: "exec2" },
-  { id: "doctor", title: "רופא/ה", category: "medical", accent: "#134e4a", exp: "8 שנות ניסיון", template: "scholar" },
-  { id: "nurse", title: "אח/ות", category: "medical", accent: "#0d9488", exp: "5 שנות ניסיון", template: "elegant" },
-  { id: "physiotherapist", title: "פיזיותרפיסט/ית", category: "medical", accent: "#059669", exp: "4 שנות ניסיון", template: "accent" },
-  { id: "teacher", title: "מורה", category: "education", accent: "#d97706", exp: "6 שנות ניסיון", template: "campus" },
-  { id: "principal", title: "מנהל/ת בית ספר", category: "education", accent: "#15803d", exp: "10 שנות ניסיון", template: "meridian" },
-  { id: "lecturer", title: "מרצה אקדמי/ת", category: "education", accent: "#7f1d1d", exp: "8 שנות ניסיון", template: "scholar" },
-  { id: "project-manager", title: "מנהל/ת פרויקטים", category: "management", accent: "#4f46e5", exp: "6 שנות ניסיון", template: "gradient" },
-  { id: "operations", title: "מנהל/ת תפעול", category: "management", accent: "#374151", exp: "7 שנות ניסיון", template: "split" },
-  { id: "ceo", title: "מנכ\"ל/ית", category: "management", accent: "#0f172a", exp: "15 שנות ניסיון", template: "ivory" },
-  { id: "ux-designer", title: "מעצב/ת UX/UI", category: "design", accent: "#9333ea", exp: "4 שנות ניסיון", template: "canvas" },
-  { id: "graphic-designer", title: "מעצב/ת גרפי", category: "design", accent: "#c026d3", exp: "5 שנות ניסיון", template: "creative" },
-  { id: "lawyer", title: "עורך/ת דין", category: "law", accent: "#1e293b", exp: "8 שנות ניסיון", template: "executive" },
-  { id: "legal-advisor", title: "יועץ/ת משפטי", category: "law", accent: "#1e3a5f", exp: "6 שנות ניסיון", template: "ivory" },
-  { id: "hr-manager", title: "מנהל/ת משאבי אנוש", category: "hr", accent: "#be123c", exp: "5 שנות ניסיון", template: "atlas" },
-  { id: "recruiter", title: "רקרוטר/ית", category: "hr", accent: "#0ea5e9", exp: "3 שנות ניסיון", template: "slate" },
-];
+const CATEGORIES = CV_EXAMPLE_CATEGORIES;
+const EXAMPLES = CV_EXAMPLES;
 
 const SAMPLE_KEY = "work_hunter_cv_sample";
 
@@ -166,13 +126,26 @@ function TemplatePreviewModal({ id, onClose }: { id: CvTemplate; onClose: () => 
             </>
           )}
           <p className="text-white/40 text-[11px] mt-4 mb-1.5">צבע</p>
-          <div className="flex flex-wrap gap-1.5 max-h-[110px] overflow-y-auto">
-            {CV_ACCENT_COLORS.map((c) => (
-              <button key={c.hex} type="button" title={c.labelHe} onClick={() => setAccent(c.hex)}
-                className={`w-6 h-6 rounded-full border-2 transition ${accent === c.hex ? "border-white scale-110" : "border-white/20 hover:border-white/60"}`}
-                style={{ background: c.hex }} />
-            ))}
-          </div>
+          {(() => {
+            const ci = Math.max(0, CV_ACCENT_COLORS.findIndex((c) => c.hex === accent));
+            const step = (d: number) => setAccent(CV_ACCENT_COLORS[(ci + d + CV_ACCENT_COLORS.length) % CV_ACCENT_COLORS.length].hex);
+            const btn = "w-8 h-8 rounded-full flex items-center justify-center bg-white/10 hover:bg-white/20 text-white border border-white/15 transition active:scale-95";
+            return (
+              <div className="flex items-center gap-2">
+                <button type="button" className={btn} onClick={() => step(-1)} aria-label="הצבע הקודם">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
+                </button>
+                <div className="flex-1 flex items-center justify-center gap-2 min-w-0">
+                  <span className="w-6 h-6 rounded-full border-2 border-white flex-shrink-0" style={{ background: accent }} />
+                  <span className="text-white text-xs truncate">{CV_ACCENT_COLORS[ci].labelHe}</span>
+                  <span className="text-white/35 text-[10px] tabular-nums">{ci + 1}/{CV_ACCENT_COLORS.length}</span>
+                </div>
+                <button type="button" className={btn} onClick={() => step(1)} aria-label="הצבע הבא">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                </button>
+              </div>
+            );
+          })()}
           <button
             type="button"
             onClick={() => openInBuilder(router, { ...cv, personal: { ...cv.personal, photo: "" } })}
@@ -201,7 +174,18 @@ export default function CvExamplesContent({ compact = false }: Props) {
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<GalleryFilters>(EMPTY_FILTERS);
   const [previewId, setPreviewId] = useState<CvTemplate | null>(null);
+  const [showGallery, setShowGallery] = useState(false);
   const galleryData = useMemo(() => getTemplateShowcaseCv("he", { photo: true }), []);
+  const galleryItems = useMemo<CarouselItem[]>(
+    () => filterTemplates(filters).map((tpl) => ({
+      key: tpl.id,
+      title: tpl.labelHe,
+      subtitle: tpl.descHe,
+      badges: [...(tpl.isNew ? ["חדש"] : []), ...(tpl.atsSafe ? ["ATS"] : [])],
+      data: { ...galleryData, template: tpl.id },
+    })),
+    [filters, galleryData],
+  );
 
   const filtered = EXAMPLES.filter(e => {
     const matchCat = activeCategory === "all" || e.category === activeCategory;
@@ -230,8 +214,30 @@ export default function CvExamplesContent({ compact = false }: Props) {
             <p className="text-white/40 text-xs mt-0.5">כל התבניות עובדות בעברית ובאנגלית, עם תמונה או בלי, ובכל צבע.</p>
           </div>
         </div>
-        <div className="mb-5"><GalleryFilterBar lang="he" value={filters} onChange={setFilters} /></div>
-        <TemplateGrid lang="he" data={galleryData} filters={filters} onSelect={setPreviewId} />
+        <button
+          type="button"
+          onClick={() => setShowGallery(true)}
+          className="w-full sm:w-auto flex items-center justify-center gap-3 px-5 py-3.5 rounded-xl text-white font-semibold transition border bg-gradient-to-r from-purple-600/30 to-indigo-600/30 border-purple-400/40 hover:from-purple-600/45 hover:to-indigo-600/45"
+        >
+          <span className="flex -space-x-2 rtl:space-x-reverse" aria-hidden>
+            {["#4f46e5", "#e11d48", "#0d9488"].map((c) => (
+              <span key={c} className="w-6 h-8 rounded-[3px] bg-white border border-black/10 shadow" style={{ borderTop: `4px solid ${c}` }} />
+            ))}
+          </span>
+          פתיחת גלריית התבניות
+          <span className="text-white/60 font-normal text-sm">· {CV_TEMPLATES.length} תבניות</span>
+        </button>
+        <CvCarousel
+          open={showGallery}
+          lang="he"
+          heading="גלריית תבניות"
+          hint="דפדפו בחצים או בהחלקה בין התבניות."
+          items={galleryItems}
+          toolbar={<GalleryFilterBar lang="he" value={filters} onChange={setFilters} />}
+          confirmLabel="לתצוגה מלאה ובחירת צבע"
+          onConfirm={(it) => { setShowGallery(false); setPreviewId(it.key as CvTemplate); }}
+          onClose={() => setShowGallery(false)}
+        />
       </section>
 
       <h3 className="text-white text-lg font-bold mb-4">דוגמאות לפי מקצוע</h3>

@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useLanguage } from "../LanguageProvider";
@@ -23,8 +23,11 @@ import {
   saveCv,
 } from "@/lib/cvBuilder";
 import type { CvMeta } from "@/lib/cvs";
-import { EMPTY_FILTERS, GalleryFilterBar, TemplateGrid, type GalleryFilters } from "./TemplateGallery";
+import { EMPTY_FILTERS, GalleryFilterBar, filterTemplates, type GalleryFilters } from "./TemplateGallery";
 import { getTemplateShowcaseCv } from "@/lib/cvTemplateSample";
+import { getSampleCv } from "@/lib/cvSamples";
+import { CV_EXAMPLES, CV_EXAMPLE_CATEGORIES } from "@/lib/cvExamples";
+import CvCarousel, { type CarouselItem } from "./CvCarousel";
 
 type View = "list" | "editor";
 type ListTab = "my-cvs" | "examples";
@@ -64,6 +67,9 @@ export default function CvBuilderPage() {
   const [showResetModal, setShowResetModal] = useState(false);
   const [showGallery, setShowGallery] = useState(false);
   const [galleryFilters, setGalleryFilters] = useState<GalleryFilters>(EMPTY_FILTERS);
+  const [showColors, setShowColors] = useState(false);
+  const [showExamples, setShowExamples] = useState(false);
+  const [exampleCat, setExampleCat] = useState("all");
   const [showImportModal, setShowImportModal] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showTranslateModal, setShowTranslateModal] = useState(false);
@@ -73,6 +79,52 @@ export default function CvBuilderPage() {
   const [importDragging, setImportDragging] = useState(false);
   const importInputRef = useRef<HTMLInputElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+
+  // Content used for gallery previews: the user's own CV, or a sample if it's still empty.
+  const hasContent = !!(data.personal.fullName || data.experiences.length);
+  const previewBase = useMemo<CvData>(
+    () => (hasContent ? data : { ...getTemplateShowcaseCv(lang), accentColor: data.accentColor, template: data.template }),
+    [hasContent, data, lang],
+  );
+
+  const templateItems = useMemo<CarouselItem[]>(
+    () => filterTemplates(galleryFilters).map((tpl) => ({
+      key: tpl.id,
+      title: lang === "he" ? tpl.labelHe : tpl.labelEn,
+      subtitle: lang === "he" ? tpl.descHe : tpl.descEn,
+      badges: [...(tpl.isNew ? [lang === "he" ? "חדש" : "New"] : []), ...(tpl.atsSafe ? ["ATS"] : [])],
+      data: { ...previewBase, template: tpl.id },
+    })),
+    [galleryFilters, previewBase, lang],
+  );
+
+  const colorItems = useMemo<CarouselItem[]>(
+    () => CV_ACCENT_COLORS.map((c) => ({
+      key: c.hex,
+      title: lang === "he" ? c.labelHe : c.labelEn,
+      swatch: c.hex,
+      data: { ...previewBase, accentColor: c.hex },
+    })),
+    [previewBase, lang],
+  );
+
+  const exampleItems = useMemo<CarouselItem[]>(
+    () => CV_EXAMPLES.filter((e) => exampleCat === "all" || e.category === exampleCat).flatMap((e) => {
+      const cv = getSampleCv(e.id, lang);
+      if (!cv) return [];
+      const tplLabel = CV_TEMPLATES.find((tpl) => tpl.id === e.template);
+      return [{
+        key: e.id,
+        title: e.title,
+        subtitle: `${e.exp} · ${lang === "he" ? tplLabel?.labelHe ?? "" : tplLabel?.labelEn ?? ""}`,
+        data: { ...cv, template: e.template, accentColor: e.accent },
+      }];
+    }),
+    [exampleCat, lang],
+  );
+
+  const currentTemplate = CV_TEMPLATES.find((tpl) => tpl.id === data.template);
+  const currentColor = CV_ACCENT_COLORS.find((c) => c.hex === data.accentColor);
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -736,54 +788,38 @@ export default function CvBuilderPage() {
             </div>
           </div>
 
-          {/* Template selector */}
-          <div className="flex items-center gap-2 flex-wrap mb-3">
-            <span className="text-white/50 text-xs me-1">{lang === "he" ? "תבנית:" : "Template:"}</span>
+          {/* Design controls: each opens a flip-through gallery */}
+          <div className="flex items-center gap-2 flex-wrap">
             <button
               type="button"
               onClick={() => setShowGallery(true)}
-              className="px-3 py-1.5 rounded-lg text-sm font-semibold transition border bg-gradient-to-r from-purple-600/30 to-indigo-600/30 border-purple-400/40 text-white hover:from-purple-600/45 hover:to-indigo-600/45 flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-lg text-sm font-semibold transition border bg-gradient-to-r from-purple-600/30 to-indigo-600/30 border-purple-400/40 text-white hover:from-purple-600/45 hover:to-indigo-600/45 flex items-center gap-2"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 5a1 1 0 011-1h5a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm9 0a1 1 0 011-1h5a1 1 0 011 1v5a1 1 0 01-1 1h-5a1 1 0 01-1-1V5zM4 14a1 1 0 011-1h5a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1v-5zm9 0a1 1 0 011-1h5a1 1 0 011 1v5a1 1 0 01-1 1h-5a1 1 0 01-1-1v-5z" />
               </svg>
               {lang === "he" ? "גלריית תבניות" : "Template gallery"}
+              {currentTemplate && <span className="text-white/60 font-normal">· {lang === "he" ? currentTemplate.labelHe : currentTemplate.labelEn}</span>}
             </button>
-            {CV_TEMPLATES.map((tpl) => (
-              <button
-                key={tpl.id}
-                onClick={() => setData((d) => ({ ...d, template: tpl.id as CvTemplate }))}
-                title={lang === "he" ? tpl.descHe : tpl.descEn}
-                className={`relative px-3 py-1.5 rounded-lg text-sm font-medium transition border ${
-                  data.template === tpl.id
-                    ? "bg-purple-600 border-purple-500 text-white"
-                    : "bg-white/5 border-white/10 text-white/60 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                {lang === "he" ? tpl.labelHe : tpl.labelEn}
-                {tpl.isNew && <span className="absolute -top-1 -end-1 w-2 h-2 rounded-full bg-emerald-400" aria-label={lang === "he" ? "חדש" : "New"} />}
-              </button>
-            ))}
-          </div>
-
-          {/* Accent color picker */}
-          <div className="flex items-start gap-2">
-            <span className="text-white/50 text-xs me-1 mt-1.5 flex-shrink-0">{lang === "he" ? "צבע:" : "Color:"}</span>
-            <div className="flex flex-wrap gap-2 max-h-[88px] overflow-y-auto pr-1" style={{ scrollbarWidth: "thin" }}>
-            {CV_ACCENT_COLORS.map((c) => (
-              <button
-                key={c.hex}
-                title={lang === "he" ? c.labelHe : c.labelEn}
-                onClick={() => setData((d) => ({ ...d, accentColor: c.hex }))}
-                className={`w-7 h-7 rounded-full transition-all border-2 flex-shrink-0 ${
-                  data.accentColor === c.hex
-                    ? "scale-110 border-white shadow-lg"
-                    : "border-white/20 hover:scale-110 hover:border-white/50"
-                }`}
-                style={{ backgroundColor: c.hex }}
-              />
-            ))}
-            </div>
+            <button
+              type="button"
+              onClick={() => setShowColors(true)}
+              className="px-3.5 py-2 rounded-lg text-sm font-semibold transition border bg-white/5 border-white/15 text-white hover:bg-white/10 flex items-center gap-2"
+            >
+              <span className="w-4 h-4 rounded-full border border-white/40" style={{ backgroundColor: data.accentColor }} />
+              {lang === "he" ? "גלריית צבעים" : "Colour gallery"}
+              {currentColor && <span className="text-white/60 font-normal">· {lang === "he" ? currentColor.labelHe : currentColor.labelEn}</span>}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowExamples(true)}
+              className="px-3.5 py-2 rounded-lg text-sm font-semibold transition border bg-white/5 border-white/15 text-white hover:bg-white/10 flex items-center gap-2"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              {lang === "he" ? "קורות חיים לדוגמה" : "Sample resumes"}
+            </button>
           </div>
         </header>
 
@@ -805,34 +841,59 @@ export default function CvBuilderPage() {
       </div>
 
       {/* Template gallery modal */}
-      {showGallery && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowGallery(false)} />
-          <div className="relative z-10 w-full max-w-6xl max-h-[90vh] flex flex-col bg-gradient-to-br from-slate-800 to-slate-900 border border-white/10 rounded-2xl shadow-2xl">
-            <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
-              <div>
-                <h2 className="text-white text-lg font-bold">{lang === "he" ? "בחירת תבנית" : "Choose a template"}</h2>
-                <p className="text-white/45 text-xs mt-0.5">
-                  {lang === "he" ? "התצוגה משתמשת בתוכן שלך. הצבע הנוכחי נשמר." : "Previews use your own content and current colour."}
-                </p>
-              </div>
-              <button type="button" onClick={() => setShowGallery(false)} className="text-white/50 hover:text-white p-1" aria-label={lang === "he" ? "סגירה" : "Close"}>
-                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      <CvCarousel
+        open={showGallery}
+        lang={lang}
+        heading={lang === "he" ? "גלריית תבניות" : "Template gallery"}
+        hint={lang === "he" ? "דפדפו בחצים או בהחלקה. התצוגה משתמשת בתוכן שלכם ובצבע הנוכחי." : "Flip with the arrows or swipe. Previews use your content and current colour."}
+        items={templateItems}
+        initialKey={data.template}
+        toolbar={<GalleryFilterBar lang={lang} value={galleryFilters} onChange={setGalleryFilters} />}
+        confirmLabel={lang === "he" ? "בחירת התבנית הזו" : "Use this template"}
+        onConfirm={(it) => { setData((d) => ({ ...d, template: it.key as CvTemplate })); setShowGallery(false); }}
+        onClose={() => setShowGallery(false)}
+      />
+
+      <CvCarousel
+        open={showColors}
+        lang={lang}
+        heading={lang === "he" ? "גלריית צבעים" : "Colour gallery"}
+        hint={lang === "he" ? "דפדפו בין הצבעים וראו אותם על התבנית שבחרתם." : "Flip through colours on your current template."}
+        items={colorItems}
+        initialKey={data.accentColor}
+        confirmLabel={lang === "he" ? "בחירת הצבע הזה" : "Use this colour"}
+        onConfirm={(it) => { setData((d) => ({ ...d, accentColor: it.key })); setShowColors(false); }}
+        onClose={() => setShowColors(false)}
+      />
+
+      <CvCarousel
+        open={showExamples}
+        lang={lang}
+        heading={lang === "he" ? "קורות חיים לדוגמה" : "Sample resumes"}
+        hint={lang === "he" ? "דוגמאות מוכנות לפי מקצוע. אפשר לטעון אחת ולהחליף בפרטים שלכם." : "Ready-made examples by profession. Load one and replace it with your details."}
+        items={exampleItems}
+        toolbar={
+          <div className="flex gap-1.5 overflow-x-auto pb-1" style={{ scrollbarWidth: "thin" }}>
+            {CV_EXAMPLE_CATEGORIES.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setExampleCat(c.id)}
+                className={`flex-shrink-0 px-3 py-1 rounded-full text-xs font-medium border transition ${exampleCat === c.id ? "bg-purple-600 border-purple-500 text-white" : "bg-white/5 border-white/10 text-white/60 hover:text-white"}`}
+              >
+                {c.label}
               </button>
-            </div>
-            <div className="px-5 pb-3"><GalleryFilterBar lang={lang} value={galleryFilters} onChange={setGalleryFilters} /></div>
-            <div className="overflow-y-auto px-5 pb-5">
-              <TemplateGrid
-                lang={lang}
-                data={data.personal.fullName || data.experiences.length ? data : { ...getTemplateShowcaseCv(lang), accentColor: data.accentColor }}
-                selected={data.template}
-                filters={galleryFilters}
-                onSelect={(id) => { setData((d) => ({ ...d, template: id })); setShowGallery(false); }}
-              />
-            </div>
+            ))}
           </div>
-        </div>
-      )}
+        }
+        confirmLabel={lang === "he" ? "טעינת הדוגמה הזו" : "Load this example"}
+        confirmNote={hasContent ? (lang === "he" ? "הדוגמה תחליף את מה שכתוב כרגע בעורך." : "This replaces what's currently in the editor.") : undefined}
+        onConfirm={(it) => {
+          setData({ ...it.data, personal: { ...it.data.personal, photo: "" } });
+          setShowExamples(false);
+        }}
+        onClose={() => setShowExamples(false)}
+      />
 
       {/* Reset confirmation modal */}
       {showResetModal && (
