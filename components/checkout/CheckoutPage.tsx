@@ -1,55 +1,56 @@
 ﻿"use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { PLANS, type PlanId, type Plan } from "@/lib/plans";
 import { queueAutoStart } from "@/lib/autoStart";
 
-type PayMethod = "card";
-
-interface CardState {
-  number: string;
-  expiry: string;
-  cvv: string;
-  name: string;
-}
-
-function formatCardNumber(v: string) {
-  return v.replace(/\D/g, "").slice(0, 16).replace(/(.{4})/g, "$1 ").trim();
-}
-function formatExpiry(v: string) {
-  const digits = v.replace(/\D/g, "").slice(0, 4);
-  return digits.length > 2 ? digits.slice(0, 2) + "/" + digits.slice(2) : digits;
-}
-
-function detectBrand(num: string): string {
-  const n = num.replace(/\s/g, "");
-  if (/^4/.test(n)) return "Visa";
-  if (/^5[1-5]/.test(n)) return "Mastercard";
-  if (/^3[47]/.test(n)) return "Amex";
-  return "Visa";
-}
-
-export default function CheckoutPage({ planId, returnTo }: { planId: string; returnTo?: string }) {
+export default function CheckoutPage({
+  planId,
+  returnTo,
+  orderId,
+  failed,
+}: {
+  planId: string;
+  returnTo?: string;
+  orderId?: string;
+  failed?: boolean;
+}) {
   const router = useRouter();
   const { data: session, status } = useSession();
 
   const plan: Plan | null = PLANS[planId as PlanId] ?? null;
 
-  const method: PayMethod = "card";
-  const [card, setCard] = useState<CardState>({ number: "", expiry: "", cvv: "", name: "" });
-  const expiryRef = useRef<HTMLInputElement>(null);
-  const cvvRef    = useRef<HTMLInputElement>(null);
-  const nameRef   = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(failed ? "התשלום לא הושלם. אפשר לנסות שוב." : "");
   const [success, setSuccess] = useState(false);
+  const [verifyTimedOut, setVerifyTimedOut] = useState(false);
   const [countdown, setCountdown] = useState(3);
 
   useEffect(() => {
     if (status === "unauthenticated") router.replace("/auth/signin");
   }, [status, router]);
+
+  // חזרה מ-Morning עם מזהה הזמנה: בודקים מול השרת עד שהתשלום מאומת
+  useEffect(() => {
+    if (!orderId || status !== "authenticated") return;
+    let cancelled = false;
+    let tries = 0;
+    const tick = async () => {
+      if (cancelled) return;
+      tries++;
+      try {
+        const res = await fetch(`/api/checkout/status?order=${encodeURIComponent(orderId)}`);
+        const d = await res.json().catch(() => ({}));
+        if (d.status === "paid") { if (!cancelled) setSuccess(true); return; }
+      } catch { /* ננסה שוב */ }
+      if (tries >= 30) { if (!cancelled) setVerifyTimedOut(true); return; }
+      setTimeout(tick, 3000);
+    };
+    tick();
+    return () => { cancelled = true; };
+  }, [orderId, status]);
 
   const doReturnRedirect = useCallback(() => {
     if (returnTo) {
@@ -86,37 +87,51 @@ export default function CheckoutPage({ planId, returnTo }: { planId: string; ret
     );
   }
 
-  const digits = card.number.replace(/\s/g, "");
-
   async function handlePay() {
     setLoading(true);
     setError("");
     try {
-      const body: Record<string, unknown> = { planId };
-      // Always save card details when paying by card
-      if (method === "card" && digits.length >= 13) {
-        body.saveCard = true;
-        body.cardLast4 = digits.slice(-4);
-        body.cardExpiry = card.expiry;
-        body.cardBrand = detectBrand(card.number);
-      }
-
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ planId, returnTo: returnTo ? decodeURIComponent(returnTo) : undefined }),
       });
-
-      if (!res.ok) {
-        const d = await res.json().catch(() => ({}));
-        throw new Error(d.error ?? `שגיאה (${res.status})`);
-      }
-      setSuccess(true);
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || !d.url) throw new Error(d.error ?? `שגיאה (${res.status})`);
+      // מעבר לטופס התשלום המאובטח של Morning
+      window.location.href = d.url;
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "שגיאה לא צפויה");
-    } finally {
       setLoading(false);
     }
+  }
+
+  if (orderId && !success) {
+    return (
+      <div style={{ background: "var(--background)" }} className="min-h-screen flex items-center justify-center px-4" dir="rtl">
+        <div className="max-w-md w-full text-center">
+          {verifyTimedOut ? (
+            <>
+              <h1 className="text-white text-xl font-bold mb-3">התשלום עדיין בבדיקה</h1>
+              <p className="text-white/60 text-sm mb-6">
+                אם החיוב בוצע, המסלול ייפתח תוך כמה דקות ונשלח לכם מייל אישור. אפשר לרענן את הדף.
+              </p>
+              <button
+                onClick={() => router.push("/profile")}
+                className="bg-purple-600 hover:bg-purple-500 text-white font-semibold px-8 py-3 rounded-xl transition text-sm"
+              >
+                לפרופיל שלי
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="w-10 h-10 border-2 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto mb-5" />
+              <p className="text-white/70 text-sm">מאמתים את התשלום...</p>
+            </>
+          )}
+        </div>
+      </div>
+    );
   }
 
   if (success) {
@@ -252,88 +267,11 @@ export default function CheckoutPage({ planId, returnTo }: { planId: string; ret
           </div>
         </div>
 
-        {/* Credit card form */}
-        <div className="bg-[#1a1730] border border-white/8 rounded-2xl overflow-hidden">
-          <div className="p-5 border-b border-white/8">
-            <p className="text-white/50 text-xs uppercase tracking-wider">כרטיס אשראי</p>
-          </div>
-
-          <div className="p-5 space-y-4">
-              <div>
-                <label className="text-white/50 text-xs block mb-1.5">מספר כרטיס</label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    placeholder="0000 0000 0000 0000"
-                    value={card.number}
-                    onChange={(e) => {
-                      const formatted = formatCardNumber(e.target.value);
-                      setCard((c) => ({ ...c, number: formatted }));
-                      if (formatted.replace(/\s/g, "").length === 16) expiryRef.current?.focus();
-                    }}
-                    className="w-full bg-white/5 border border-white/12 rounded-xl px-4 py-3 text-white placeholder-white/20 text-sm focus:outline-none focus:border-purple-500/60 transition"
-                  />
-                  {card.number && (
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30 text-xs font-medium">
-                      {detectBrand(card.number)}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-white/50 text-xs block mb-1.5">תוקף (MM/YY)</label>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    placeholder="MM/YY"
-                    value={card.expiry}
-                    ref={expiryRef}
-                    onChange={(e) => {
-                      const formatted = formatExpiry(e.target.value);
-                      setCard((c) => ({ ...c, expiry: formatted }));
-                      if (formatted.length === 5) cvvRef.current?.focus();
-                    }}
-                    className="w-full bg-white/5 border border-white/12 rounded-xl px-4 py-3 text-white placeholder-white/20 text-sm focus:outline-none focus:border-purple-500/60 transition"
-                  />
-                </div>
-                <div>
-                  <label className="text-white/50 text-xs block mb-1.5">CVV</label>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    placeholder="123"
-                    maxLength={4}
-                    value={card.cvv}
-                    ref={cvvRef}
-                    onChange={(e) => {
-                      const val = e.target.value.replace(/\D/g, "").slice(0, 4);
-                      setCard((c) => ({ ...c, cvv: val }));
-                      if (val.length === 3) nameRef.current?.focus();
-                    }}
-                    className="w-full bg-white/5 border border-white/12 rounded-xl px-4 py-3 text-white placeholder-white/20 text-sm focus:outline-none focus:border-purple-500/60 transition"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-white/50 text-xs block mb-1.5">שם בעל הכרטיס</label>
-                <input
-                  type="text"
-                  placeholder="ישראל ישראלי"
-                  value={card.name}
-                  ref={nameRef}
-                  onChange={(e) => {
-                    const val = e.target.value.replace(/[^a-zA-Zא-ת\s'-]/g, "");
-                    setCard((c) => ({ ...c, name: val }));
-                  }}
-                  className="w-full bg-white/5 border border-white/12 rounded-xl px-4 py-3 text-white placeholder-white/20 text-sm focus:outline-none focus:border-purple-500/60 transition"
-                />
-              </div>
-
-          </div>
+        {/* Payment info — the card is entered on Morning's secure page */}
+        <div className="bg-[#1a1730] border border-white/8 rounded-2xl p-5">
+          <p className="text-white/70 text-sm leading-relaxed">
+            בלחיצה על התשלום תועברו לדף תשלום מאובטח של Morning (חשבונית ירוקה). תשלום חד-פעמי למסלול, בלי חידוש אוטומטי. הקבלה תישלח למייל שלכם.
+          </p>
         </div>
 
         {/* Error */}

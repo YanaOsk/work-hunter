@@ -46,28 +46,8 @@ export async function getSubscription(userEmail: string): Promise<Subscription |
   const expiryDate: Date | null = r.expiry_date ? new Date(r.expiry_date) : null;
   const isExpired = !isLifetime && expiryDate !== null && expiryDate < now;
 
-  // Auto-renew if expired and has saved card (simulate recurring billing)
-  if (isExpired && savedCard) {
-    const newPurchasedAt = now;
-    const newExpiry = calcExpiryDate(r.plan, newPurchasedAt);
-    await db`
-      UPDATE subscriptions
-      SET purchased_at = ${newPurchasedAt.toISOString()},
-          expiry_date  = ${newExpiry ? newExpiry.toISOString() : null}
-      WHERE user_email = ${userEmail.toLowerCase()}
-    `;
-    return {
-      userEmail: r.user_email,
-      userName: r.user_name,
-      plan: r.plan,
-      purchasedAt: newPurchasedAt.toISOString(),
-      expiryDate: newExpiry ? newExpiry.toISOString() : null,
-      savedCard,
-      isLifetime: false,
-    };
-  }
-
-  // Expired with no saved card → return as expired (not null) so UI can show expiry message
+  // Expired → return as expired (not null) so UI can show expiry message.
+  // אין חידוש אוטומטי: התשלום חד-פעמי דרך Morning, ובסוף התקופה משלמים שוב.
   if (isExpired) {
     return {
       userEmail: r.user_email,
