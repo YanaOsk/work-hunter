@@ -6,12 +6,16 @@ import { DiagnosisAnswer, UserProfile } from "@/lib/types";
 import { langInstruction } from "@/lib/langInstruction";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rateLimit";
+import { isUsableDiagnosis, normalizeDiagnosis, slimProfileForPrompt } from "@/lib/advisorNormalize";
 
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.email) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const limited = await checkRateLimit(request, { windowMs: 60_000, maxRequests: 6, bucket: "advisor-stage" });
+  if (limited) return limited;
   try {
     const { userProfile, answers, lang, freeformIntro } = (await request.json()) as {
       userProfile: UserProfile;
@@ -19,8 +23,11 @@ export async function POST(request: NextRequest) {
       lang?: string;
       freeformIntro?: string;
     };
+    if (!Array.isArray(answers) || answers.length === 0) {
+      return NextResponse.json({ error: "answers required" }, { status: 400 });
+    }
 
-    const profileStr = truncate(JSON.stringify(userProfile.parsedData || {}, null, 2), 1500);
+    const profileStr = slimProfileForPrompt({ userProfile }, 1500);
     const answersStr = truncate(
       answers.map((a) => `Q: ${a.question}\nA: ${a.answer}`).join("\n\n"),
       2500
@@ -30,11 +37,12 @@ export async function POST(request: NextRequest) {
     const prompt = `${langInstruction(lang)}\n\n${DIAGNOSIS_ANALYSIS_PROMPT(profileStr, answersStr, introStr)}`;
     const raw = await geminiGenerate("Analyze now.", prompt, 4000, true);
 
-    const parsed = safeParseJson<Record<string, unknown>>(raw, "diagnosis");
-    return NextResponse.json({ ...parsed, completedAt: new Date().toISOString() });
+    const diagnosis = normalizeDiagnosis(safeParseJson<unknown>(raw, "diagnosis"), new Date().toISOString());
+    if (!isUsableDiagnosis(diagnosis)) throw new Error("Diagnosis JSON missing core fields");
+    return NextResponse.json(diagnosis);
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     console.error("[diagnosis] failed:", detail);
-    return NextResponse.json({ error: "Diagnosis failed.", detail }, { status: 500 });
+    return NextResponse.json({ error: "Diagnosis failed." }, { status: 500 });
   }
 }
