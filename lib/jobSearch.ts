@@ -217,7 +217,11 @@ async function serperSearch(query: string, sites: string, lang: string, isTech =
       headers: { "X-API-KEY": apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({ q: `${query} ${sites}`, gl: "il", hl: lang, num: 6, tbs: recency }),
     });
-    if (!response.ok) return [];
+    if (!response.ok) {
+      const body = await response.text().catch(() => "");
+      console.warn(`[serperSearch] HTTP ${response.status}: ${body.slice(0, 160)}`);
+      return [];
+    }
     const data = await response.json();
     // Serper returns HTTP 200 even for quota errors — detect and log them
     if (data.message && !data.organic) {
@@ -225,7 +229,8 @@ async function serperSearch(query: string, sites: string, lang: string, isTech =
       return [];
     }
     return (data.organic as SerperResult[]) || [];
-  } catch {
+  } catch (e) {
+    console.warn("[serperSearch] fetch failed:", String(e).slice(0, 160));
     return [];
   }
 }
@@ -296,6 +301,7 @@ async function runSearches(plan: SearchPlan): Promise<TaggedResult[]> {
     return { r, hits };
   });
   scored.sort((a, b) => b.hits - a.hits);
+  console.log("[runSearches]", JSON.stringify({ queries: allSearches.length, raw: all.length, deduped: deduped.length, active: active.length, titles: plan.targetTitles.slice(0, 3) }));
   return scored.map(({ r }) => r).slice(0, 14);
 }
 
@@ -526,7 +532,21 @@ export async function runJobSearch(
 
   if (hasRealSearch) {
     const plan = await generateSearchPlan(profileText);
-    const results = await runSearches(plan);
+    let results = await runSearches(plan);
+
+    // אף תוצאה? מרחיבים: מחפשים רק לפי שמות התפקידים, בלי הצירופים הצרים, ובחלון של 3 חודשים.
+    // עדיף להציע משהו קרוב מאשר "לא נמצאו משרות".
+    if (results.length === 0 && !plan.requiresTraining && plan.targetTitles?.length) {
+      const broad: SearchPlan = {
+        ...plan,
+        hebrewQueries: plan.targetTitles.slice(0, 3),
+        englishQueries: [],
+        facebookQuery: undefined,
+        linkedinQuery: undefined,
+        isTech: false,
+      };
+      results = await runSearches(broad);
+    }
 
     // No job results + profession requires training → switch to education path
     if (results.length === 0 && plan.requiresTraining && (plan.educationQueries?.length ?? 0) > 0) {
