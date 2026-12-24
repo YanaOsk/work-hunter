@@ -139,7 +139,7 @@ Missing information: ${JSON.stringify(userProfile?.missingFields || [])}`;
 
     const agentResponse = await geminiChat(prompt, systemWithContext, 500);
 
-    const shouldSearch = agentResponse.includes("[SEARCH_NOW]") || agentResponse.includes("[READY_TO_SEARCH]");
+    const wantsSearch = agentResponse.includes("[SEARCH_NOW]") || agentResponse.includes("[READY_TO_SEARCH]");
 
     // Parse optional quick-reply chips: [QUICK: "a"|"b"|"c"]
     const quickMatch = agentResponse.match(/\[QUICK:\s*"([^"]+)"(?:\|"([^"]+)")?(?:\|"([^"]+)")?\]/);
@@ -156,6 +156,11 @@ Missing information: ${JSON.stringify(userProfile?.missingFields || [])}`;
       .replace(/^נשמע[.,!،]?\s*/u, "")
       .replace(/^נשמע\s+/u, "")
       .trim();
+
+    // הסקאוט שאל שאלה וגם סימן "לחפש" — קודם נותנים למשתמש לענות.
+    // אחרת כפתור החיפוש מופיע ושורת ההקלדה ננעלת לפני שאפשר לענות על השאלה.
+    const endsWithQuestion = /[?？]\s*$/.test(cleanMessage);
+    const shouldSearch = wantsSearch && !endsWithQuestion;
 
     // If AI sent only [SEARCH_NOW] with no text, provide a fallback so the client
     // doesn't see an empty message and incorrectly show a "temporary error".
