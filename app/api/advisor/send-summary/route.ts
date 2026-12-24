@@ -4,6 +4,8 @@ import nodemailer from "nodemailer";
 import { AdvisorState } from "@/lib/types";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
+import { escapeDeep } from "@/lib/html";
+import { checkRateLimit } from "@/lib/rateLimit";
 
 function buildEmailHtml(state: AdvisorState, lang: string): string {
   const isHe = lang === "he";
@@ -20,7 +22,7 @@ function buildEmailHtml(state: AdvisorState, lang: string): string {
       </h3>
       ${diagnosis.mbtiType ? `<span style="background:#7c3aed22;color:#a78bfa;padding:2px 10px;border-radius:20px;font-size:13px;margin-inline-end:6px;">${diagnosis.mbtiType}</span>` : ""}
       ${diagnosis.hollandCode ? `<span style="background:#05966922;color:#34d399;padding:2px 10px;border-radius:20px;font-size:13px;">${diagnosis.hollandCode}</span>` : ""}
-      <p style="margin:10px 0 0;color:#cbd5e1;font-size:14px;line-height:1.6;">${diagnosis.summary || ""}</p>
+      <p style="margin:10px 0 0;color:#cbd5e1;font-size:14px;line-height:1.6;">${diagnosis.summary || diagnosis.topMessage || diagnosis.reflection || ""}</p>
       ${diagnosis.topRoles?.length ? `<p style="margin:8px 0 0;color:#94a3b8;font-size:13px;">${isHe ? "תפקידים מומלצים:" : "Top roles:"} ${diagnosis.topRoles.join(", ")}</p>` : ""}
     </td></tr>`);
   }
@@ -103,6 +105,8 @@ export async function POST(request: NextRequest) {
   if (!session?.user?.email) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const limited = await checkRateLimit(request, { windowMs: 10 * 60_000, maxRequests: 5, bucket: "advisor-email" });
+  if (limited) return limited;
   try {
     const { toEmail, advisorState, lang } = (await request.json()) as {
       toEmail: string;
@@ -112,6 +116,9 @@ export async function POST(request: NextRequest) {
 
     if (!toEmail || !advisorState) {
       return NextResponse.json({ error: "Missing required fields." }, { status: 400 });
+    }
+    if (typeof toEmail !== "string" || toEmail.length > 254 || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(toEmail)) {
+      return NextResponse.json({ error: "Invalid email." }, { status: 400 });
     }
 
     const resolvedLang = lang ?? "he";
@@ -140,7 +147,8 @@ export async function POST(request: NextRequest) {
       subject: isHe
         ? `${name ? `${name}, ` : ""}תוכנית הקריירה שלך מוכנה ✨`
         : `${name ? `${name}, ` : ""}Your career plan is ready ✨`,
-      html: buildEmailHtml(advisorState, resolvedLang),
+      // Everything in the state is user- or AI-written: escape before it goes into HTML.
+      html: buildEmailHtml(escapeDeep(advisorState), resolvedLang),
     });
 
     return NextResponse.json({ sent: true });

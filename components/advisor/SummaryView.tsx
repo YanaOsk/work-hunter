@@ -47,7 +47,8 @@ export default function SummaryView({ advisorState, onBack, onOpenInterview, onE
   advisorStateRef.current = advisorState;
   const [downloading, setDownloading] = useState(false);
   const [emailInput, setEmailInput] = useState(session?.user?.email || "");
-  const [emailState, setEmailState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const [emailState, setEmailState] = useState<"idle" | "sending" | "sent" | "failed" | "unavailable">("idle");
+  const [pdfError, setPdfError] = useState(false);
   const [checkedItems, setCheckedItems] = useState<Set<number>>(() => {
     if (typeof window === "undefined") return new Set<number>();
     try {
@@ -138,7 +139,7 @@ export default function SummaryView({ advisorState, onBack, onOpenInterview, onE
       if (!res.ok) throw new Error(data.error || "Failed");
       const gaps = data.gaps as SkillGapItem[];
       setSkillGapData(gaps);
-      onUpdate?.({ ...advisorState, skillGap: gaps });
+      onUpdate?.({ ...advisorStateRef.current,skillGap: gaps });
     } catch {
       setSkillGapError(lang === "he" ? "שגיאה בניתוח — נסה שוב" : "Analysis failed — try again");
     } finally {
@@ -199,7 +200,7 @@ export default function SummaryView({ advisorState, onBack, onOpenInterview, onE
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed");
       setFreelanceData(data as FreelanceKit);
-      onUpdate?.({ ...advisorState, freelanceKit: data as FreelanceKit });
+      onUpdate?.({ ...advisorStateRef.current,freelanceKit: data as FreelanceKit });
     } catch { setFreelanceError(lang === "he" ? "שגיאה — נסה שוב" : "Failed — try again"); }
     finally { setFreelanceLoading(false); }
   };
@@ -215,7 +216,7 @@ export default function SummaryView({ advisorState, onBack, onOpenInterview, onE
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed");
       setPracticalData(data as PracticalPrep);
-      onUpdate?.({ ...advisorState, practicalPrep: data as PracticalPrep });
+      onUpdate?.({ ...advisorStateRef.current,practicalPrep: data as PracticalPrep });
     } catch { setPracticalError(lang === "he" ? "שגיאה — נסה שוב" : "Failed — try again"); }
     finally { setPracticalLoading(false); }
   };
@@ -231,7 +232,7 @@ export default function SummaryView({ advisorState, onBack, onOpenInterview, onE
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed");
       setSalaryData(data as SalaryResearch);
-      onUpdate?.({ ...advisorState, salaryResearch: data as SalaryResearch });
+      onUpdate?.({ ...advisorStateRef.current,salaryResearch: data as SalaryResearch });
     } catch { setSalaryError(lang === "he" ? "שגיאה — נסה שוב" : "Failed — try again"); }
     finally { setSalaryLoading(false); }
   };
@@ -247,7 +248,7 @@ export default function SummaryView({ advisorState, onBack, onOpenInterview, onE
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed");
       setTransitionData(data as TransitionRoadmap);
-      onUpdate?.({ ...advisorState, transitionRoadmap: data as TransitionRoadmap });
+      onUpdate?.({ ...advisorStateRef.current,transitionRoadmap: data as TransitionRoadmap });
     } catch { setTransitionError(lang === "he" ? "שגיאה — נסה שוב" : "Failed — try again"); }
     finally { setTransitionLoading(false); }
   };
@@ -270,7 +271,7 @@ export default function SummaryView({ advisorState, onBack, onOpenInterview, onE
       if (!res.ok) throw new Error(data.error || "Failed");
       const plan = data as OnboardingPlan;
       setOnboardingData(plan);
-      onUpdate?.({ ...advisorState, onboardingPlan: plan });
+      onUpdate?.({ ...advisorStateRef.current,onboardingPlan: plan });
     } catch {
       setOnboardingError(lang === "he" ? "שגיאה ביצירת התוכנית — נסה שוב" : "Failed to generate plan — try again");
     } finally {
@@ -282,6 +283,7 @@ export default function SummaryView({ advisorState, onBack, onOpenInterview, onE
     const wrapper = contentRef.current;
     if (!wrapper || downloading) return;
     setDownloading(true);
+    setPdfError(false);
     try {
       const { toCanvas } = await import("html-to-image");
       const { jsPDF } = await import("jspdf");
@@ -327,6 +329,7 @@ export default function SummaryView({ advisorState, onBack, onOpenInterview, onE
       pdf.save(`career-summary-${name || "advisor"}.pdf`);
     } catch (err) {
       console.error("PDF generation failed:", err);
+      setPdfError(true);
     } finally {
       setDownloading(false);
     }
@@ -342,7 +345,9 @@ export default function SummaryView({ advisorState, onBack, onOpenInterview, onE
         body: JSON.stringify({ toEmail: emailInput.trim(), advisorState, lang }),
       });
       if (!res.ok) throw new Error("Failed");
-      setEmailState("sent");
+      const data = await res.json().catch(() => ({}));
+      // demo = SMTP not configured: nothing was actually sent, don't claim it was.
+      setEmailState(data?.demo ? "unavailable" : "sent");
     } catch {
       setEmailState("failed");
     }
@@ -391,6 +396,11 @@ export default function SummaryView({ advisorState, onBack, onOpenInterview, onE
               )}
               {downloading ? (lang === "he" ? "מכין..." : "Preparing...") : "PDF"}
             </button>
+            {pdfError && (
+              <span role="alert" className="text-rose-400 text-xs">
+                {lang === "he" ? "יצירת ה-PDF נכשלה, נסו שוב" : "PDF failed, try again"}
+              </span>
+            )}
             <a href="/tracker" className="flex items-center gap-1.5 text-xs text-white/40 hover:text-purple-300 border border-white/10 hover:border-purple-500/40 px-2.5 py-1.5 rounded-lg transition">
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
@@ -1484,8 +1494,19 @@ export default function SummaryView({ advisorState, onBack, onOpenInterview, onE
           </h3>
           {emailState === "sent" ? (
             <p className="text-emerald-400 text-sm">{tx.emailSent}</p>
-          ) : emailState === "failed" ? (
-            <p className="text-rose-400 text-sm">{tx.emailFailed}</p>
+          ) : emailState === "failed" || emailState === "unavailable" ? (
+            <div className="flex items-center gap-3 flex-wrap">
+              <p className="text-rose-400 text-sm">
+                {emailState === "unavailable"
+                  ? (lang === "he" ? "שליחת מייל לא זמינה כרגע — אפשר להוריד PDF במקום." : "Email is not available right now — download the PDF instead.")
+                  : tx.emailFailed}
+              </p>
+              {emailState === "failed" && (
+                <button onClick={() => setEmailState("idle")} className="text-xs text-white/60 underline underline-offset-2 hover:text-white">
+                  {lang === "he" ? "נסו שוב" : "Try again"}
+                </button>
+              )}
+            </div>
           ) : (
             <div className="flex gap-2">
               <input

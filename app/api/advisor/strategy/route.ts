@@ -6,34 +6,21 @@ import { DiagnosisResult, DirectionResult, UserProfile } from "@/lib/types";
 import { langInstruction } from "@/lib/langInstruction";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
-
-function slimDiagnosis(d: DiagnosisResult | null): string {
-  if (!d) return "Not completed.";
-  return JSON.stringify({
-    mbtiType: d.mbtiType,
-    hollandCode: d.hollandCode,
-    topRoles: d.topRoles,
-    strengths: d.strengths,
-    summary: truncate(d.summary ?? "", 300),
-  });
-}
-
-function slimDirection(d: DirectionResult | null, path: string | null): string {
-  if (!d) return "Not completed.";
-  const chosen = d.options?.find((o) => o.path === path);
-  return JSON.stringify({
-    recommendedPath: d.recommendedPath,
-    chosenPath: path,
-    rationale: truncate(d.rationale ?? "", 300),
-    chosenSummary: chosen ? truncate(chosen.summary, 200) : undefined,
-  });
-}
+import { checkRateLimit } from "@/lib/rateLimit";
+import {
+  normalizeStrategy,
+  slimDiagnosisForPrompt,
+  slimDirectionForPrompt,
+  slimProfileForPrompt,
+} from "@/lib/advisorNormalize";
 
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.email) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const limited = await checkRateLimit(request, { windowMs: 60_000, maxRequests: 6, bucket: "advisor-stage" });
+  if (limited) return limited;
   try {
     const { userProfile, diagnosis, direction, chosenPath, userNotes, lang } = (await request.json()) as {
       userProfile: UserProfile;
@@ -44,15 +31,15 @@ export async function POST(request: NextRequest) {
       lang?: string;
     };
 
-    const profileStr = truncate(JSON.stringify(userProfile.parsedData || {}, null, 2), 1500);
-    const diagnosisStr = slimDiagnosis(diagnosis);
-    const directionStr = slimDirection(direction, chosenPath);
+    const profileStr = slimProfileForPrompt({ userProfile }, 1500);
+    const diagnosisStr = slimDiagnosisForPrompt(diagnosis, 300);
+    const directionStr = slimDirectionForPrompt(direction, chosenPath);
 
-    const prompt = `${langInstruction(lang)}\n\n${SEARCH_STRATEGY_PROMPT(profileStr, diagnosisStr, directionStr, userNotes ?? "")}`;
-    const raw = await geminiGenerate("Build strategy now.", prompt, 3000, false);
+    const prompt = `${langInstruction(lang)}\n\n${SEARCH_STRATEGY_PROMPT(profileStr, diagnosisStr, directionStr, truncate(userNotes ?? "", 1000))}`;
+    const raw = await geminiGenerate("Build strategy now.", prompt, 3000, true);
 
-    const parsed = safeParseJson<Record<string, unknown>>(raw, "strategy");
-    return NextResponse.json({ ...parsed, completedAt: new Date().toISOString() });
+    const strategy = normalizeStrategy(safeParseJson<unknown>(raw, "strategy"), new Date().toISOString());
+    return NextResponse.json(strategy);
   } catch (error) {
     console.error("[strategy] failed:", String(error));
     return NextResponse.json({ error: "Strategy generation failed." }, { status: 500 });

@@ -77,10 +77,29 @@ export default function DiagnosisTool({ advisorState, onBack, onComplete }: Prop
     return data as DiagnosisResult;
   };
 
+  const submitAnswers = async (all: DiagnosisAnswer[]) => {
+    setLoading(true);
+    setError("");
+    try {
+      const data = await callDiagnosisApi(all);
+      onComplete(data);
+    } catch {
+      try {
+        const data = await callDiagnosisApi(all);
+        onComplete(data);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Unknown error");
+        setLoading(false);
+      }
+    }
+  };
+
   const handleNext = async () => {
     if (!canProceed) return;
     const finalAnswer = buildAnswer();
-    const updated = [...answers, { questionId: q.id, question: q.question, answer: finalAnswer }];
+    // slice(0, currentIdx): re-answering the last question after a failure
+    // replaces that answer instead of appending a duplicate.
+    const updated = [...answers.slice(0, currentIdx), { questionId: q.id, question: q.question, answer: finalAnswer }];
     setAnswers(updated);
     resetInput();
 
@@ -89,20 +108,14 @@ export default function DiagnosisTool({ advisorState, onBack, onComplete }: Prop
       return;
     }
 
-    setLoading(true);
-    setError("");
-    try {
-      const data = await callDiagnosisApi(updated);
-      onComplete(data);
-    } catch {
-      try {
-        const data = await callDiagnosisApi(updated);
-        onComplete(data);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Unknown error");
-        setLoading(false);
-      }
-    }
+    await submitAnswers(updated);
+  };
+
+  // Retry after a failed analysis. Previously "Try again" called handleNext(),
+  // which bailed out because the input had been cleared — the user was stuck
+  // and re-answering the last question duplicated it in the payload.
+  const retrySubmit = () => {
+    if (answers.length === questions.length) void submitAnswers(answers);
   };
 
   if (loading) return <LoadingScreen tx={tx} />;
@@ -220,7 +233,7 @@ export default function DiagnosisTool({ advisorState, onBack, onComplete }: Prop
                   : "Something went wrong during analysis. Try again — if it keeps failing, shorten your answers a bit."}
               </p>
               <button
-                onClick={() => { setError(""); handleNext(); }}
+                onClick={retrySubmit}
                 className="text-sm text-red-300 underline underline-offset-2 hover:text-red-200"
               >
                 {lang === "he" ? "נסה שוב" : "Try again"}

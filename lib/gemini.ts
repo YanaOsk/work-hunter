@@ -29,13 +29,71 @@ import Groq from "groq-sdk";
 let openaiClient: OpenAI | null = null;
 let groqClient: Groq | null = null;
 
+// Route handlers run with maxDuration = 60s. The SDK defaults (600s timeout +
+// 2 hidden retries) plus our own retry loop could exceed that, so Vercel would
+// kill the function before the Groq fallback ever ran. We own retries here and
+// keep every attempt inside an explicit time budget.
+const OPENAI_TIMEOUT_MS = 35_000;
+const GROQ_TIMEOUT_MS = 18_000;
+/** Don't start a retry if this much time has already been spent on the call. */
+const RETRY_BUDGET_MS = 15_000;
+
 function getOpenAI(): OpenAI {
   if (!openaiClient) {
     const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) throw new Error("OPENAI_API_KEY is not set.");
-    openaiClient = new OpenAI({ apiKey });
+    openaiClient = new OpenAI({ apiKey, timeout: OPENAI_TIMEOUT_MS, maxRetries: 0 });
   }
   return openaiClient;
+}
+
+/** Errors worth one more attempt: rate limit, server errors, timeouts, network drops. */
+export function isRetryableAiError(err: unknown): boolean {
+  const status = (err as { status?: number })?.status;
+  if (status === 429 || status === 408 || status === 409) return true;
+  if (typeof status === "number" && status >= 500) return true;
+  if (typeof status === "number") return false; // other 4xx (bad request, auth) won't heal
+  const name = (err as { name?: string })?.name ?? "";
+  const msg = String((err as { message?: string })?.message ?? err);
+  return /timeout|timed out|ECONNRESET|ETIMEDOUT|ENOTFOUND|socket|network|fetch failed|Connection error/i.test(
+    name + " " + msg
+  );
+}
+
+/** Thrown when the model answered but the JSON could not be parsed even after repair. */
+export class InvalidJsonError extends Error {
+  constructor() {
+    super("AI returned invalid JSON");
+    this.name = "InvalidJsonError";
+  }
+}
+
+/** Returns parseable JSON text (repaired if needed) or throws InvalidJsonError. */
+export function ensureJsonText(text: string): string {
+  if (!text.trim()) throw new InvalidJsonError();
+  try { JSON.parse(text); return text; } catch { /* try repair */ }
+  const repaired = tryRepairJson(text);
+  try { JSON.parse(repaired); return repaired; } catch { throw new InvalidJsonError(); }
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Runs `fn` with at most one retry, only for transient errors (or broken JSON),
+ * and only while we are still inside the retry budget.
+ */
+async function withRetry<T>(fn: () => Promise<T>, backoffMs: number): Promise<T> {
+  const started = Date.now();
+  try {
+    return await fn();
+  } catch (err) {
+    const retryable = err instanceof InvalidJsonError || isRetryableAiError(err);
+    if (!retryable || Date.now() - started > RETRY_BUDGET_MS) throw err;
+    const retryAfter = Number((err as { headers?: Record<string, string> })?.headers?.["retry-after"]);
+    const wait = Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(retryAfter * 1000, 5000) : backoffMs;
+    await sleep(wait);
+    return fn();
+  }
 }
 
 // Extracts text from a PDF buffer using the OpenAI Responses API (vision-capable).
@@ -74,7 +132,7 @@ function getGroq(): Groq {
   if (!groqClient) {
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) throw new Error("GROQ_API_KEY is not set.");
-    groqClient = new Groq({ apiKey });
+    groqClient = new Groq({ apiKey, timeout: GROQ_TIMEOUT_MS, maxRetries: 0 });
   }
   return groqClient;
 }
@@ -131,97 +189,91 @@ export function tryRepairJson(raw: string): string {
   return s;
 }
 
+/** A chat turn in provider-neutral form. */
+export interface AiMessage {
+  role: "system" | "user" | "assistant";
+  content: string;
+}
+
+function buildMessages(prompt: string, systemPrompt?: string): AiMessage[] {
+  const messages: AiMessage[] = [];
+  if (systemPrompt) messages.push({ role: "system", content: systemPrompt });
+  messages.push({ role: "user", content: prompt });
+  return messages;
+}
+
 async function callOpenAI(
   model: string,
-  prompt: string,
-  systemPrompt?: string,
+  messages: AiMessage[],
   maxTokens = 4096,
   jsonMode = false
 ): Promise<string> {
-  const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [];
-  if (systemPrompt) messages.push({ role: "system", content: systemPrompt });
-  messages.push({ role: "user", content: prompt });
-
-  let lastErr: unknown;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      const response = await getOpenAI().chat.completions.create({
-        model,
-        messages,
-        max_tokens: maxTokens,
-        ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
-      });
-
-      const text = response.choices[0]?.message?.content ?? "";
-
-      if (jsonMode && text) {
-        try { JSON.parse(text); return text; } catch {
-          const repaired = tryRepairJson(text);
-          try { JSON.parse(repaired); return repaired; } catch { return repaired; }
-        }
-      }
-
-      return text;
-    } catch (err: unknown) {
-      lastErr = err;
-      const status = (err as { status?: number })?.status;
-      if (status === 429 && attempt < 2) {
-        // Rate-limited — backoff before retrying (avoids falling through to Groq unnecessarily)
-        await new Promise((r) => setTimeout(r, 4000 * (attempt + 1)));
-        continue;
-      }
-      throw err;
-    }
-  }
-  throw lastErr;
+  return withRetry(async () => {
+    const response = await getOpenAI().chat.completions.create({
+      model,
+      messages,
+      max_tokens: maxTokens,
+      ...(jsonMode ? { response_format: { type: "json_object" as const } } : {}),
+    });
+    const text = response.choices[0]?.message?.content ?? "";
+    return jsonMode ? ensureJsonText(text) : text;
+  }, 1500);
 }
+
+// Groq free tier is TPM-limited. Plain chat answers are capped hard; JSON answers
+// get more room because a truncated JSON object is guaranteed to fail parsing.
+export const GROQ_TEXT_TOKEN_CAP = 600;
+export const GROQ_JSON_TOKEN_CAP = 2048;
 
 async function callGroqFallback(
   model: string,
-  prompt: string,
-  systemPrompt?: string,
+  messages: AiMessage[],
   maxTokens = 4096,
   jsonMode = false
 ): Promise<string> {
-  const messages: Groq.Chat.ChatCompletionMessageParam[] = [];
-  if (systemPrompt) messages.push({ role: "system", content: systemPrompt });
-  messages.push({ role: "user", content: prompt });
+  const cappedTokens = Math.min(maxTokens, jsonMode ? GROQ_JSON_TOKEN_CAP : GROQ_TEXT_TOKEN_CAP);
+  return withRetry(async () => {
+    const response = await getGroq().chat.completions.create({
+      model,
+      messages,
+      max_tokens: cappedTokens,
+      ...(jsonMode ? { response_format: { type: "json_object" as const } } : {}),
+    });
+    const text = response.choices[0]?.message?.content ?? "";
+    return jsonMode ? ensureJsonText(text) : text;
+  }, 2000);
+}
 
-  // Groq free tier: 6,000 TPM. Cap output to avoid burning through the limit.
-  const cappedTokens = Math.min(maxTokens, 600);
+/** Groq free tier: ~12k TPM. Keep the system prompt under budget for the fallback. */
+function shrinkSystemForGroq(messages: AiMessage[], maxSystemChars = 6000): AiMessage[] {
+  return messages.map((m) =>
+    m.role === "system" && m.content.length > maxSystemChars
+      ? { ...m, content: m.content.slice(0, maxSystemChars) + "\n[system prompt truncated for fallback model]" }
+      : m
+  );
+}
 
-  let lastErr: unknown;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      const response = await getGroq().chat.completions.create({
-        model,
-        messages,
-        max_tokens: cappedTokens,
-        ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
-      });
-
-      const text = response.choices[0]?.message?.content ?? "";
-
-      if (jsonMode && text) {
-        try { JSON.parse(text); return text; } catch {
-          const repaired = tryRepairJson(text);
-          try { JSON.parse(repaired); return repaired; } catch { return repaired; }
-        }
-      }
-
-      return text;
-    } catch (err: unknown) {
-      lastErr = err;
-      const status = (err as { status?: number })?.status;
-      if (status === 429 && attempt < 2) {
-        // Rate-limited — wait 3 s then retry
-        await new Promise((r) => setTimeout(r, 3000 * (attempt + 1)));
-        continue;
-      }
-      throw err;
+async function generateWithFallback(
+  messages: AiMessage[],
+  maxTokens: number,
+  jsonMode: boolean,
+  label: string,
+  shrinkForGroq = false
+): Promise<string> {
+  try {
+    return await callOpenAI("gpt-4o-mini", messages, maxTokens, jsonMode);
+  } catch (openaiErr) {
+    console.error(`[${label}] OpenAI failed, falling back to Groq:`, String(openaiErr));
+    if (process.env.GROQ_API_KEY) {
+      return callGroqFallback(
+        "llama-3.3-70b-versatile",
+        shrinkForGroq ? shrinkSystemForGroq(messages) : messages,
+        maxTokens,
+        jsonMode
+      );
     }
+    throw new Error("AI service unavailable.");
   }
-  throw lastErr;
 }
 
 // Scout chat + fast tasks — gpt-4o-mini, Groq 70b fallback
@@ -231,14 +283,7 @@ export async function geminiGenerate(
   maxTokens = 4096,
   jsonMode = false
 ): Promise<string> {
-  try {
-    return await callOpenAI("gpt-4o-mini", prompt, systemPrompt, maxTokens, jsonMode);
-  } catch {
-    if (process.env.GROQ_API_KEY) {
-      return callGroqFallback("llama-3.3-70b-versatile", prompt, systemPrompt, maxTokens, jsonMode);
-    }
-    throw new Error("AI service unavailable.");
-  }
+  return generateWithFallback(buildMessages(prompt, systemPrompt), maxTokens, jsonMode, "geminiGenerate");
 }
 
 // Complex analysis — gpt-4o-mini, Groq 70b fallback
@@ -248,14 +293,7 @@ export async function geminiAnalyze(
   maxTokens = 4096,
   jsonMode = false
 ): Promise<string> {
-  try {
-    return await callOpenAI("gpt-4o-mini", prompt, systemPrompt, maxTokens, jsonMode);
-  } catch {
-    if (process.env.GROQ_API_KEY) {
-      return callGroqFallback("llama-3.3-70b-versatile", prompt, systemPrompt, maxTokens, jsonMode);
-    }
-    throw new Error("AI service unavailable.");
-  }
+  return generateWithFallback(buildMessages(prompt, systemPrompt), maxTokens, jsonMode, "geminiAnalyze");
 }
 
 // Scout chat — gpt-4o-mini, Groq 70b fallback
@@ -264,17 +302,13 @@ export async function geminiChat(
   systemPrompt?: string,
   maxTokens = 4096
 ): Promise<string> {
-  try {
-    return await callOpenAI("gpt-4o-mini", prompt, systemPrompt, maxTokens, false);
-  } catch (openaiErr) {
-    console.error("[geminiChat] OpenAI failed, falling back to Groq:", String(openaiErr));
-    if (process.env.GROQ_API_KEY) {
-      // Groq free tier: ~12k TPM. Truncate system prompt to stay under budget.
-      const groqSystem = systemPrompt && systemPrompt.length > 6000
-        ? systemPrompt.slice(0, 6000) + "\n[system prompt truncated for fallback model]"
-        : systemPrompt;
-      return callGroqFallback("llama-3.3-70b-versatile", prompt, groqSystem, maxTokens, false);
-    }
-    throw new Error("AI service unavailable.");
-  }
+  return generateWithFallback(buildMessages(prompt, systemPrompt), maxTokens, false, "geminiChat", true);
+}
+
+/**
+ * Multi-turn chat with real role separation (system / user / assistant turns)
+ * instead of a flattened "User: … Advisor: …" transcript.
+ */
+export async function aiChatMessages(messages: AiMessage[], maxTokens = 1200): Promise<string> {
+  return generateWithFallback(messages, maxTokens, false, "aiChatMessages", true);
 }

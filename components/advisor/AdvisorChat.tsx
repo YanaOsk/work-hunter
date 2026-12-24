@@ -19,6 +19,7 @@ export default function AdvisorChat({ advisorState, onBack, onUpdate }: Props) {
   const tx = t[lang];
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const sentCount = advisorState.chatMessageCount;
@@ -30,17 +31,21 @@ export default function AdvisorChat({ advisorState, onBack, onUpdate }: Props) {
   }, [advisorState.chatMessages.length]);
 
   const send = async () => {
-    if (!input.trim() || sending || limitReached) return;
+    const text = input.trim();
+    if (!text || sending || limitReached) return;
     const userMsg: ChatMessage = {
       id: Math.random().toString(36).slice(2),
       role: "user",
-      content: input.trim(),
+      content: text,
       timestamp: new Date(),
     };
-    const nextMessages = [...advisorState.chatMessages, userMsg];
-    const nextCount = sentCount + 1;
-    onUpdate({ ...advisorState, chatMessages: nextMessages, chatMessageCount: nextCount });
+    const prevMessages = advisorState.chatMessages;
+    const nextMessages = [...prevMessages, userMsg];
+    // Optimistic UI: show the message right away, but only charge the free
+    // quota once a real answer comes back.
+    onUpdate({ ...advisorState, chatMessages: nextMessages });
     setInput("");
+    setSendError("");
     setSending(true);
 
     try {
@@ -49,34 +54,36 @@ export default function AdvisorChat({ advisorState, onBack, onUpdate }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: nextMessages,
+          // Full state is persisted server-side (admin session view); the AI
+          // itself only receives a compact context + a bounded history window.
           advisorState: { ...advisorState, chatMessages: nextMessages },
           lang,
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.message) throw new Error(data.error || "failed");
       const assistantMsg: ChatMessage = {
         id: Math.random().toString(36).slice(2),
         role: "assistant",
-        content: data.message || data.error || "Error",
+        content: data.message,
         timestamp: new Date(),
       };
       onUpdate({
         ...advisorState,
         chatMessages: [...nextMessages, assistantMsg],
-        chatMessageCount: nextCount,
+        chatMessageCount: sentCount + 1,
       });
     } catch {
-      const errorMsg: ChatMessage = {
-        id: Math.random().toString(36).slice(2),
-        role: "assistant",
-        content: "Connection error.",
-        timestamp: new Date(),
-      };
-      onUpdate({
-        ...advisorState,
-        chatMessages: [...nextMessages, errorMsg],
-        chatMessageCount: nextCount,
-      });
+      // Errors used to be saved as advisor replies (in English), counted against
+      // the free limit and re-sent to the model as history. Roll back instead
+      // and give the user their text back.
+      onUpdate({ ...advisorState, chatMessages: prevMessages });
+      setInput(text);
+      setSendError(
+        lang === "he"
+          ? "ההודעה לא נשלחה — היועץ לא זמין כרגע. ההודעה שלך חזרה לתיבה, אפשר לנסות שוב."
+          : "Message not sent — the advisor is unavailable. Your text is back in the box; please try again."
+      );
     } finally {
       setSending(false);
     }
@@ -146,6 +153,9 @@ export default function AdvisorChat({ advisorState, onBack, onUpdate }: Props) {
             </div>
           ) : (
             <>
+              {sendError && (
+                <p role="alert" className="text-red-300 text-xs mb-2 text-center">{sendError}</p>
+              )}
               {!advisorState.isPremium && (
                 <p className="text-white/40 text-xs mb-2 text-center">
                   {tx.chatRemaining.replace("{remaining}", String(remaining))}

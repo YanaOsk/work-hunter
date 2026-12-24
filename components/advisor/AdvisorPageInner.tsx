@@ -23,6 +23,7 @@ import {
   createInitialAdvisorState,
   getAdvisorState,
   getPreviousSnapshot,
+  hydrateAdvisorState,
   migrateGuestToUser,
   saveAdvisorState,
   saveCompletionSnapshot,
@@ -162,7 +163,7 @@ export default function AdvisorPageInner() {
         .then((meta) => {
           if (meta?.advisorState) {
             try {
-              const serverState = JSON.parse(meta.advisorState) as AdvisorState;
+              const serverState = hydrateAdvisorState(JSON.parse(meta.advisorState) as Partial<AdvisorState>);
               const normalized = { ...serverState, currentStage: normalizeStage(serverState.currentStage) };
               saveAdvisorState(profileId, normalized);
               setAdvisorState(normalized);
