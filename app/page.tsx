@@ -38,10 +38,14 @@ async function readSearchStream(
   onDone: (demoMode: boolean) => void,
   onEntryPath?: (path: EntryPathResult) => void,
 ) {
-  if (!res.body) return;
+  if (!res.body) throw new Error("cut");
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
+  // כמה תוצאות הגיעו, והאם השרת סיים בצורה מסודרת.
+  // בלי זה, חיפוש שהסתיים בלי משרות (או נקטע אחרי 60 שניות) השאיר את המסך על אנימציית החיפוש לנצח.
+  let delivered = 0;
+  let finished = false;
   try {
     while (true) {
       const { done, value } = await reader.read();
@@ -54,15 +58,17 @@ async function readSearchStream(
         if (!line.startsWith("data: ")) continue;
         try {
           const data = JSON.parse(line.slice(6));
-          if (data.type === "job") onJob(data.job);
-          else if (data.type === "entryPath") onEntryPath?.(data.data);
-          else if (data.type === "done") onDone(data.demoMode ?? false);
+          if (data.type === "job") { delivered++; onJob(data.job); }
+          else if (data.type === "entryPath") { delivered++; onEntryPath?.(data.data); }
+          else if (data.type === "done") { finished = true; onDone(data.demoMode ?? false); }
         } catch {}
       }
     }
   } finally {
     try { reader.releaseLock(); } catch {}
   }
+  // אין אף תוצאה → זורקים, וכל קורא עובר במסלול ה-catch שלו למסך התוצאות (ריק)
+  if (delivered === 0) throw new Error(finished ? "empty" : "cut");
 }
 
 export default function Home() {
@@ -456,9 +462,15 @@ export default function Home() {
           setState((s) => ({ ...s, phase: "results", jobResults: [], entryPath: path }));
         },
       );
-    } catch {
+    } catch (e) {
       if (!streamStarted) {
-        setState((s) => ({ ...s, phase: "results", jobResults: [], error: "Search failed. Check your API keys." }));
+        const emptyButFinished = e instanceof Error && e.message === "empty";
+        setState((s) => ({
+          ...s,
+          phase: "results",
+          jobResults: [],
+          error: emptyButFinished ? s.error : (lang === "he" ? "החיפוש לא הושלם. נסו שוב בעוד רגע." : "The search didn't finish. Please try again."),
+        }));
       }
     } finally {
       setIsStreaming(false);
