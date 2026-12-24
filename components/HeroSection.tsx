@@ -17,7 +17,7 @@ export default function HeroSection({ onChoose }: Props) {
   const he = lang === "he";
 
   return (
-    <section className="relative min-h-[88vh] flex items-center px-4 md:px-6 py-16 md:py-20">
+    <section className="relative md:min-h-[88vh] flex items-center px-4 md:px-6 pt-10 pb-6 md:py-20">
       <div className="max-w-6xl mx-auto w-full">
         <div
           className="grid md:grid-cols-2 gap-10 md:gap-16 items-center"
@@ -77,6 +77,13 @@ export default function HeroSection({ onChoose }: Props) {
           {/* ── Right: Product visual ── */}
           <div className="hidden md:flex justify-center">
             <HeroVisual />
+          </div>
+
+          {/* ── Mobile: scaled-down product visual ── */}
+          <div className="md:hidden relative h-[380px] overflow-hidden -mt-2" aria-hidden>
+            <div className="absolute top-0 left-1/2 w-[480px] -translate-x-1/2 scale-[0.72] origin-top">
+              <HeroVisual />
+            </div>
           </div>
         </div>
       </div>
