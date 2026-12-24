@@ -2,7 +2,8 @@
  * AI Model Routing — Work Hunter
  * ─────────────────────────────────────────────────────────────────────────────
  * Despite the filename, this module does NOT call Google Gemini.
- * All production calls go to OpenAI (primary) with Groq as fallback.
+ * Order: Claude Haiku 5.5 (Anthropic, when ANTHROPIC_API_KEY is set) → OpenAI
+ * gpt-4o-mini → Groq llama. Without ANTHROPIC_API_KEY the app behaves as before.
  *
  * Model selection guide:
  *   gpt-4o-mini  — default for everything: Scout chat, CV parsing, job match
@@ -23,9 +24,11 @@
  *                  Key lives in scripts/; not wired to the app.
  * ─────────────────────────────────────────────────────────────────────────────
  */
+import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
 import Groq from "groq-sdk";
 
+let anthropicClient: Anthropic | null = null;
 let openaiClient: OpenAI | null = null;
 let groqClient: Groq | null = null;
 
@@ -34,6 +37,9 @@ let groqClient: Groq | null = null;
 // kill the function before the Groq fallback ever ran. We own retries here and
 // keep every attempt inside an explicit time budget.
 const OPENAI_TIMEOUT_MS = 35_000;
+const CLAUDE_TIMEOUT_MS = 35_000;
+/** המודל הראשי — זול ומהיר (יאנה, 25.12.2026). */
+export const CLAUDE_MODEL = "claude-haiku-5-5";
 const GROQ_TIMEOUT_MS = 18_000;
 /** Don't start a retry if this much time has already been spent on the call. */
 const RETRY_BUDGET_MS = 15_000;
@@ -202,6 +208,47 @@ function buildMessages(prompt: string, systemPrompt?: string): AiMessage[] {
   return messages;
 }
 
+function getAnthropic(): Anthropic {
+  if (!anthropicClient) {
+    anthropicClient = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY, timeout: CLAUDE_TIMEOUT_MS, maxRetries: 0 });
+  }
+  return anthropicClient;
+}
+
+/** Converts provider-neutral messages to Claude's shape (system goes to its own field; first turn must be user). */
+export function toClaudeMessages(messages: AiMessage[]): { system: string; turns: Anthropic.MessageParam[] } {
+  const system = messages.filter((m) => m.role === "system").map((m) => m.content).join("\n\n");
+  const turns: Anthropic.MessageParam[] = messages
+    .filter((m) => m.role !== "system" && m.content.trim())
+    .map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
+  if (turns.length === 0 || turns[0].role !== "user") turns.unshift({ role: "user", content: "(תחילת שיחה)" });
+  // Claude can't end on an assistant turn without prefill support — make sure a user turn is last.
+  if (turns[turns.length - 1].role === "assistant") turns.push({ role: "user", content: "המשך." });
+  return { system, turns };
+}
+
+async function callClaude(messages: AiMessage[], maxTokens = 4096, jsonMode = false): Promise<string> {
+  const { system, turns } = toClaudeMessages(messages);
+  const jsonRule = "\n\nReturn ONLY one valid JSON object. No markdown, no code fences, no text before or after it.";
+  return withRetry(async () => {
+    const response = await getAnthropic().messages.create({
+      model: CLAUDE_MODEL,
+      max_tokens: maxTokens,
+      // מהירות ומחיר: בלי שלב "חשיבה" — תשובות ישירות כמו קודם
+      thinking: { type: "disabled" },
+      cache_control: { type: "ephemeral" },
+      ...(system || jsonMode ? { system: (system || "") + (jsonMode ? jsonRule : "") } : {}),
+      messages: turns,
+    } as Anthropic.MessageCreateParamsNonStreaming);
+    if (response.stop_reason === "refusal") throw new Error("Claude refused");
+    const text = response.content
+      .map((b) => (b.type === "text" ? b.text : ""))
+      .join("")
+      .trim();
+    return jsonMode ? ensureJsonText(text) : text;
+  }, 1500);
+}
+
 async function callOpenAI(
   model: string,
   messages: AiMessage[],
@@ -260,6 +307,13 @@ async function generateWithFallback(
   label: string,
   shrinkForGroq = false
 ): Promise<string> {
+  if (process.env.ANTHROPIC_API_KEY) {
+    try {
+      return await callClaude(messages, maxTokens, jsonMode);
+    } catch (claudeErr) {
+      console.error(`[${label}] Claude failed, falling back to OpenAI:`, String(claudeErr).slice(0, 200));
+    }
+  }
   try {
     return await callOpenAI("gpt-4o-mini", messages, maxTokens, jsonMode);
   } catch (openaiErr) {
