@@ -73,15 +73,19 @@ export default function TermsPage() {
               </div>
               <div className="bg-white/5 rounded-xl p-4 border border-white/10">
                 <p className="text-white font-medium mb-1">מנוי שבועי — ₪25</p>
-                <p className="text-sm">גישה מלאה לכל הכלים למשך 7 ימים ממועד הרכישה. אם נשמר אמצעי תשלום — המנוי יתחדש אוטומטית כל 7 ימים. ניתן לבטל בכל עת דרך עמוד ההגדרות.</p>
+                <p className="text-sm">גישה מלאה לכל הכלים למשך 7 ימים ממועד הרכישה. תשלום חד-פעמי.</p>
               </div>
               <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-                <p className="text-white font-medium mb-1">מנוי רבעוני — ₪59</p>
-                <p className="text-sm">גישה מלאה למשך 90 יום. אם נשמר אמצעי תשלום — המנוי יתחדש אוטומטית כל 90 יום. ניתן לבטל בכל עת דרך עמוד ההגדרות.</p>
+                <p className="text-white font-medium mb-1">מנוי חודשי — ₪49</p>
+                <p className="text-sm">גישה מלאה למשך 30 יום ממועד הרכישה. תשלום חד-פעמי.</p>
               </div>
               <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-                <p className="text-white font-medium mb-1">מנוי לצמיתות — ₪149</p>
-                <p className="text-sm">גישה מלאה ללא הגבלת זמן, כל עוד השירות פעיל. תשלום חד-פעמי.</p>
+                <p className="text-white font-medium mb-1">מנוי ל-3 חודשים — ₪99</p>
+                <p className="text-sm">גישה מלאה למשך 90 יום ממועד הרכישה. תשלום חד-פעמי.</p>
+              </div>
+              <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+                <p className="text-white font-medium mb-1">מנוי שנתי — ₪249</p>
+                <p className="text-sm">גישה מלאה למשך 365 יום ממועד הרכישה. תשלום חד-פעמי.</p>
               </div>
             </div>
 
@@ -102,10 +106,8 @@ export default function TermsPage() {
               ב-<a href={`mailto:${EMAIL}`} className="text-purple-400 hover:text-purple-300 underline" dir="ltr">{EMAIL}</a> ונבחן כל מקרה לגופו.
             </p>
             <p className="mt-3">
-              <strong className="text-white/80">חידוש אוטומטי:</strong> מנויים שבועיים ורבעוניים יתחדשו אוטומטית בסוף כל תקופה, בתנאי שנשמר אמצעי תשלום בחשבון.
-              החיוב יתבצע ביום הפגיעה של המנוי באמצעות אותו אמצעי תשלום.
-              להסרת החידוש האוטומטי — מחקו את אמצעי התשלום דרך עמוד ה<Link href="/settings" className="text-purple-400 hover:text-purple-300 underline">הגדרות</Link>.
-              הגישה תמשיך עד סוף תקופת המנוי שנרכשה.
+              <strong className="text-white/80">ללא חידוש אוטומטי:</strong> כל המנויים נרכשים בתשלום חד-פעמי דרך Morning (חשבונית ירוקה), ואינם מתחדשים אוטומטית.
+              בסוף התקופה הגישה המלאה מסתיימת, ואפשר לרכוש מסלול חדש בכל עת. פרטי כרטיס האשראי אינם נשמרים אצלנו.
             </p>
           </section>
 

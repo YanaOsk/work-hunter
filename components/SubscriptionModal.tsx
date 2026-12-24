@@ -157,7 +157,7 @@ export default function SubscriptionModal({ onClose, hiddenCount, trigger = "job
         </div>
 
         <p className="text-center text-white/30 text-xs">
-          {lang === "he" ? "ביטול בכל עת · ללא כרטיס אשראי לניסיון" : "Cancel anytime · No card required for trial"}
+          {lang === "he" ? "תשלום חד-פעמי דרך Morning · בלי חידוש אוטומטי" : "One-time payment via Morning · no auto-renewal"}
         </p>
       </div>
     </div>

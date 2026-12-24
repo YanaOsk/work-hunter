@@ -156,7 +156,7 @@ export default function SubscriptionPage() {
                 : `${PLAN_META[expiredInfo.plan]?.nameEn ?? expiredInfo.plan} plan — expired ${expiredInfo.expiryDate ? formatDate(expiredInfo.expiryDate, he) : "—"}`}
             </p>
             <p className="text-white/40 text-xs mb-6">
-              {he ? "המנוי לא חודש כי לא היה כרטיס שמור." : "No saved card — auto-renewal was off."}
+              {he ? "המנויים חד-פעמיים ולא מתחדשים אוטומטית. אפשר לרכוש מסלול חדש בכל רגע." : "Plans are one-time and don't auto-renew. You can buy a new plan any time."}
             </p>
             <Link href="/pricing" className="inline-flex bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold px-6 py-2.5 rounded-xl transition">
               {he ? "חדש מנוי" : "Renew subscription"}
@@ -239,11 +239,9 @@ export default function SubscriptionPage() {
                     ) : sub.expiryDate ? (
                       <div className="bg-white/5 rounded-2xl px-4 py-3">
                         <p className="text-white/40 text-xs mb-0.5">
-                          {sub.savedCard
-                            ? (he ? "מתחדש אוטומטית ב" : "Auto-renews on")
-                            : (he ? "פעיל עד" : "Active until")}
+                          {he ? "פעיל עד" : "Active until"}
                         </p>
-                        <p className={`text-sm font-semibold ${sub.savedCard ? "text-white" : "text-amber-300"}`}>
+                        <p className="text-sm font-semibold text-white">
                           {formatDate(sub.expiryDate, he)}
                         </p>
                       </div>
@@ -251,36 +249,17 @@ export default function SubscriptionPage() {
                   </div>
                 )}
 
-                {/* Card info + cancel */}
-                {!sub.isLifetime && (
-                  <div className="mt-auto pt-2 border-t border-white/10">
-                    {sub.savedCard ? (
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-2.5 text-sm text-white/50">
-                          <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                          </svg>
-                          <span>{sub.savedCard.brand} ****{sub.savedCard.last4}</span>
-                          {sub.savedCard.expiry && (
-                            <span className="text-white/30">{he ? "תוקף" : "exp"} {sub.savedCard.expiry}</span>
-                          )}
-                        </div>
-                        <button
-                          onClick={() => setConfirmCancel(true)}
-                          className="text-xs text-red-400/70 hover:text-red-300 transition shrink-0"
-                        >
-                          {he ? "בטל מנוי" : "Cancel"}
-                        </button>
-                      </div>
-                    ) : (
-                      <p className="text-amber-400/80 text-sm">
-                        {he
-                          ? `המנוי בוטל — הגישה פעילה עד ${sub.expiryDate ? formatDate(sub.expiryDate, he) : "סוף התקופה"}`
-                          : `Cancelled — access until ${sub.expiryDate ? formatDate(sub.expiryDate, he) : "end of period"}`}
-                      </p>
-                    )}
-                  </div>
-                )}
+                {/* One-time plan + change plan */}
+                <div className="mt-auto pt-3 border-t border-white/10 flex items-center justify-between gap-3 flex-wrap">
+                  <p className="text-white/45 text-xs">
+                    {sub.isLifetime
+                      ? (he ? "גישה לכל החיים" : "Lifetime access")
+                      : (he ? "תשלום חד-פעמי · בלי חידוש אוטומטי" : "One-time payment · no auto-renewal")}
+                  </p>
+                  <Link href="/pricing" className="text-sm font-semibold text-purple-300 hover:text-purple-200 border border-purple-400/40 hover:border-purple-300/60 px-3.5 py-1.5 rounded-xl transition">
+                    {he ? "שדרוג או החלפת מסלול" : "Upgrade or change plan"}
+                  </Link>
+                </div>
               </div>
 
               {/* ── Col 2 (end side): features ── */}

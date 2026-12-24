@@ -295,7 +295,15 @@ export default function CvBuilderPage() {
       return;
     }
 
-    if (isLoggedIn && !isSubscribed) {
+    // הורדה רק למנויים: מי שלא מחובר מתחבר קודם (קורות החיים נשמרים מקומית ולא הולכים לאיבוד)
+    if (!isLoggedIn) {
+      // אחרי ההתחברות העורך פותח את קורות החיים האלה מחדש (אותו מנגנון של "פתיחת דוגמה")
+      try { sessionStorage.setItem("work_hunter_cv_sample", JSON.stringify(data)); } catch {}
+      router.push(`/auth/signin?callbackUrl=${encodeURIComponent("/cv-builder")}`);
+      return;
+    }
+
+    if (!isSubscribed) {
       setShowSubModal(true);
       return;
     }

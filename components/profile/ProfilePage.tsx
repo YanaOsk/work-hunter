@@ -597,9 +597,14 @@ export default function ProfilePage() {
                   {he ? "שדרוג לפרמיום" : "Upgrade to Premium"}
                 </Link>
               ) : (
-                <div className="acc-chip flex items-center gap-2 text-xs font-semibold px-3 py-2 rounded-xl">
-                  <span className="w-1.5 h-1.5 rounded-full" style={{ background: "var(--acc-purple)" }} />
-                  {he ? "מנוי פעיל" : "Active plan"}
+                <div className="flex flex-col gap-1.5">
+                  <div className="acc-chip flex items-center gap-2 text-xs font-semibold px-3 py-2 rounded-xl">
+                    <span className="w-1.5 h-1.5 rounded-full" style={{ background: "var(--acc-purple)" }} />
+                    {he ? "מנוי פעיל" : "Active plan"}
+                  </div>
+                  <Link href="/pricing" className="text-xs font-semibold text-center py-1" style={{ color: "var(--acc-purple-strong)" }}>
+                    {he ? "שדרוג או החלפת מסלול" : "Upgrade or change plan"}
+                  </Link>
                 </div>
               )}
               <div className="rounded-2xl p-4 text-center" style={{ background: "var(--acc-panel-2)", border: "1px solid var(--acc-border)" }}>

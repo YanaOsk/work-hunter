@@ -206,9 +206,7 @@ export default function SettingsPage() {
               </div>
               {expiryStr && !sub?.isLifetime && (
                 <p className="text-white/40 text-sm">
-                  {sub?.savedCard
-                    ? (he ? `מתחדש אוטומטית ב-${expiryStr}` : `Auto-renews on ${expiryStr}`)
-                    : (he ? `בתוקף עד ${expiryStr}` : `Valid until ${expiryStr}`)}
+                  {he ? `בתוקף עד ${expiryStr}` : `Valid until ${expiryStr}`}
                 </p>
               )}
               {sub?.isExpired && (
@@ -225,6 +223,13 @@ export default function SettingsPage() {
                   {he ? "שדרג" : "Upgrade"}
                 </Link>
               ) : !sub?.isLifetime ? (
+                <>
+                <Link
+                  href="/pricing"
+                  className="text-xs font-semibold text-purple-300 hover:text-purple-200 border border-purple-400/40 hover:border-purple-300/60 px-3 py-1.5 rounded-lg transition"
+                >
+                  {he ? "שדרוג או החלפת מסלול" : "Upgrade or change plan"}
+                </Link>
                 <button
                   onClick={handleCancelPlan}
                   disabled={cancellingPlan}
@@ -232,6 +237,7 @@ export default function SettingsPage() {
                 >
                   {cancellingPlan ? "..." : (he ? "בטל מנוי" : "Cancel plan")}
                 </button>
+                </>
               ) : null}
             </div>
           </div>
@@ -279,10 +285,10 @@ export default function SettingsPage() {
                 </svg>
               </div>
               <p className="text-white/35 text-sm">
-                {he ? "אין אמצעי תשלום שמור" : "No saved payment method"}
+                {he ? "אין כרטיס שמור, וזה בכוונה" : "No saved card, by design"}
               </p>
               <p className="text-white/20 text-xs mt-1">
-                {he ? "אמצעי תשלום יישמר בעת הרכישה הבאה" : "Payment method saved on next purchase"}
+                {he ? "כל תשלום מתבצע בדף המאובטח של Morning, ופרטי הכרטיס לא נשמרים אצלנו" : "Every payment runs on Morning's secure page; card details are never stored with us"}
               </p>
             </div>
           )}
