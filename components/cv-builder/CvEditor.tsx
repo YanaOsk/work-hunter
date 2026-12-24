@@ -132,7 +132,7 @@ export default function CvEditor({ data, onChange }: Props) {
               </button>
             )}
             <span className="text-white/30 text-[11px]">
-              {lang === "he" ? "• מופיע בתבניות Nova, Nordic, Sidebar, Timeline" : "• Shown in Nova, Nordic, Sidebar, Timeline"}
+              {lang === "he" ? "• מופיע בתבניות תכלת, שקד, ארגמן, שביל" : "• Shown in Tchelet, Shaked, Argaman, Shvil"}
             </span>
           </div>
         </div>

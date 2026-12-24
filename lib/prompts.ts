@@ -1437,7 +1437,7 @@ Return ONLY valid JSON with NO markdown fences:
 }
 
 Rules:
-- template is ALWAYS "slate" (Nova)
+- template is ALWAYS "slate" (Tchelet)
 - Generate a unique 8-char alphanumeric id for every experience and education
 - Dates in MM/YYYY format. If only year known, use "01/YYYY"
 - If a field has no data, use empty string "" (not null, not "N/A")
