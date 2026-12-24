@@ -87,15 +87,18 @@ export default function CvBuilderPage() {
     [hasContent, data, lang],
   );
 
+  // גלריית התבניות מציגה תמיד קורות חיים לדוגמה קבועים (לא את מה שהמשתמש עורך כרגע)
+  const templateShowcase = useMemo<CvData>(() => getTemplateShowcaseCv(lang, { photo: true }), [lang]);
+
   const templateItems = useMemo<CarouselItem[]>(
     () => filterTemplates(galleryFilters).map((tpl) => ({
       key: tpl.id,
       title: lang === "he" ? tpl.labelHe : tpl.labelEn,
       subtitle: lang === "he" ? tpl.descHe : tpl.descEn,
       badges: [...(tpl.isNew ? [lang === "he" ? "חדש" : "New"] : []), ...(tpl.atsSafe ? ["ATS"] : [])],
-      data: { ...previewBase, template: tpl.id },
+      data: { ...templateShowcase, template: tpl.id },
     })),
-    [galleryFilters, previewBase, lang],
+    [galleryFilters, templateShowcase, lang],
   );
 
   const colorItems = useMemo<CarouselItem[]>(
@@ -845,7 +848,7 @@ export default function CvBuilderPage() {
         open={showGallery}
         lang={lang}
         heading={lang === "he" ? "גלריית תבניות" : "Template gallery"}
-        hint={lang === "he" ? "דפדפו בחצים או בהחלקה. התצוגה משתמשת בתוכן שלכם ובצבע הנוכחי." : "Flip with the arrows or swipe. Previews use your content and current colour."}
+        hint={lang === "he" ? "דפדפו בחצים או בהחלקה. התצוגה מציגה קורות חיים לדוגמה, והתבנית שתבחרו תחול על קורות החיים שלכם." : "Flip with the arrows or swipe. Previews show a sample CV; the template you pick applies to yours."}
         items={templateItems}
         initialKey={data.template}
         toolbar={<GalleryFilterBar lang={lang} value={galleryFilters} onChange={setGalleryFilters} />}
