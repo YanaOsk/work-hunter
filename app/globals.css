@@ -721,3 +721,46 @@ html.theme-transitioning *::after {
   }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ── Account area (profile) — soft grey + lavender, MyNames-style shell ── */
+.wh-acc {
+  --acc-bg: #0F0F13;
+  --acc-panel: #17171D;
+  --acc-panel-2: #1D1D24;
+  --acc-border: #2A2A33;
+  --acc-text: #EDEDF3;
+  --acc-muted: #A4A3B4;
+  --acc-faint: #6F6E7E;
+  --acc-purple: #8E7BFF;
+  --acc-purple-strong: #A594FF;
+  --acc-purple-soft: rgba(142, 123, 255, 0.14);
+  --acc-purple-line: rgba(142, 123, 255, 0.32);
+  background: var(--acc-bg);
+}
+html.light .wh-acc {
+  --acc-bg: #F4F4F7;
+  --acc-panel: #FFFFFF;
+  --acc-panel-2: #FAFAFC;
+  --acc-border: #E6E5EE;
+  --acc-text: #23212F;
+  --acc-muted: #6B6979;
+  --acc-faint: #9C9AAA;
+  --acc-purple: #7259F0;
+  --acc-purple-strong: #5B43D6;
+  --acc-purple-soft: #F0ECFF;
+  --acc-purple-line: #D9D0FF;
+}
+.wh-acc .acc-panel { background: var(--acc-panel); border: 1px solid var(--acc-border); }
+.wh-acc .acc-text { color: var(--acc-text); }
+.wh-acc .acc-muted { color: var(--acc-muted); }
+.wh-acc .acc-faint { color: var(--acc-faint); }
+.wh-acc .acc-nav-item { color: var(--acc-muted); }
+.wh-acc .acc-nav-item:hover { background: var(--acc-panel-2); color: var(--acc-text); }
+.wh-acc .acc-nav-item[aria-current="page"] { background: var(--acc-purple-soft); color: var(--acc-purple-strong); font-weight: 700; }
+.wh-acc .acc-btn {
+  background: var(--acc-purple); color: #fff; font-weight: 600;
+  box-shadow: 0 1px 2px rgba(60, 40, 160, 0.18);
+}
+.wh-acc .acc-btn:hover { background: var(--acc-purple-strong); }
+.wh-acc .acc-chip { background: var(--acc-purple-soft); color: var(--acc-purple-strong); }
+.wh-acc .acc-tile { background: var(--acc-purple-soft); color: var(--acc-purple); }
