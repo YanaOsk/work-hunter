@@ -21,6 +21,7 @@ import type { CvMeta } from "@/lib/cvs";
 import { ltrSpan } from "@/lib/rtl";
 import { queueAutoStart, queueAdvisorScoutContext } from "@/lib/autoStart";
 import UserMetaCard from "./UserMetaCard";
+import GoogleCalendarCard from "./GoogleCalendarCard";
 import SiteFooter from "@/components/SiteFooter";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -418,6 +419,10 @@ export default function ProfilePage() {
   }
 
   const [activeSection, setActiveSection] = useState<"cvs" | "searches" | "jobs" | "advisor" | "profile" | "tracker">("cvs");
+  // חזרה מחיבור יומן Google → פותחים את "פרופיל אישי", שם נמצא כרטיס היומן
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("calendar")) setActiveSection("profile");
+  }, []);
   const user = session?.user;
   const profileId = user?.id ?? DEFAULT_ADVISOR_ID;
   const initials = user?.name?.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "?";
@@ -948,6 +953,7 @@ export default function ProfilePage() {
               <div className="animate-section-in">
                 <SectionHeader title={he ? "פרופיל אישי" : "Personal Info"} />
                 <UserMetaCard meta={userMeta} scoutData={{}} onSave={saveMeta} he={he} />
+                <GoogleCalendarCard he={he} />
               </div>
             )}
 

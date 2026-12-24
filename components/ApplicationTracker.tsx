@@ -304,7 +304,7 @@ export default function ApplicationTracker() {
                 {lang === "he" ? "חבר את יומן Google כדי להוסיף ראיונות ישירות ללוז שלך" : "Connect Google Calendar to add interviews to your schedule"}
               </p>
             </div>
-            <a href="/settings" className="text-[#4285F4] text-xs font-semibold whitespace-nowrap hover:underline">
+            <a href="/profile?calendar=open" className="text-[#4285F4] text-xs font-semibold whitespace-nowrap hover:underline">
               {lang === "he" ? "חבר ←" : "Connect →"}
             </a>
           </div>

@@ -8,14 +8,14 @@ export async function GET(req: NextRequest) {
   const error = searchParams.get("error");
 
   if (error || !code || !state) {
-    return NextResponse.redirect(new URL("/settings?calendar=error", req.url));
+    return NextResponse.redirect(new URL("/profile?calendar=error", req.url));
   }
 
   let userEmail: string;
   try {
     userEmail = Buffer.from(state, "base64").toString("utf-8");
   } catch {
-    return NextResponse.redirect(new URL("/settings?calendar=error", req.url));
+    return NextResponse.redirect(new URL("/profile?calendar=error", req.url));
   }
 
   // Exchange code for tokens
@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
   });
 
   if (!tokenRes.ok) {
-    return NextResponse.redirect(new URL("/settings?calendar=error", req.url));
+    return NextResponse.redirect(new URL("/profile?calendar=error", req.url));
   }
 
   const tokens = await tokenRes.json();
@@ -58,5 +58,5 @@ export async function GET(req: NextRequest) {
       connected_at = EXCLUDED.connected_at
   `;
 
-  return NextResponse.redirect(new URL("/settings?calendar=connected", req.url));
+  return NextResponse.redirect(new URL("/profile?calendar=connected", req.url));
 }
