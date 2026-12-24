@@ -273,6 +273,24 @@ h1, h2, h3, h4 {
   line-height: 1.1;
 }
 
+/* CV templates choose their own fonts — undo the site heading style inside the
+   sheet. revert-layer falls back to the Tailwind utilities on the element. */
+.cv-paper :where(h1, h2, h3, h4) {
+  font-family: revert-layer;
+  letter-spacing: revert-layer;
+  line-height: revert-layer;
+}
+
+/* The PDF export copies computed (fixed) heights, which stops child margins
+   from collapsing through their parent the way they do live. Containing the
+   margins up front keeps the exported layout identical to the preview.
+   In the base layer so display utilities (flex, grid, …) still win. */
+@layer base {
+  .cv-paper :where(div, section, header, main, aside, p) {
+    display: flow-root;
+  }
+}
+
 * { box-sizing: border-box; }
 
 button, [role="button"], a { cursor: pointer; }

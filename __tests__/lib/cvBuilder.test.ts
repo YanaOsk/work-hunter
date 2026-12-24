@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach } from "vitest";
 import {
   EMPTY_CV,
   CV_TEMPLATES,
+  CV_TEMPLATE_STYLES,
+  isCvTemplate,
   loadCv,
   saveCv,
   clearCv,
@@ -34,20 +36,31 @@ describe("EMPTY_CV", () => {
 
 // --- CV_TEMPLATES ---
 describe("CV_TEMPLATES", () => {
-  it("has exactly 8 templates", () => {
-    expect(CV_TEMPLATES).toHaveLength(8);
+  it("has 20 templates with unique ids", () => {
+    expect(CV_TEMPLATES).toHaveLength(20);
+    expect(new Set(CV_TEMPLATES.map((t) => t.id)).size).toBe(20);
   });
 
-  it("contains all expected template IDs", () => {
+  it("keeps every legacy template id (saved CVs depend on them)", () => {
     const ids = CV_TEMPLATES.map((t) => t.id);
-    expect(ids).toContain("slate");
-    expect(ids).toContain("minimal");
-    expect(ids).toContain("accent");
-    expect(ids).toContain("executive");
-    expect(ids).toContain("tech");
-    expect(ids).toContain("bold");
-    expect(ids).toContain("elegant");
-    expect(ids).toContain("gradient");
+    for (const id of ["slate", "minimal", "accent", "executive", "tech", "bold", "elegant", "gradient", "ats", "clean", "split", "creative", "exec2"]) {
+      expect(ids).toContain(id);
+    }
+  });
+
+  it("every template has a style that exists in CV_TEMPLATE_STYLES", () => {
+    const styles = new Set(CV_TEMPLATE_STYLES.map((s) => s.id));
+    CV_TEMPLATES.forEach((t) => expect(styles.has(t.style)).toBe(true));
+  });
+
+  it("every style has at least one template", () => {
+    CV_TEMPLATE_STYLES.forEach((s) => expect(CV_TEMPLATES.some((t) => t.style === s.id)).toBe(true));
+  });
+
+  it("isCvTemplate validates ids", () => {
+    expect(isCvTemplate("meridian")).toBe(true);
+    expect(isCvTemplate("nope")).toBe(false);
+    expect(isCvTemplate(undefined)).toBe(false);
   });
 
   it("each template has Hebrew and English labels", () => {
@@ -78,6 +91,11 @@ describe("loadCv", () => {
     expect(loaded.personal.fullName).toBe("Yana Test");
     expect(loaded.summary).toBe("Experienced developer");
     expect(loaded.template).toBe("minimal");
+  });
+
+  it("falls back to slate for an unknown stored template id", () => {
+    localStorage.setItem("work_hunter_cv_builder_he", JSON.stringify({ template: "removed-template" }));
+    expect(loadCv().template).toBe("slate");
   });
 
   it("handles corrupted localStorage gracefully", () => {

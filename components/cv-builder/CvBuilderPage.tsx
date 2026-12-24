@@ -23,6 +23,8 @@ import {
   saveCv,
 } from "@/lib/cvBuilder";
 import type { CvMeta } from "@/lib/cvs";
+import { EMPTY_FILTERS, GalleryFilterBar, TemplateGrid, type GalleryFilters } from "./TemplateGallery";
+import { getTemplateShowcaseCv } from "@/lib/cvTemplateSample";
 
 type View = "list" | "editor";
 type ListTab = "my-cvs" | "examples";
@@ -60,6 +62,8 @@ export default function CvBuilderPage() {
     } catch { return null; }
   });
   const [showResetModal, setShowResetModal] = useState(false);
+  const [showGallery, setShowGallery] = useState(false);
+  const [galleryFilters, setGalleryFilters] = useState<GalleryFilters>(EMPTY_FILTERS);
   const [showImportModal, setShowImportModal] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showTranslateModal, setShowTranslateModal] = useState(false);
@@ -244,40 +248,9 @@ export default function CvBuilderPage() {
     setDownloading(true);
 
     try {
-      const { toCanvas } = await import("html-to-image");
-      const { jsPDF } = await import("jspdf");
-
+      const { renderCvPdf } = await import("@/lib/cvPdfExport");
       const target = (wrapper.firstElementChild as HTMLElement) ?? wrapper;
-
-      const canvas = await toCanvas(target, {
-        pixelRatio: 2,
-        backgroundColor: "#ffffff",
-        skipFonts: false,
-      });
-
-      if (canvas.width === 0 || canvas.height === 0) {
-        throw new Error("Canvas is empty");
-      }
-
-      const imgData = canvas.toDataURL("image/jpeg", 0.95);
-      const pageW = 210;
-      const pageH = 297;
-      const ratio = pageW / canvas.width;
-      const totalH = canvas.height * ratio;
-
-      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-
-      let yOffset = 0;
-      let remaining = totalH;
-
-      while (remaining > 0) {
-        pdf.addImage(imgData, "JPEG", 0, -yOffset, pageW, totalH);
-        remaining -= pageH;
-        if (remaining > 0) {
-          pdf.addPage();
-          yOffset += pageH;
-        }
-      }
+      const pdf = await renderCvPdf(target);
 
       const fileName = (data.personal.fullName?.trim() || "cv").replace(/\s+/g, "_");
       pdf.save(`${fileName}.pdf`);
@@ -766,17 +739,29 @@ export default function CvBuilderPage() {
           {/* Template selector */}
           <div className="flex items-center gap-2 flex-wrap mb-3">
             <span className="text-white/50 text-xs me-1">{lang === "he" ? "תבנית:" : "Template:"}</span>
+            <button
+              type="button"
+              onClick={() => setShowGallery(true)}
+              className="px-3 py-1.5 rounded-lg text-sm font-semibold transition border bg-gradient-to-r from-purple-600/30 to-indigo-600/30 border-purple-400/40 text-white hover:from-purple-600/45 hover:to-indigo-600/45 flex items-center gap-1.5"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 5a1 1 0 011-1h5a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm9 0a1 1 0 011-1h5a1 1 0 011 1v5a1 1 0 01-1 1h-5a1 1 0 01-1-1V5zM4 14a1 1 0 011-1h5a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1v-5zm9 0a1 1 0 011-1h5a1 1 0 011 1v5a1 1 0 01-1 1h-5a1 1 0 01-1-1v-5z" />
+              </svg>
+              {lang === "he" ? "גלריית תבניות" : "Template gallery"}
+            </button>
             {CV_TEMPLATES.map((tpl) => (
               <button
                 key={tpl.id}
                 onClick={() => setData((d) => ({ ...d, template: tpl.id as CvTemplate }))}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition border ${
+                title={lang === "he" ? tpl.descHe : tpl.descEn}
+                className={`relative px-3 py-1.5 rounded-lg text-sm font-medium transition border ${
                   data.template === tpl.id
                     ? "bg-purple-600 border-purple-500 text-white"
                     : "bg-white/5 border-white/10 text-white/60 hover:bg-white/10 hover:text-white"
                 }`}
               >
                 {lang === "he" ? tpl.labelHe : tpl.labelEn}
+                {tpl.isNew && <span className="absolute -top-1 -end-1 w-2 h-2 rounded-full bg-emerald-400" aria-label={lang === "he" ? "חדש" : "New"} />}
               </button>
             ))}
           </div>
@@ -818,6 +803,36 @@ export default function CvBuilderPage() {
       <div className="print:hidden">
         <SiteFooter />
       </div>
+
+      {/* Template gallery modal */}
+      {showGallery && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowGallery(false)} />
+          <div className="relative z-10 w-full max-w-6xl max-h-[90vh] flex flex-col bg-gradient-to-br from-slate-800 to-slate-900 border border-white/10 rounded-2xl shadow-2xl">
+            <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
+              <div>
+                <h2 className="text-white text-lg font-bold">{lang === "he" ? "בחירת תבנית" : "Choose a template"}</h2>
+                <p className="text-white/45 text-xs mt-0.5">
+                  {lang === "he" ? "התצוגה משתמשת בתוכן שלך. הצבע הנוכחי נשמר." : "Previews use your own content and current colour."}
+                </p>
+              </div>
+              <button type="button" onClick={() => setShowGallery(false)} className="text-white/50 hover:text-white p-1" aria-label={lang === "he" ? "סגירה" : "Close"}>
+                <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+              </button>
+            </div>
+            <div className="px-5 pb-3"><GalleryFilterBar lang={lang} value={galleryFilters} onChange={setGalleryFilters} /></div>
+            <div className="overflow-y-auto px-5 pb-5">
+              <TemplateGrid
+                lang={lang}
+                data={data.personal.fullName || data.experiences.length ? data : { ...getTemplateShowcaseCv(lang), accentColor: data.accentColor }}
+                selected={data.template}
+                filters={galleryFilters}
+                onSelect={(id) => { setData((d) => ({ ...d, template: id })); setShowGallery(false); }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Reset confirmation modal */}
       {showResetModal && (
