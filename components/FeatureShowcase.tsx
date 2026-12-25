@@ -112,7 +112,7 @@ function CvMockup() {
     <div className="w-full max-w-xs linear-card p-5 select-none pointer-events-none">
       {/* CV header */}
       <div className="flex items-start gap-3 mb-4 pb-4 border-b border-white/[0.06]">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-fuchsia-600 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-amber-600 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
           YK
         </div>
         <div>

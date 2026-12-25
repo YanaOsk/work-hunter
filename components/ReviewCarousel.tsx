@@ -6,7 +6,7 @@ import { t } from "@/lib/i18n";
 import { REVIEWS } from "@/lib/reviews";
 
 const AVATAR_COLORS = [
-  "from-purple-600 to-fuchsia-600",
+  "from-purple-600 to-amber-600",
   "from-emerald-600 to-teal-600",
   "from-blue-600 to-sky-600",
   "from-rose-600 to-pink-600",

@@ -30,7 +30,7 @@ function buildEmailHtml(jobs: JobResult[], lang: string): string {
                 <div style="background:${scoreColor}22;border:1px solid ${scoreColor}55;border-radius:20px;padding:4px 10px;color:${scoreColor};font-size:13px;font-weight:bold;white-space:nowrap;">${job.matchScore}%</div>
               </div>
             </div>
-            <a href="${job.url}" style="display:inline-block;margin-top:10px;background:#7c3aed;color:white;text-decoration:none;font-size:12px;font-weight:600;padding:6px 14px;border-radius:8px;">
+            <a href="${job.url}" style="display:inline-block;margin-top:10px;background:#F5CF47;color:#1F1B10;text-decoration:none;font-size:12px;font-weight:600;padding:6px 14px;border-radius:8px;">
               ${isHe ? "צפה במשרה →" : "View Job →"}
             </a>
           </td>

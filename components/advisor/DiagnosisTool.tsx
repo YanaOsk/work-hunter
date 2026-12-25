@@ -281,7 +281,7 @@ function LoadingScreen({ tx }: { tx: TxAll }) {
           className="absolute top-0 h-full rounded-full animate-progress-beam"
           style={{
             width: "180px",
-            background: "linear-gradient(90deg, transparent, #9333ea, #a855f7, transparent)",
+            background: "linear-gradient(90deg, transparent, #EBC12F, #F5CF47, transparent)",
             boxShadow: "0 0 12px rgba(147,51,234,0.6), 0 0 6px rgba(168,85,247,0.4)",
           }}
         />

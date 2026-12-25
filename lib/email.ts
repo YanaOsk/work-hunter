@@ -9,12 +9,12 @@ export async function sendWelcomeEmail(name: string, email: string): Promise<voi
 <body style="margin:0;padding:0;background:#0f0e1a;font-family:'Segoe UI',Arial,sans-serif;color:#f0f0f5;direction:rtl">
 <div style="max-width:520px;margin:0 auto;padding:40px 16px">
   <div style="text-align:center;margin-bottom:24px">
-    <div style="color:#a855f7;font-weight:800;font-size:18px">Work Hunter</div>
+    <div style="color:#F5CF47;font-weight:800;font-size:18px">Work Hunter</div>
   </div>
   <div style="background:#1a1730;border:1px solid rgba(168,85,247,0.25);border-radius:24px;padding:36px 32px">
     <h1 style="margin:0 0 12px;font-size:22px;font-weight:800">שלום ${firstName ? firstName : ""}! 👋</h1>
     <p style="color:rgba(240,240,245,0.65);line-height:1.6">ברוכים הבאים ל-Work Hunter — הסקאוט האישי שלכם לקריירה.<br>אנחנו כאן כדי לעזור לכם למצוא את המשרה הבאה.</p>
-    <a href="${appUrl}" style="display:inline-block;margin-top:24px;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;font-weight:700;font-size:15px;padding:14px 32px;border-radius:12px;text-decoration:none">התחילו עכשיו ←</a>
+    <a href="${appUrl}" style="display:inline-block;margin-top:24px;background:#F5CF47;color:#1F1B10;font-weight:700;font-size:15px;padding:14px 32px;border-radius:12px;text-decoration:none">התחילו עכשיו ←</a>
   </div>
 </div></body></html>`;
   await getTransporter().sendMail({
@@ -51,12 +51,12 @@ export async function sendPasswordResetEmail(email: string, resetUrl: string): P
 <body style="margin:0;padding:0;background:#0f0e1a;font-family:'Segoe UI',Arial,sans-serif;color:#f0f0f5;direction:rtl">
 <div style="max-width:520px;margin:0 auto;padding:40px 16px">
   <div style="text-align:center;margin-bottom:24px">
-    <div style="color:#a855f7;font-weight:800;font-size:18px">Work Hunter</div>
+    <div style="color:#F5CF47;font-weight:800;font-size:18px">Work Hunter</div>
   </div>
   <div style="background:#1a1730;border:1px solid rgba(168,85,247,0.25);border-radius:24px;padding:36px 32px">
     <h1 style="margin:0 0 12px;font-size:22px;font-weight:800">איפוס סיסמה 🔑</h1>
     <p style="color:rgba(240,240,245,0.65);line-height:1.6;margin:0 0 24px">קיבלנו בקשה לאיפוס הסיסמה שלכם.<br>לחצו על הכפתור כדי לאפס את הסיסמה — הקישור תקף לשעה אחת.</p>
-    <a href="${resetUrl}" style="display:inline-block;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;font-weight:700;font-size:15px;padding:14px 32px;border-radius:12px;text-decoration:none">אפסו סיסמה ←</a>
+    <a href="${resetUrl}" style="display:inline-block;background:#F5CF47;color:#1F1B10;font-weight:700;font-size:15px;padding:14px 32px;border-radius:12px;text-decoration:none">אפסו סיסמה ←</a>
     <p style="color:rgba(240,240,245,0.35);font-size:12px;margin-top:24px">אם לא ביקשת איפוס סיסמה, אפשר להתעלם ממייל זה.</p>
   </div>
 </div></body></html>`;
@@ -87,7 +87,7 @@ export async function sendAdminPurchaseNotificationEmail(
 <body style="margin:0;padding:0;background:#0f0e1a;font-family:'Segoe UI',Arial,sans-serif;color:#f0f0f5;direction:rtl">
 <div style="max-width:480px;margin:0 auto;padding:40px 16px">
   <div style="text-align:center;margin-bottom:20px">
-    <div style="color:#a855f7;font-weight:800;font-size:18px">Work Hunter — Admin</div>
+    <div style="color:#F5CF47;font-weight:800;font-size:18px">Work Hunter — Admin</div>
   </div>
   <div style="background:#1a1730;border:1px solid rgba(16,185,129,0.35);border-radius:20px;padding:32px">
     <div style="font-size:36px;text-align:center;margin-bottom:16px">💰</div>
@@ -95,7 +95,7 @@ export async function sendAdminPurchaseNotificationEmail(
     <table style="width:100%;border-collapse:collapse">
       <tr><td style="padding:9px 0;color:rgba(240,240,245,0.5);font-size:13px;border-bottom:1px solid rgba(255,255,255,0.07)">שם</td><td style="padding:9px 0;font-weight:600;font-size:14px;text-align:left">${userName}</td></tr>
       <tr><td style="padding:9px 0;color:rgba(240,240,245,0.5);font-size:13px;border-bottom:1px solid rgba(255,255,255,0.07)">מייל</td><td style="padding:9px 0;font-weight:600;font-size:14px;text-align:left">${userEmail}</td></tr>
-      <tr><td style="padding:9px 0;color:rgba(240,240,245,0.5);font-size:13px;border-bottom:1px solid rgba(255,255,255,0.07)">מסלול</td><td style="padding:9px 0;font-weight:700;font-size:14px;color:#a855f7;text-align:left">${planNameHe} (${planId})</td></tr>
+      <tr><td style="padding:9px 0;color:rgba(240,240,245,0.5);font-size:13px;border-bottom:1px solid rgba(255,255,255,0.07)">מסלול</td><td style="padding:9px 0;font-weight:700;font-size:14px;color:#F5CF47;text-align:left">${planNameHe} (${planId})</td></tr>
       <tr><td style="padding:9px 0;color:rgba(240,240,245,0.5);font-size:13px;border-bottom:1px solid rgba(255,255,255,0.07)">מחיר</td><td style="padding:9px 0;font-weight:700;font-size:14px;color:#10b981;text-align:left">${price}</td></tr>
       <tr><td style="padding:9px 0;color:rgba(240,240,245,0.5);font-size:13px">זמן</td><td style="padding:9px 0;font-size:13px;text-align:left">${now}</td></tr>
     </table>
@@ -172,7 +172,7 @@ export function buildWelcomeEmailHtml(opts: {
     </tr>
     <tr>
       <td style="padding:18px 28px 26px;text-align:center">
-        <a href="${opts.appUrl}/profile" style="display:inline-block;background:#5e6ad2;color:#ffffff;font-size:16px;font-weight:700;text-decoration:none;padding:14px 34px;border-radius:12px">לאזור האישי שלי</a>
+        <a href="${opts.appUrl}/profile" style="display:inline-block;background:#F5CF47;color:#1F1B10;font-size:16px;font-weight:700;text-decoration:none;padding:14px 34px;border-radius:12px">לאזור האישי שלי</a>
       </td>
     </tr>
     <tr>
@@ -220,7 +220,7 @@ export async function sendMonitorAlertEmail(issues: string[]): Promise<void> {
 <body style="margin:0;padding:0;background:#0f0e1a;font-family:'Segoe UI',Arial,sans-serif;color:#f0f0f5;direction:rtl">
 <div style="max-width:520px;margin:0 auto;padding:40px 16px">
   <div style="text-align:center;margin-bottom:20px">
-    <div style="color:#a855f7;font-weight:800;font-size:18px">Work Hunter — Monitor</div>
+    <div style="color:#F5CF47;font-weight:800;font-size:18px">Work Hunter — Monitor</div>
   </div>
   <div style="background:#1a1730;border:1px solid rgba(248,113,113,0.4);border-radius:20px;padding:32px">
     <div style="font-size:36px;text-align:center;margin-bottom:12px">🚨</div>
@@ -250,7 +250,7 @@ export async function sendDailyReportEmail(stats: DailyStats): Promise<void> {
 <body style="margin:0;padding:0;background:#0f0e1a;font-family:'Segoe UI',Arial,sans-serif;color:#f0f0f5;direction:rtl">
 <div style="max-width:520px;margin:0 auto;padding:40px 16px">
   <div style="text-align:center;margin-bottom:20px">
-    <div style="color:#a855f7;font-weight:800;font-size:18px">Work Hunter — דוח יומי</div>
+    <div style="color:#F5CF47;font-weight:800;font-size:18px">Work Hunter — דוח יומי</div>
   </div>
   <div style="background:#1a1730;border:1px solid rgba(168,85,247,0.25);border-radius:20px;padding:32px">
     <p style="color:rgba(240,240,245,0.4);font-size:12px;margin:0 0 24px;text-align:center">${now}</p>
@@ -259,7 +259,7 @@ export async function sendDailyReportEmail(stats: DailyStats): Promise<void> {
       <tr><td style="padding:8px 0;color:rgba(240,240,245,0.55);border-bottom:1px solid rgba(255,255,255,0.06)">סה"כ</td><td style="padding:8px 0;font-weight:700;text-align:left;border-bottom:1px solid rgba(255,255,255,0.06)">${stats.users.total}</td></tr>
       <tr><td style="padding:8px 0;color:rgba(240,240,245,0.55);border-bottom:1px solid rgba(255,255,255,0.06)">חדשים היום</td><td style="padding:8px 0;font-weight:700;color:#10b981;text-align:left;border-bottom:1px solid rgba(255,255,255,0.06)">+${stats.users.newToday}</td></tr>
       <tr><td style="padding:8px 0;color:rgba(240,240,245,0.55);border-bottom:1px solid rgba(255,255,255,0.06)">חדשים השבוע</td><td style="padding:8px 0;font-weight:700;color:#10b981;text-align:left;border-bottom:1px solid rgba(255,255,255,0.06)">+${stats.users.newThisWeek}</td></tr>
-      <tr><td style="padding:8px 0;color:rgba(240,240,245,0.55);border-bottom:1px solid rgba(255,255,255,0.06)">פרימיום</td><td style="padding:8px 0;font-weight:700;color:#a855f7;text-align:left;border-bottom:1px solid rgba(255,255,255,0.06)">${stats.users.premium}</td></tr>
+      <tr><td style="padding:8px 0;color:rgba(240,240,245,0.55);border-bottom:1px solid rgba(255,255,255,0.06)">פרימיום</td><td style="padding:8px 0;font-weight:700;color:#F5CF47;text-align:left;border-bottom:1px solid rgba(255,255,255,0.06)">${stats.users.premium}</td></tr>
       <tr><td colspan="2" style="padding:18px 0 10px;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:rgba(240,240,245,0.35)">תנועה</td></tr>
       <tr><td style="padding:8px 0;color:rgba(240,240,245,0.55)">סשנים היום</td><td style="padding:8px 0;font-weight:700;text-align:left">${stats.analytics.sessionsToday}</td></tr>
       <tr><td colspan="2" style="padding:18px 0 10px;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:rgba(240,240,245,0.35)">הכנסות</td></tr>

@@ -20,7 +20,7 @@ function buildEmailHtml(state: AdvisorState, lang: string): string {
       <h3 style="margin:0 0 8px;color:#a78bfa;font-size:13px;text-transform:uppercase;letter-spacing:1px;">
         ${isHe ? "אבחון אישיותי" : "Personality Diagnosis"}
       </h3>
-      ${diagnosis.mbtiType ? `<span style="background:#7c3aed22;color:#a78bfa;padding:2px 10px;border-radius:20px;font-size:13px;margin-inline-end:6px;">${diagnosis.mbtiType}</span>` : ""}
+      ${diagnosis.mbtiType ? `<span style="background:#F5CF4722;color:#F5CF47;padding:2px 10px;border-radius:20px;font-size:13px;margin-inline-end:6px;">${diagnosis.mbtiType}</span>` : ""}
       ${diagnosis.hollandCode ? `<span style="background:#05966922;color:#34d399;padding:2px 10px;border-radius:20px;font-size:13px;">${diagnosis.hollandCode}</span>` : ""}
       <p style="margin:10px 0 0;color:#cbd5e1;font-size:14px;line-height:1.6;">${diagnosis.summary || diagnosis.topMessage || diagnosis.reflection || ""}</p>
       ${diagnosis.topRoles?.length ? `<p style="margin:8px 0 0;color:#94a3b8;font-size:13px;">${isHe ? "תפקידים מומלצים:" : "Top roles:"} ${diagnosis.topRoles.join(", ")}</p>` : ""}

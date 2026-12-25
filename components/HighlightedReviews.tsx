@@ -12,7 +12,7 @@ export default function HighlightedReviews() {
   const featured = [REVIEWS[0], REVIEWS[5], REVIEWS[4]];
 
   const AVATAR_COLORS = [
-    "from-purple-600 to-fuchsia-600",
+    "from-purple-600 to-amber-600",
     "from-emerald-600 to-teal-600",
     "from-blue-600 to-sky-600",
     "from-rose-600 to-pink-600",
