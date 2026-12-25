@@ -9,7 +9,7 @@ const EMAIL = "yanaoskin35@gmail.com";
 export default function PrivacyPage() {
   const { lang } = useLanguage();
   const he = lang === "he";
-  const LAST_UPDATED = he ? "30 באפריל 2026" : "April 30, 2026";
+  const LAST_UPDATED = he ? "25 בדצמבר 2026" : "December 25, 2026";
 
   if (!he) {
     return (
@@ -21,9 +21,9 @@ export default function PrivacyPage() {
           <p className="text-white/40 text-sm mb-12">Last updated: {LAST_UPDATED}</p>
           <div className="space-y-10 text-white/70 leading-relaxed text-[15px]">
             <section><h2 className="text-white font-semibold text-lg mb-3">1. Introduction</h2><p>Work Hunter (&quot;we&quot;, &quot;our&quot;) takes user privacy seriously. This policy explains what information we collect when you use our platform, how it is used, and what control you have over it. Please read it before using the service.</p></section>
-            <section><h2 className="text-white font-semibold text-lg mb-3">2. Information We Collect</h2><ul className="space-y-2 list-disc list-inside marker:text-purple-400"><li><span className="text-white/90 font-medium">Account information</span> — name and email address on registration. If you sign in with Google, we receive only your public name, email, and profile picture.</li><li><span className="text-white/90 font-medium">CV and professional data</span> — text you enter manually or upload, used to analyze your profile and match jobs. We do not retain the original file after parsing.</li><li><span className="text-white/90 font-medium">Usage data</span> — completed advisor stages, selected preferences, and diagnosis results, to save your progress.</li><li><span className="text-white/90 font-medium">Payment data</span> — we store only the last 4 card digits, expiry, and brand for display. Full card details go directly to our payment provider and never touch our servers.</li><li><span className="text-white/90 font-medium">Cookies and technical logs</span> — for session authentication, error analysis, and performance.</li></ul></section>
+            <section><h2 className="text-white font-semibold text-lg mb-3">2. Information We Collect</h2><ul className="space-y-2 list-disc list-inside marker:text-purple-400"><li><span className="text-white/90 font-medium">Account information</span> — name and email address on registration. If you sign in with Google, we receive only your public name, email, and profile picture.</li><li><span className="text-white/90 font-medium">CV and professional data</span> — text you enter manually or upload, used to analyze your profile and match jobs. We do not retain the original file after parsing.</li><li><span className="text-white/90 font-medium">Usage data</span> — completed advisor stages, selected preferences, and diagnosis results, to save your progress.</li><li><span className="text-white/90 font-medium">Payment data</span> — payment runs on the secure page of Morning (Green Invoice). Card details never reach us and are not stored by us; we keep only the order details (plan, amount, date, receipt number).</li><li><span className="text-white/90 font-medium">Cookies and technical logs</span> — for session authentication, error analysis, and performance.</li></ul></section>
             <section><h2 className="text-white font-semibold text-lg mb-3">3. How We Use Your Information</h2><ul className="space-y-2 list-disc list-inside marker:text-purple-400"><li>To match jobs and provide personalized career advice.</li><li>To save your progress in advisory and CV-building flows.</li><li>To send a confirmation email after registration (and occasionally relevant service updates).</li><li>To detect and prevent abuse.</li><li>To improve AI response quality using anonymized, aggregated data.</li></ul><p className="mt-3">We do not sell, rent, or share personally identifiable information with third parties for marketing purposes.</p></section>
-            <section><h2 className="text-white font-semibold text-lg mb-3">4. AI Processing</h2><p>Content entered into the service (CV, questionnaire answers, professional details) may be sent to external AI providers such as Google Gemini and Groq for processing. These providers operate under their own terms and are not permitted to use your data to train models without explicit consent. We recommend avoiding entering highly sensitive information (e.g. national ID, banking details) into text fields.</p></section>
+            <section><h2 className="text-white font-semibold text-lg mb-3">4. AI Processing</h2><p>Content entered into the service (CV, questionnaire answers, professional details) is sent to external AI providers for processing: Anthropic (Claude), OpenAI and Groq. Under their business API terms, these providers do not use the data to train their models. We recommend avoiding entering highly sensitive information (e.g. national ID, banking details) into text fields.</p></section>
             <section><h2 className="text-white font-semibold text-lg mb-3">5. Data Retention and Deletion</h2><p>Your data is retained as long as your account is active. You may request account and data deletion at any time by contacting us at <a href={`mailto:${EMAIL}`} className="text-purple-400 hover:text-purple-300 underline">{EMAIL}</a>. We will act within 30 business days. Data may remain in encrypted backups for up to 90 additional days.</p></section>
             <section><h2 className="text-white font-semibold text-lg mb-3">6. Security</h2><p>We apply reasonable security measures: HTTPS on all communications, bcrypt password hashing, encrypted database storage. No security is absolute — in the event of a breach that may affect you, we will notify you as quickly as possible.</p></section>
             <section><h2 className="text-white font-semibold text-lg mb-3">7. Cookies</h2><p>We use only essential authentication cookies to maintain your session. We do not use advertising or tracking cookies. You may manage cookies in your browser settings; disabling authentication cookies will prevent you from logging in.</p></section>
@@ -59,7 +59,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-white font-semibold text-lg mb-3">1. מבוא</h2>
             <p>
-              Work Hunter (&quot;אנחנו&quot;, &quot;השירות&quot;) מתייחסים ברצינות מלאה לפרטיות המשתמשים שלנו.
+              Work Hunter (&quot;אנחנו&quot;, &quot;השירות&quot;), המופעל על ידי Gemma purses (עוסק פטור 203850946), מתייחסים ברצינות מלאה לפרטיות המשתמשים שלנו.
               מדיניות זו מסבירה אילו מידע נאסף כשאתם משתמשים בפלטפורמה, כיצד הוא משמש,
               ואיזו שליטה יש לכם עליו. אנא קראו אותה לפני השימוש בשירות.
             </p>
@@ -78,7 +78,7 @@ export default function PrivacyPage() {
                 <span className="text-white/90 font-medium">נתוני שימוש</span> — שלבים שהושלמו בתהליך הייעוץ, העדפות שנבחרו, ותוצאות האבחון (MBTI, Holland), לצורך שמירת ההתקדמות.
               </li>
               <li>
-                <span className="text-white/90 font-medium">נתוני תשלום</span> — אנו שומרים רק את 4 ספרות הכרטיס האחרונות, תוקף ומותג, לצורך הצגה בלבד. פרטי כרטיס האשראי המלאים עוברים ישירות דרך ספק התשלומים ואינם עוברים בשרתינו.
+                <span className="text-white/90 font-medium">נתוני תשלום</span> — התשלום מתבצע בדף המאובטח של Morning (חשבונית ירוקה). פרטי כרטיס האשראי אינם מגיעים אלינו ואינם נשמרים אצלנו. אנו שומרים רק את פרטי ההזמנה: המסלול, הסכום, התאריך ומספר הקבלה.
               </li>
               <li>
                 <span className="text-white/90 font-medium">קובצי Cookie ולוגים טכניים</span> — לצורך אימות הסשן, ניתוח שגיאות ושיפור הביצועים.
@@ -103,10 +103,20 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-white font-semibold text-lg mb-3">4. שירותי AI ועיבוד טקסט</h2>
             <p>
-              תוכן שמוזן לשירות (קורות חיים, תשובות לשאלות, פרטים מקצועיים) עשוי להישלח לספקי AI חיצוניים
-              כגון Google Gemini ו-Groq לצורך עיבוד. ספקים אלה כפופים לתנאי שירות משלהם ואינם
-              רשאים להשתמש בנתונים לאימון מודלים ללא הסכמה מפורשת (בהתאם לתנאיהם).
+              תוכן שמוזן לשירות (קורות חיים, תשובות לשאלות, פרטים מקצועיים) נשלח לספקי AI חיצוניים לצורך עיבוד:
+              Anthropic (Claude), OpenAI ו-Groq. ספקים אלה פועלים לפי תנאי השירות שלהם לשימוש עסקי ב-API,
+              שלפיהם הם אינם משתמשים במידע לאימון המודלים שלהם.
               אנו ממליצים להימנע מהזנת מידע רגיש במיוחד (כגון מספר זהות, פרטים בנקאיים) לתיבות הטקסט.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-white font-semibold text-lg mb-3">4א. ספקי שירות ושמירת מידע מחוץ לישראל</h2>
+            <p>
+              כדי להפעיל את השירות אנו נעזרים בספקים חיצוניים, שחלקם שומרים או מעבדים מידע בשרתים מחוץ לישראל
+              (בעיקר בארה&quot;ב ובאירופה): Vercel (אחסון האתר), Neon (מסד הנתונים), Google (התחברות עם חשבון Google),
+              Morning (תשלומים וקבלות), Serper (חיפוש משרות בגוגל), ספק הדואר האלקטרוני של האתר, וספקי ה-AI שלמעלה.
+              אנו מעבירים לכל ספק רק את המידע שנדרש לו כדי לתת את השירות.
             </p>
           </section>
 
