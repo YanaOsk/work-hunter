@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-const { aiChatMessages, upsert, logTurn, afterCallbacks } = vi.hoisted(() => ({
+const { aiChatMessages, upsert, logTurn, afterCallbacks, quota } = vi.hoisted(() => ({
+  quota: vi.fn(),
   aiChatMessages: vi.fn(),
   upsert: vi.fn().mockResolvedValue(undefined),
   logTurn: vi.fn().mockResolvedValue(undefined),
@@ -11,6 +12,7 @@ vi.mock("next-auth/next", () => ({ getServerSession: vi.fn().mockResolvedValue({
 vi.mock("next-auth", () => ({ getServerSession: vi.fn().mockResolvedValue({ user: { email: "u@test.dev" } }) }));
 vi.mock("@/lib/auth", () => ({ authOptions: {} }));
 vi.mock("@/lib/gemini", () => ({ aiChatMessages: (...a: unknown[]) => aiChatMessages(...a) }));
+vi.mock("@/lib/chatQuota", () => ({ getChatQuota: (...a: unknown[]) => quota(...a) }));
 vi.mock("@/lib/advisorSessions", () => ({ upsertAdvisorSession: upsert, logAdvisorChatTurn: logTurn }));
 vi.mock("next/server", async (orig) => {
   const real = await orig<typeof import("next/server")>();
@@ -34,6 +36,8 @@ beforeEach(() => {
   logTurn.mockClear();
   afterCallbacks.length = 0;
   resetRateLimitsForTests();
+  quota.mockReset();
+  quota.mockResolvedValue({ unlimited: false, limit: 10, used: 3, remaining: 7 });
 });
 
 describe("POST /api/advisor/chat", () => {
@@ -49,7 +53,7 @@ describe("POST /api/advisor/chat", () => {
 
     const res = await POST(req({ messages: history, advisorState: createInitialAdvisorState(profile), lang: "he" }));
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ message: "תשובה" });
+    expect(await res.json()).toEqual({ message: "תשובה", freeRemaining: 6, unlimited: false });
 
     const sent = aiChatMessages.mock.calls[0][0] as { role: string; content: string }[];
     expect(sent[0].role).toBe("system");
@@ -61,6 +65,32 @@ describe("POST /api/advisor/chat", () => {
     await afterCallbacks[0]();
     expect(upsert).toHaveBeenCalledOnce();
     expect(logTurn).toHaveBeenCalledOnce();
+  });
+
+  it("blocks a free user who used today's 10 messages, without calling the AI", async () => {
+    quota.mockResolvedValue({ unlimited: false, limit: 10, used: 10, remaining: 0 });
+    const res = await POST(req({
+      messages: [{ id: "1", role: "user", content: "היי", timestamp: "" }],
+      advisorState: createInitialAdvisorState(profile),
+      lang: "he",
+    }));
+    expect(res.status).toBe(429);
+    const body = await res.json();
+    expect(body.limitReached).toBe(true);
+    expect(body.error).toContain("להיום");
+    expect(aiChatMessages).not.toHaveBeenCalled();
+  });
+
+  it("lets a paying user chat past the free limit", async () => {
+    quota.mockResolvedValue({ unlimited: true, limit: 10, used: 0, remaining: 10 });
+    aiChatMessages.mockResolvedValue("כן");
+    const res = await POST(req({
+      messages: [{ id: "1", role: "user", content: "היי", timestamp: "" }],
+      advisorState: createInitialAdvisorState(profile),
+      lang: "he",
+    }));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ message: "כן", freeRemaining: null, unlimited: true });
   });
 
   it("rejects an invalid request without calling the AI", async () => {
