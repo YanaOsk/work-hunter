@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 const LAST_UPDATED = "25 בדצמבר 2026";
 const COMPANY = "Work Hunter";
 const EMAIL = "yanaoskin35@gmail.com";
-// מפעילת השירות בפועל — העסק שמנפיק את הקבלות (Morning של GEMMA)
-const OPERATOR = "Gemma purses (עוסק פטור 203850946), דוד אלעזר 15, נס ציונה";
+// מפעיל השירות — בלי פרטים אישיים, כתובת או טלפון (בקשת יאנה, 25.12.2026)
+const OPERATOR = "דביר גזלה";
 
 export default function TermsPage() {
   return (
@@ -129,7 +129,7 @@ export default function TermsPage() {
             </div>
 
             <p className="mt-4">
-              המחירים סופיים. העסק הוא עוסק פטור, ולכן לא נגבה מע&quot;מ. התשלום מתבצע בדף המאובטח של Morning (חשבונית ירוקה),
+              המחירים המוצגים הם המחירים הסופיים לתשלום. התשלום מתבצע בדף המאובטח של Morning (חשבונית ירוקה),
               והקבלה נשלחת למייל. אנו עשויים לשנות מחירים מעת לעת. שינוי מחיר לא חל על מסלול שכבר נרכש.
             </p>
           </section>
@@ -230,7 +230,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-white font-semibold text-lg mb-3">12. יצירת קשר</h2>
             <p>
-              מפעילת השירות: {OPERATOR}. לשאלות, בקשות ביטול, הצעות או תלונות:
+              מפעיל השירות: {OPERATOR}. לשאלות, בקשות ביטול, הצעות או תלונות:
             </p>
             <p className="mt-2">
               <a href={`mailto:${EMAIL}`} className="text-purple-400 hover:text-purple-300 underline" dir="ltr">{EMAIL}</a>

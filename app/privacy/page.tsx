@@ -59,7 +59,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-white font-semibold text-lg mb-3">1. מבוא</h2>
             <p>
-              Work Hunter (&quot;אנחנו&quot;, &quot;השירות&quot;), המופעל על ידי Gemma purses (עוסק פטור 203850946), מתייחסים ברצינות מלאה לפרטיות המשתמשים שלנו.
+              Work Hunter (&quot;אנחנו&quot;, &quot;השירות&quot;), המופעל על ידי דביר גזלה, מתייחסים ברצינות מלאה לפרטיות המשתמשים שלנו.
               מדיניות זו מסבירה אילו מידע נאסף כשאתם משתמשים בפלטפורמה, כיצד הוא משמש,
               ואיזו שליטה יש לכם עליו. אנא קראו אותה לפני השימוש בשירות.
             </p>
