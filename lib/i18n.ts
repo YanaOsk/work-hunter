@@ -147,9 +147,9 @@ export const t = {
     copied: "Copied!",
     copyText: "Copy",
     chatLimitTitle: "Free chat limit reached",
-    chatLimitDesc: "You've sent {count} free messages. Upgrade to continue chatting with your advisor unlimited.",
+    chatLimitDesc: "You've used today's {count} free messages. Come back tomorrow, or upgrade for unlimited chat.",
     chatLimitCta: "See plans",
-    chatRemaining: "{remaining} free messages left",
+    chatRemaining: "{remaining} free messages left today",
 
     // Strategy tool
     strategyIntro: "Any specific industry, company type, or constraint I should know? (optional)",
@@ -1032,9 +1032,9 @@ export const t = {
     copied: "הועתק!",
     copyText: "העתק",
     chatLimitTitle: "הגעתם למגבלת הצ'אט החינמי",
-    chatLimitDesc: "שלחתם {count} הודעות חינמיות. שדרגו כדי להמשיך לשוחח עם היועץ ללא הגבלה.",
+    chatLimitDesc: "שלחתם היום {count} הודעות חינמיות. אפשר להמשיך מחר, או לשדרג לשיחה ללא הגבלה.",
     chatLimitCta: "למסלולים",
-    chatRemaining: "נותרו {remaining} הודעות חינמיות",
+    chatRemaining: "נותרו {remaining} הודעות חינמיות להיום",
 
     // Strategy tool
     strategyIntro: "יש תעשייה, סוג חברה או אילוץ ספציפי שכדאי שנדע? (אופציונלי)",

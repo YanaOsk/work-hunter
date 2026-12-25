@@ -6,7 +6,7 @@ import { AdvisorState, ChatMessage } from "@/lib/types";
 import { useLanguage } from "../LanguageProvider";
 import { t } from "@/lib/i18n";
 
-const FREE_CHAT_LIMIT = 5;
+import { FREE_CHAT_DAILY_LIMIT } from "@/lib/plans";
 
 interface Props {
   advisorState: AdvisorState;
@@ -23,8 +23,18 @@ export default function AdvisorChat({ advisorState, onBack, onUpdate }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const sentCount = advisorState.chatMessageCount;
-  const remaining = Math.max(0, FREE_CHAT_LIMIT - sentCount);
-  const limitReached = !advisorState.isPremium && sentCount >= FREE_CHAT_LIMIT;
+  // The daily free quota comes from the server (it counts today's messages), so it can't be reset in the browser
+  const [serverRemaining, setServerRemaining] = useState<number | null>(null);
+  const [unlimited, setUnlimited] = useState(false);
+  useEffect(() => {
+    fetch("/api/advisor/chat").then((r) => r.json()).then((d) => {
+      if (typeof d?.remaining === "number") setServerRemaining(d.remaining);
+      if (d?.unlimited) setUnlimited(true);
+    }).catch(() => {});
+  }, []);
+  const isUnlimited = advisorState.isPremium || unlimited;
+  const remaining = serverRemaining ?? FREE_CHAT_DAILY_LIMIT;
+  const limitReached = !isUnlimited && remaining <= 0;
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -61,7 +71,15 @@ export default function AdvisorChat({ advisorState, onBack, onUpdate }: Props) {
         }),
       });
       const data = await res.json().catch(() => ({}));
+      if (res.status === 429 && data.limitReached) {
+        onUpdate({ ...advisorState, chatMessages: prevMessages });
+        setInput(text);
+        setServerRemaining(0);
+        return;
+      }
       if (!res.ok || !data.message) throw new Error(data.error || "failed");
+      if (typeof data.freeRemaining === "number") setServerRemaining(data.freeRemaining);
+      if (data.unlimited) setUnlimited(true);
       const assistantMsg: ChatMessage = {
         id: Math.random().toString(36).slice(2),
         role: "assistant",
@@ -142,7 +160,7 @@ export default function AdvisorChat({ advisorState, onBack, onUpdate }: Props) {
             <div className="bg-gradient-to-br from-purple-600/20 to-rose-600/20 border border-purple-500/40 rounded-2xl p-5">
               <h3 className="font-bold text-white mb-1">{tx.chatLimitTitle}</h3>
               <p className="text-white/70 text-sm mb-4">
-                {tx.chatLimitDesc.replace("{count}", String(FREE_CHAT_LIMIT))}
+                {tx.chatLimitDesc.replace("{count}", String(FREE_CHAT_DAILY_LIMIT))}
               </p>
               <Link
                 href="/pricing"
@@ -156,7 +174,7 @@ export default function AdvisorChat({ advisorState, onBack, onUpdate }: Props) {
               {sendError && (
                 <p role="alert" className="text-red-300 text-xs mb-2 text-center">{sendError}</p>
               )}
-              {!advisorState.isPremium && (
+              {!isUnlimited && (
                 <p className="text-white/40 text-xs mb-2 text-center">
                   {tx.chatRemaining.replace("{remaining}", String(remaining))}
                 </p>

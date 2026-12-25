@@ -37,6 +37,9 @@ export interface OneTimeProduct {
 
 export type ProductId = OneTimeProduct["id"];
 
+/** Free advisor-chat messages per day (Israel time). */
+export const FREE_CHAT_DAILY_LIMIT = 10;
+
 /** How many jobs one Scout credit opens. */
 export const SCOUT_CREDIT_JOBS = 15;
 
