@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sql } from "@/lib/db";
+import { sendContactNotificationEmail } from "@/lib/email";
 
 export async function POST(req: NextRequest) {
   try {
@@ -28,6 +29,10 @@ export async function POST(req: NextRequest) {
       INSERT INTO contact_messages (name, email, subject, message)
       VALUES (${name.trim()}, ${email.trim()}, ${subject?.trim() ?? ""}, ${message.trim()})
     `;
+
+    // התראה לצוות — לא מפילה את הטופס אם המייל נכשל
+    await sendContactNotificationEmail(name.trim(), email.trim(), subject?.trim() ?? "", message.trim())
+      .catch((e) => console.error("contact notify failed:", String(e)));
 
     return NextResponse.json({ ok: true });
   } catch (err) {

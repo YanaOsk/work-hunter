@@ -69,6 +69,26 @@ export async function sendPasswordResetEmail(email: string, resetUrl: string): P
 }
 
 export const ADMIN_EMAIL = "yanaoskin35@gmail.com";
+/** תיבת הצוות — לשם נשלחות התראות על רכישות ופניות (יאנה, 25.12.2026). */
+export const TEAM_EMAIL = "team.workhunter.il@gmail.com";
+
+function escapeText(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+}
+
+/** התראה לצוות על פנייה חדשה מטופס "צור קשר". */
+export async function sendContactNotificationEmail(name: string, email: string, subject: string, message: string): Promise<void> {
+  await getTransporter().sendMail({
+    from: process.env.SMTP_FROM ?? "Work Hunter <noreply@workhunter.com>",
+    to: TEAM_EMAIL,
+    replyTo: email,
+    subject: `[Work Hunter] פנייה חדשה: ${subject || name}`,
+    html: `<div dir="rtl" style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6">
+<p><b>שם:</b> ${escapeText(name)}<br><b>מייל:</b> ${escapeText(email)}<br><b>נושא:</b> ${escapeText(subject || "-")}</p>
+<p style="white-space:pre-wrap;background:#f3f4fb;padding:12px;border-radius:8px">${escapeText(message)}</p>
+<p style="color:#777;font-size:13px">אפשר להשיב ישירות למייל הזה — התשובה תגיע לפונה.</p></div>`,
+  });
+}
 
 export async function sendAdminPurchaseNotificationEmail(
   userName: string,
@@ -80,7 +100,7 @@ export async function sendAdminPurchaseNotificationEmail(
   const now = new Date().toLocaleString("he-IL", { timeZone: "Asia/Jerusalem" });
   await getTransporter().sendMail({
     from: process.env.SMTP_FROM ?? "Work Hunter <noreply@workhunter.com>",
-    to: ADMIN_EMAIL,
+    to: TEAM_EMAIL,
     subject: `💰 רכישה חדשה: ${planNameHe} — ${userName}`,
     html: `<!DOCTYPE html>
 <html dir="rtl" lang="he"><head><meta charset="UTF-8"></head>
