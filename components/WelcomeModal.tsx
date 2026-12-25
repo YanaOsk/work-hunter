@@ -35,11 +35,13 @@ export default function WelcomeModal({ userName, userEmail }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-[200] backdrop-blur-md flex items-center justify-center p-4 welcome-overlay">
+    <div className="fixed inset-0 z-[200] backdrop-blur-md overflow-y-auto overscroll-contain welcome-overlay">
+      {/* min-h-full + scroll: centred when it fits, scrolls from the top (never clipped) when it doesn't */}
+      <div className="min-h-full flex items-center justify-center px-4 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
       <div className="w-full max-w-2xl">
 
         {/* Header */}
-        <div className="text-center mb-6 sm:mb-10">
+        <div className="text-center mb-5 sm:mb-10">
           <div className="flex justify-center mb-4 sm:mb-5">
             <LogoMark size="lg" />
           </div>
@@ -57,9 +59,9 @@ export default function WelcomeModal({ userName, userEmail }: Props) {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4" dir={he ? "rtl" : "ltr"}>
           <button
             onClick={() => handleChoose("jobs")}
-            className="group text-start bg-white/5 hover:bg-white/10 backdrop-blur-sm border border-white/10 hover:border-purple-500/60 rounded-3xl p-4 sm:p-6 md:p-8 transition-all duration-200 hover:shadow-lg hover:shadow-purple-900/20"
+            className="group flex flex-col items-start justify-start text-start bg-white/5 hover:bg-white/10 backdrop-blur-sm border border-white/10 hover:border-purple-500/60 rounded-3xl p-5 sm:p-6 transition-all duration-200 hover:shadow-lg hover:shadow-purple-900/20"
           >
-            <div className="w-12 h-12 rounded-xl bg-purple-600/20 group-hover:bg-purple-600 flex items-center justify-center mb-5 transition-colors duration-200">
+            <div className="w-12 h-12 rounded-xl bg-purple-600/20 group-hover:bg-purple-600 flex items-center justify-center mb-3 sm:mb-5 transition-colors duration-200">
               <svg className="w-6 h-6 text-purple-300 group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
@@ -72,16 +74,16 @@ export default function WelcomeModal({ userName, userEmail }: Props) {
                 ? "העלו קורות חיים ומצאו משרות רלוונטיות עם התאמה חכמה לפרופיל שלכם"
                 : "Upload your CV and find jobs matched to your profile with AI"}
             </p>
-            <div className="mt-5 flex items-center gap-1.5 text-purple-400 text-sm font-medium group-hover:gap-2.5 transition-all">
+            <div className="mt-3 sm:mt-5 flex items-center gap-1.5 text-purple-400 text-sm font-medium group-hover:gap-2.5 transition-all">
               <span>{he ? "בואו נתחיל" : "Let's go"}</span>
             </div>
           </button>
 
           <button
             onClick={() => handleChoose("advisor")}
-            className="group text-start bg-white/5 hover:bg-white/10 backdrop-blur-sm border border-white/10 hover:border-emerald-500/60 rounded-3xl p-5 sm:p-8 transition-all duration-200 hover:shadow-lg hover:shadow-emerald-900/20"
+            className="group flex flex-col items-start justify-start text-start bg-white/5 hover:bg-white/10 backdrop-blur-sm border border-white/10 hover:border-emerald-500/60 rounded-3xl p-5 sm:p-6 transition-all duration-200 hover:shadow-lg hover:shadow-emerald-900/20"
           >
-            <div className="w-12 h-12 rounded-xl bg-emerald-600/20 group-hover:bg-emerald-600 flex items-center justify-center mb-5 transition-colors duration-200">
+            <div className="w-12 h-12 rounded-xl bg-emerald-600/20 group-hover:bg-emerald-600 flex items-center justify-center mb-3 sm:mb-5 transition-colors duration-200">
               <svg className="w-6 h-6 text-emerald-300 group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
               </svg>
@@ -94,16 +96,16 @@ export default function WelcomeModal({ userName, userEmail }: Props) {
                 ? "תוכנית קריירה אישית, שיפור קורות חיים, הכנה לראיון ועוד עם יועץ AI"
                 : "Personal career plan, CV improvement, interview prep & more with AI"}
             </p>
-            <div className="mt-5 flex items-center gap-1.5 text-emerald-400 text-sm font-medium group-hover:gap-2.5 transition-all">
+            <div className="mt-3 sm:mt-5 flex items-center gap-1.5 text-emerald-400 text-sm font-medium group-hover:gap-2.5 transition-all">
               <span>{he ? "בואו נתחיל" : "Let's go"}</span>
             </div>
           </button>
 
           <button
             onClick={() => handleChoose("cv")}
-            className="group text-start bg-white/5 hover:bg-white/10 backdrop-blur-sm border border-white/10 hover:border-sky-500/60 rounded-3xl p-5 sm:p-8 transition-all duration-200 hover:shadow-lg hover:shadow-sky-900/20"
+            className="group flex flex-col items-start justify-start text-start bg-white/5 hover:bg-white/10 backdrop-blur-sm border border-white/10 hover:border-sky-500/60 rounded-3xl p-5 sm:p-6 transition-all duration-200 hover:shadow-lg hover:shadow-sky-900/20"
           >
-            <div className="w-12 h-12 rounded-xl bg-sky-600/20 group-hover:bg-sky-600 flex items-center justify-center mb-5 transition-colors duration-200">
+            <div className="w-12 h-12 rounded-xl bg-sky-600/20 group-hover:bg-sky-600 flex items-center justify-center mb-3 sm:mb-5 transition-colors duration-200">
               <svg className="w-6 h-6 text-sky-300 group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
@@ -116,15 +118,16 @@ export default function WelcomeModal({ userName, userEmail }: Props) {
                 ? "בנה קורות חיים מקצועיים בעברית ובאנגלית עם עזרת AI בקלות ובמהירות"
                 : "Build a professional CV in Hebrew or English with AI assistance"}
             </p>
-            <div className="mt-5 flex items-center gap-1.5 text-sky-400 text-sm font-medium group-hover:gap-2.5 transition-all">
+            <div className="mt-3 sm:mt-5 flex items-center gap-1.5 text-sky-400 text-sm font-medium group-hover:gap-2.5 transition-all">
               <span>{he ? "בואו נתחיל" : "Let's go"}</span>
             </div>
           </button>
         </div>
 
-        <p className="text-center text-white/20 text-xs mt-8">
+        <p className="text-center text-white/20 text-xs mt-5 sm:mt-8">
           {he ? "תוכל/י לשנות בכל עת מהעמוד הראשי" : "You can always switch from the home page"}
         </p>
+      </div>
       </div>
     </div>
   );
