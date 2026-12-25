@@ -23,6 +23,38 @@ const SHARED_FEATURES_HE = [
   "סקאוט חיפוש עבודה ללא הגבלה",
 ];
 
+/** One-time purchases (shown on the price table; checkout + credits not wired yet). */
+export interface OneTimeProduct {
+  id: "scout_single" | "cv_single" | "advisor_full" | "job_pack";
+  nameHe: string;
+  nameEn: string;
+  price: number;
+  icon: string;
+  featuresHe: string[];
+  worthHe?: string;
+  bestValue?: boolean;
+}
+
+export const ONE_TIME_PRODUCTS: OneTimeProduct[] = [
+  {
+    id: "scout_single", nameHe: "שיחת Scout אחת", nameEn: "One Scout search", price: 15, icon: "🔎",
+    featuresHe: ["שיחה אחת עם Scout", "עד 15 משרות מדורגות לפי התאמה", "קישור ישיר לכל משרה"],
+  },
+  {
+    id: "cv_single", nameHe: "קורות חיים בודדים", nameEn: "One CV", price: 19, icon: "📄",
+    featuresHe: ["קובץ קורות חיים אחד", "עריכה חופשית 30 יום", "הורדות PDF בלי הגבלה", "שדרוג AI ותרגום אחד"],
+  },
+  {
+    id: "advisor_full", nameHe: "ייעוץ תעסוקתי מלא", nameEn: "Full career advice", price: 39, icon: "💡",
+    featuresHe: ["הסיכום המלא ב-PDF", "שכר, ראיון מדומה ומכתב מקדים", "20 הודעות ליועץ", "תוקף 14 יום"],
+  },
+  {
+    id: "job_pack", nameHe: "חבילת מחפשים עבודה", nameEn: "Job-hunt pack", price: 59, icon: "🎒", bestValue: true,
+    worthHe: "בנפרד: ₪88",
+    featuresHe: ["ייעוץ תעסוקתי מלא", "קורות חיים אחד", "2 שיחות Scout"],
+  },
+];
+
 export const PLANS: Record<PlanId, Plan> = {
   free: {
     id: "free",

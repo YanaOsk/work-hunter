@@ -8,6 +8,7 @@ import { useLanguage } from "./LanguageProvider";
 import { PLANS } from "@/lib/plans";
 import type { Subscription } from "@/lib/subscriptions";
 import SiteFooter from "./SiteFooter";
+import PriceTable from "./PriceTable";
 
 const PLAN_META: Record<string, {
   nameHe: string; nameEn: string;
@@ -279,6 +280,13 @@ export default function SubscriptionPage() {
                 </ul>
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Price table */}
+        {!loading && status !== "loading" && (
+          <div className="mt-10">
+            <PriceTable he={he} currentPlan={sub?.plan ?? null} />
           </div>
         )}
       </div>
