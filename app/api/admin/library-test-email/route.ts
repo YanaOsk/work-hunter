@@ -17,7 +17,7 @@ const ADMIN_EMAILS = (process.env.ADMIN_EMAILS ?? "yanaoskin35@gmail.com")
  * האמיתי לכתובת של המנהלת המחוברת בלבד. בודק את כל המסלול שאחרי Morning: מייל + קישור + דף גישה.
  */
 function keyOk(given: string | null): boolean {
-  const want = process.env.LIBRARY_TEST_KEY ?? "";
+  const want = (process.env.LIBRARY_TEST_KEY ?? "").trim();
   if (!given || want.length < 20 || given.length !== want.length) return false;
   return timingSafeEqual(Buffer.from(given), Buffer.from(want));
 }
