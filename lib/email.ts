@@ -208,7 +208,7 @@ export function buildWelcomeEmailHtml(opts: {
         <div style="border-top:1px solid #dfe2f2;padding-top:16px;color:#5d6079;font-size:13px;line-height:1.7">
           הקבלה על התשלום נשלחה אליכם במייל נפרד מ-Morning (חשבונית ירוקה).<br>
           המסלול חד-פעמי ולא מתחדש אוטומטית.<br>
-          שאלות? כתבו לנו ל-yanaoskin35@gmail.com
+          שאלות? כתבו לנו ל-team.workhunter.il@gmail.com
         </div>
       </td>
     </tr>

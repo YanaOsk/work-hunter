@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 const LAST_UPDATED = "25 בדצמבר 2026";
 const COMPANY = "Work Hunter";
-const EMAIL = "yanaoskin35@gmail.com";
+const EMAIL = "team.workhunter.il@gmail.com";
 // מפעיל השירות — בלי פרטים אישיים, כתובת או טלפון (בקשת יאנה, 25.12.2026)
 const OPERATOR = "דביר גזלה";
 

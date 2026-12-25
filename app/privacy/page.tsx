@@ -4,7 +4,7 @@ import Link from "next/link";
 import SiteFooter from "@/components/SiteFooter";
 import { useLanguage } from "@/components/LanguageProvider";
 
-const EMAIL = "yanaoskin35@gmail.com";
+const EMAIL = "team.workhunter.il@gmail.com";
 
 export default function PrivacyPage() {
   const { lang } = useLanguage();
