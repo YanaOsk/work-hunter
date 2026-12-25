@@ -104,6 +104,34 @@ export async function sendAdminPurchaseNotificationEmail(
   });
 }
 
+/** מייל גישה לספריית המדריכים, לקונה בלי חשבון. */
+export function buildLibraryAccessEmailHtml(name: string, link: string): string {
+  const first = escapeHtml((name || "").split(" ")[0] ?? "");
+  return `<!DOCTYPE html>
+<html dir="rtl" lang="he"><head><meta charset="UTF-8"></head>
+<body style="margin:0;padding:0;background:#F4F4F6;font-family:'Segoe UI',Arial,sans-serif;color:#1C1C1E;direction:rtl">
+<div style="max-width:520px;margin:0 auto;padding:36px 16px">
+  <div style="text-align:center;margin-bottom:18px;font-weight:800;font-size:20px">Work Hunter<span style="color:#E0B42A">.</span></div>
+  <div style="background:#FFFFFF;border:1px solid #E6E6EA;border-radius:20px;padding:32px 28px">
+    <h1 style="margin:0 0 10px;font-size:22px;font-weight:800">${first ? `${first}, ` : ""}ספריית המדריכים שלך מחכה 📚</h1>
+    <p style="color:#5C5C63;line-height:1.7;margin:0 0 6px">תודה על הרכישה! בקישור הזה נמצאים כל 27 המדריכים, הסרטונים, המצגות ודפי המשימות.</p>
+    <p style="color:#5C5C63;line-height:1.7;margin:0">הקישור אישי ונשאר פעיל, אז כדאי לשמור את המייל הזה.</p>
+    <a href="${link}" style="display:inline-block;margin-top:22px;background:#F5CF47;color:#1F1B10;font-weight:800;font-size:16px;padding:14px 30px;border-radius:12px;text-decoration:none">לספריית המדריכים ←</a>
+    <p style="color:#9A9AA2;font-size:12px;margin:22px 0 0;word-break:break-all">אם הכפתור לא נפתח: ${link}</p>
+  </div>
+  <p style="text-align:center;color:#9A9AA2;font-size:12px;margin:14px 0 0">© 2026 Work Hunter</p>
+</div></body></html>`;
+}
+
+export async function sendLibraryAccessEmail(toEmail: string, toName: string, link: string): Promise<void> {
+  await getTransporter().sendMail({
+    from: process.env.SMTP_FROM ?? "Work Hunter <noreply@workhunter.com>",
+    to: toEmail,
+    subject: "ספריית המדריכים של Work Hunter: הקישור שלך",
+    html: buildLibraryAccessEmailHtml(toName, link),
+  });
+}
+
 function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 }

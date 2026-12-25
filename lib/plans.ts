@@ -37,6 +37,18 @@ export interface OneTimeProduct {
 
 export type ProductId = OneTimeProduct["id"];
 
+/** ספריית המדריכים: מוצר דיגיטלי שנקנה בלי חשבון (רכישת אורח), עם קישור גישה במייל. */
+export const LIBRARY_PRODUCT = {
+  id: "guides_library",
+  nameHe: "ספריית המדריכים של Work Hunter",
+  nameEn: "Work Hunter Guide Library",
+  price: 160,
+  featuresHe: ["27 מדריכים מעוצבים ב-PDF", "27 סרטונים קצרים", "27 מצגות", "265 משימות מעשיות", "גישה קבועה בקישור אישי"],
+} as const;
+
+/** סוף מבצע ההשקה (שעון ישראל). אחריו הספירה לאחור נעלמת מהדף. */
+export const LIBRARY_PROMO_END = "2027-01-31T23:59:59+02:00";
+
 /** Free advisor-chat messages per day (Israel time). */
 export const FREE_CHAT_DAILY_LIMIT = 10;
 
@@ -50,6 +62,19 @@ export function isProductId(id: string): id is ProductId {
 /** A plan or a one-time product, in the Plan shape the checkout and emails already use. */
 export function findPurchasable(id: string): (Plan & { oneTime?: boolean }) | null {
   if (id in PLANS) return PLANS[id as PlanId];
+  if (id === LIBRARY_PRODUCT.id) {
+    return {
+      id: LIBRARY_PRODUCT.id as unknown as PlanId,
+      nameEn: LIBRARY_PRODUCT.nameEn,
+      nameHe: LIBRARY_PRODUCT.nameHe,
+      price: LIBRARY_PRODUCT.price,
+      displayPrice: `₪${LIBRARY_PRODUCT.price}`,
+      per: "חד-פעמי",
+      featuresHe: [...LIBRARY_PRODUCT.featuresHe],
+      color: "amber",
+      oneTime: true,
+    };
+  }
   const p = ONE_TIME_PRODUCTS.find((x) => x.id === id);
   if (!p) return null;
   return {

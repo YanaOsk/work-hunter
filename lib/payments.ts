@@ -1,10 +1,11 @@
 import { randomBytes } from "crypto";
 import { sql } from "./db";
-import { findPurchasable, isProductId, type PlanId } from "./plans";
+import { findPurchasable, isProductId, LIBRARY_PRODUCT, type PlanId } from "./plans";
+import { getBuyerByOrder, accessUrl } from "./library";
 import { grantProduct } from "./credits";
 import { saveSubscription } from "./subscriptions";
 import { findReceiptForOrder } from "./morning";
-import { sendPurchaseConfirmationEmail, sendAdminPurchaseNotificationEmail } from "./email";
+import { sendPurchaseConfirmationEmail, sendAdminPurchaseNotificationEmail, sendLibraryAccessEmail } from "./email";
 
 export interface PaymentOrder {
   orderId: string;
@@ -94,6 +95,22 @@ export async function verifyAndActivate(orderId: string): Promise<"paid" | "pend
 
   const plan = findPurchasable(order.plan);
   if (!plan) return "paid";
+
+  if (order.plan === LIBRARY_PRODUCT.id) {
+    const buyer = await getBuyerByOrder(order.orderId);
+    await Promise.allSettled([
+      buyer ? sendLibraryAccessEmail(buyer.email, buyer.name, accessUrl(buyer.token)) : Promise.resolve(),
+      sendAdminPurchaseNotificationEmail(
+        order.userName || order.userEmail,
+        `${order.userEmail}${buyer?.phone ? ` · ${buyer.phone}` : ""}`,
+        order.plan,
+        plan.nameHe,
+        plan.displayPrice,
+      ),
+    ]);
+    return "paid";
+  }
+
   if (isProductId(order.plan)) {
     await grantProduct(order.userEmail, order.plan);
   } else {
