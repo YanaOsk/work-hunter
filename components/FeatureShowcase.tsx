@@ -9,8 +9,8 @@ function AdvisorMockup() {
     <div className="w-full max-w-sm linear-card p-5 select-none pointer-events-none">
       {/* Chat header */}
       <div className="flex items-center gap-2.5 mb-4 pb-4 border-b border-white/[0.07]">
-        <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "rgba(94,106,210,0.15)" }}>
-          <svg style={{ color: "#5E6AD2", width: "13px", height: "13px" }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+        <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "rgba(245,207,71,0.15)" }}>
+          <svg style={{ color: "var(--accent)", width: "13px", height: "13px" }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
           </svg>
         </div>
@@ -73,7 +73,7 @@ function ScoutMockup() {
           <div className="h-0.5 w-24 rounded-full bg-white/[0.06] overflow-hidden">
             <div
               className="h-0.5 rounded-full animate-progress-beam"
-              style={{ width: "60px", background: "linear-gradient(90deg, transparent, #5E6AD2, #4ADE80, transparent)" }}
+              style={{ width: "60px", background: "linear-gradient(90deg, transparent, var(--accent), #4ADE80, transparent)" }}
             />
           </div>
         </div>
@@ -129,7 +129,7 @@ function CvMockup() {
           <span className="text-[10px] font-bold text-green-400">92 / 100</span>
         </div>
         <div className="h-1 rounded-full bg-white/[0.06]">
-          <div className="h-1 rounded-full w-[92%]" style={{ background: "linear-gradient(90deg, #5E6AD2, #4ADE80)" }} />
+          <div className="h-1 rounded-full w-[92%]" style={{ background: "linear-gradient(90deg, var(--accent), #4ADE80)" }} />
         </div>
       </div>
 
@@ -150,7 +150,7 @@ function CvMockup() {
 
       {/* AI badge */}
       <div className="mt-4 flex items-center gap-1.5 text-[9px] text-purple-400/70">
-        <svg style={{ color: "#5E6AD2", width: "10px", height: "10px" }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <svg style={{ color: "var(--accent)", width: "10px", height: "10px" }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
         </svg>
         Optimized by AI · ATS-ready
@@ -234,7 +234,7 @@ export default function FeatureShowcase() {
       bullets: he
         ? ["אבחון עמוק של כישורים מועברים", "מיפוי ערכים ואורח עבודה", "2–3 מסלולים מומלצים שמתאימים לפרופיל שלכם"]
         : ["Deep scan of transferable skills", "Values and work-style mapping", "2–3 recommended career paths that fit your profile"],
-      accent: "#5E6AD2",
+      accent: "var(--accent)",
       mockup: <AdvisorMockup />,
       flip: false,
     },
@@ -266,7 +266,7 @@ export default function FeatureShowcase() {
       bullets: he
         ? ["כתיבה מחדש מותאמת לתפקיד הספציפי", "ניסוח מקצועי שעובר מסנני ATS", "אופטימיזציה של לינקדאין + כותרת מגנטית"]
         : ["Role-specific rewrite, not generic polish", "ATS-optimized language and structure", "LinkedIn headline and about-section upgrade"],
-      accent: "#5E6AD2",
+      accent: "var(--accent)",
       mockup: <CvMockup />,
       flip: false,
     },

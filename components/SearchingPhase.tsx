@@ -29,8 +29,8 @@ export default function SearchingPhase() {
           className="absolute top-0 h-full rounded-full animate-progress-beam"
           style={{
             width: "180px",
-            background: "linear-gradient(90deg, transparent, #5E6AD2, #4ADE80, transparent)",
-            boxShadow: "0 0 12px rgba(94,106,210,0.6), 0 0 6px rgba(74,222,128,0.4)",
+            background: "linear-gradient(90deg, transparent, var(--accent), #4ADE80, transparent)",
+            boxShadow: "0 0 12px rgba(245,207,71,0.6), 0 0 6px rgba(74,222,128,0.4)",
           }}
         />
       </div>
@@ -44,7 +44,7 @@ export default function SearchingPhase() {
             <div className="relative w-20 h-20">
               {/* Outer ring pings */}
               <div
-                className="absolute inset-0 rounded-full border border-[#5E6AD2]/20 animate-mint-ping"
+                className="absolute inset-0 rounded-full border border-[var(--accent)]/20 animate-mint-ping"
                 style={{ animationDuration: "2s" }}
               />
               <div
@@ -58,15 +58,15 @@ export default function SearchingPhase() {
                 <div
                   className="absolute inset-x-0 h-[1.5px] animate-scan-line"
                   style={{
-                    background: "linear-gradient(90deg, transparent, #5E6AD2, #4ADE80, transparent)",
-                    boxShadow: "0 0 10px rgba(94,106,210,0.7), 0 0 5px rgba(74,222,128,0.5)",
+                    background: "linear-gradient(90deg, transparent, var(--accent), #4ADE80, transparent)",
+                    boxShadow: "0 0 10px rgba(245,207,71,0.7), 0 0 5px rgba(74,222,128,0.5)",
                   }}
                 />
                 {/* Scan glow */}
                 <div
                   className="absolute inset-x-0 h-10 animate-scan-line pointer-events-none"
                   style={{
-                    background: "linear-gradient(180deg, transparent, rgba(94,106,210,0.06), transparent)",
+                    background: "linear-gradient(180deg, transparent, rgba(245,207,71,0.06), transparent)",
                     animationDelay: "0s",
                   }}
                 />
@@ -74,7 +74,7 @@ export default function SearchingPhase() {
                 {/* Search icon */}
                 <svg
                   className="relative z-10 w-8 h-8"
-                  style={{ color: "rgba(94,106,210,0.7)" }}
+                  style={{ color: "rgba(245,207,71,0.7)" }}
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -119,7 +119,7 @@ export default function SearchingPhase() {
                 ) : i === step ? (
                   <div
                     className="w-3.5 h-3.5 rounded-full flex-shrink-0 animate-pulse"
-                    style={{ background: "#5E6AD2" }}
+                    style={{ background: "var(--accent)" }}
                   />
                 ) : (
                   <div className="w-3.5 h-3.5 rounded-full flex-shrink-0 bg-white/10" />
@@ -140,7 +140,7 @@ export default function SearchingPhase() {
                         key={d}
                         className="w-1 h-1 rounded-full animate-pulse"
                         style={{
-                          background: "#5E6AD2",
+                          background: "var(--accent)",
                           animationDelay: `${d * 0.2}s`,
                           opacity: 0.7,
                         }}

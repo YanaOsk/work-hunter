@@ -52,7 +52,7 @@ export default function HeroBgAnimation() {
             ctx.beginPath();
             ctx.moveTo(nodes[i].x, nodes[i].y);
             ctx.lineTo(nodes[j].x, nodes[j].y);
-            ctx.strokeStyle = `rgba(94,106,210,${alpha})`;
+            ctx.strokeStyle = `rgba(245,207,71,${alpha})`;
             ctx.lineWidth = 1;
             ctx.setLineDash([3, 6]);
             ctx.stroke();
@@ -67,12 +67,12 @@ export default function HeroBgAnimation() {
           // Circle: profile node
           ctx.beginPath();
           ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(94,106,210,${n.opacity})`;
+          ctx.fillStyle = `rgba(245,207,71,${n.opacity})`;
           ctx.fill();
           // Outer ring
           ctx.beginPath();
           ctx.arc(n.x, n.y, n.r + 3, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(94,106,210,${n.opacity * 0.3})`;
+          ctx.strokeStyle = `rgba(245,207,71,${n.opacity * 0.3})`;
           ctx.lineWidth = 1;
           ctx.stroke();
         } else {

@@ -123,22 +123,22 @@ html.light .text-white\/10 { color: rgba(17,24,39,.16) !important; }
 /* ─── Exception: white text on colored bg ─────────────────────────────── */
 html.light .bg-purple-600.text-white,
 html.light .bg-purple-500.text-white,
+html.light .bg-purple-600 .text-white,
+html.light .bg-purple-500 .text-white { color: #1F1B10 !important; }
 html.light .bg-emerald-600.text-white,
 html.light .bg-emerald-500.text-white,
 html.light .bg-green-500.text-white,
 html.light .bg-green-600.text-white,
 html.light .bg-amber-500.text-white,
 html.light .bg-amber-600.text-white { color: #ffffff !important; }
-html.light .bg-purple-600 .text-white,
-html.light .bg-purple-500 .text-white,
 html.light .bg-emerald-600 .text-white,
 html.light .bg-emerald-500 .text-white,
 html.light .bg-green-500 .text-white,
 html.light .bg-green-600 .text-white,
 html.light .bg-amber-500 .text-white,
 html.light .bg-amber-600 .text-white { color: #ffffff !important; }
-.text-on-color { color: #ffffff; }
-html.light .text-on-color { color: #ffffff !important; }
+.text-on-color { color: #1F1B10; }
+html.light .text-on-color { color: #1F1B10 !important; }
 
 /* ─── Linear accent (#5E6AD2 / #6D79DB) buttons keep white text ─────── */
 html.light .bg-\[\#5E6AD2\].text-white,
@@ -764,3 +764,87 @@ html.light .wh-acc {
 .wh-acc .acc-btn:hover { background: var(--acc-purple-strong); }
 .wh-acc .acc-chip { background: var(--acc-purple-soft); color: var(--acc-purple-strong); }
 .wh-acc .acc-tile { background: var(--acc-purple-soft); color: var(--acc-purple); }
+
+/* ═══ Warm grey + muted mustard theme ═══════════════════════════════════════ */
+/* Tailwind's purple / violet / indigo scales are remapped to a mustard scale,
+   so every existing utility picks up the new brand colour. */
+@theme {
+  --color-purple-50:  #FBF7EA;
+  --color-purple-100: #F5EDCF;
+  --color-purple-200: #ECDDA6;
+  --color-purple-300: #E3CB79;
+  --color-purple-400: #F2CF55;
+  --color-purple-500: #F0C838;
+  --color-purple-600: #F5CF47;
+  --color-purple-700: #9A7418;
+  --color-purple-800: #725616;
+  --color-purple-900: #4E3B12;
+  --color-purple-950: #2E230B;
+  --color-violet-300: #E3CB79;
+  --color-violet-400: #DBBA56;
+  --color-violet-500: #F0C838;
+  --color-violet-600: #F5CF47;
+  --color-violet-700: #9A7418;
+  --color-indigo-300: #E3CB79;
+  --color-indigo-400: #DBBA56;
+  --color-indigo-500: #F0C838;
+  --color-indigo-600: #F5CF47;
+  --color-indigo-700: #9A7418;
+}
+
+:root {
+  --background: #121211;
+  --surface: #1A1A18;
+  --accent: #F5CF47;
+  --accent-hover: #EBC12F;
+  --accent-ink: #1F1B10;
+  --accent-dim: rgba(245, 207, 71, 0.14);
+}
+html.light {
+  --background: #F6F6F7;
+  --surface: #FFFFFF;
+  --accent: #F5CF47;
+  --accent-hover: #EBC12F;
+  --accent-ink: #1F1B10;
+  --accent-dim: #FDF6DA;
+}
+
+/* Text on yellow is dark, never white (white on mustard is unreadable). */
+[class*="bg-purple-5"], [class*="bg-purple-6"], [class*="bg-violet-6"], [class*="bg-indigo-6"],
+[style*="var(--accent)"]:not([style*="color: var(--accent)"]):not([style*="color:var(--accent)"]),
+.wh-acc .acc-btn, .text-on-color {
+  color: var(--accent-ink) !important;
+}
+[class*="from-purple-6"].text-white, [class*="from-purple-6"] .text-white { color: var(--accent-ink) !important; }
+
+/* Light mode: accent text needs a deeper gold to stay readable on white. */
+html.light .text-purple-200 { color: #7A5C12 !important; }
+html.light .text-purple-300 { color: #8A6814 !important; }
+html.light .text-purple-400 { color: #946F16 !important; }
+
+/* Account area tokens */
+.wh-acc {
+  --acc-bg: #121211; --acc-panel: #1A1A18; --acc-panel-2: #20201D; --acc-border: #2E2D29;
+  --acc-text: #EEEDE8; --acc-muted: #A9A79E; --acc-faint: #74726A;
+  --acc-purple: #F5CF47; --acc-purple-strong: #F8D964;
+  --acc-purple-soft: rgba(245, 207, 71, 0.13); --acc-purple-line: rgba(245, 207, 71, 0.32);
+}
+html.light .wh-acc {
+  --acc-bg: #F6F6F7; --acc-panel: #FFFFFF; --acc-panel-2: #FAFAFA; --acc-border: #E8E8EA;
+  --acc-text: #1C1C1E; --acc-muted: #6B6B70; --acc-faint: #9C9CA3;
+  --acc-purple: #F5CF47; --acc-purple-strong: #8A6814;
+  --acc-purple-soft: #FDF6DA; --acc-purple-line: #F3E3A3;
+}
+.wh-acc .acc-btn:hover { background: var(--accent-hover); }
+.wh-acc .acc-tile { color: #9A7418; }
+
+html.light .wh-acc .acc-nav-item[aria-current="page"] { color: #1C1C1E; }
+html.light .wh-acc .acc-chip { color: #5C4510; }
+
+/* Yellow surfaces always carry dark text, also over the light-mode .text-white remap */
+html.light [class*="bg-purple-5"], html.light [class*="bg-purple-6"],
+html.light [class*="bg-violet-6"], html.light [class*="bg-indigo-6"],
+html.light [class*="bg-purple-5"] .text-white, html.light [class*="bg-purple-6"] .text-white,
+html.light .text-on-color { color: #1F1B10 !important; }
+/* Accent used as a text colour: a deep gold that reads on white */
+html.light [style^="color: var(--accent)"], html.light [style*="; color: var(--accent)"] { color: #8A6814 !important; }

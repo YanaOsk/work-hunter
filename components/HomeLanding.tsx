@@ -26,7 +26,7 @@ export default function HomeLanding({ onChoose }: Props) {
           className="aurora-blob"
           style={{
             top: "-15%", left: "25%", width: "50%", height: "45%",
-            background: "radial-gradient(ellipse, rgba(94,106,210,0.09) 0%, transparent 72%)",
+            background: "radial-gradient(ellipse, rgba(245,207,71,0.09) 0%, transparent 72%)",
           }}
         />
         <div

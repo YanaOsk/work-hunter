@@ -277,7 +277,7 @@ export default function JobCard({ job, rank, saved = false, onToggleSave, onAppl
       <div className="flex items-center gap-2 flex-wrap">
         <a href={job.url} target="_blank" rel="noopener noreferrer"
           onClick={handleViewJob}
-          className="inline-flex items-center gap-2 bg-[#5E6AD2] hover:bg-[#6D79DB] text-white text-sm font-medium px-4 py-2.5 rounded-lg transition-all duration-200 shadow-sm shadow-[rgba(94,106,210,0.2)]">
+          className="inline-flex items-center gap-2 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-medium px-4 py-2.5 rounded-lg transition-all duration-200 shadow-sm shadow-[rgba(245,207,71,0.2)]">
           {tx.viewJob}
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />

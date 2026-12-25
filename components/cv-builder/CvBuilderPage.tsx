@@ -440,7 +440,7 @@ export default function CvBuilderPage() {
                 onClick={() => setListTab(id)}
                 className={`px-4 py-2.5 text-sm font-medium transition-all border-b-2 -mb-px ${
                   listTab === id
-                    ? "border-[#5E6AD2] text-white"
+                    ? "border-[var(--accent)] text-white"
                     : "border-transparent text-white/40 hover:text-white/70"
                 }`}
               >

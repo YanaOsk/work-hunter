@@ -14,13 +14,13 @@ export default function HeroVisual() {
         style={{ top: "-20px", right: "-18px", width: "320px", height: "320px" }}
         aria-hidden
       >
-        <div className="absolute inset-0 rounded-full border border-[#5E6AD2]/[0.11]" />
-        <div className="absolute rounded-full border border-[#5E6AD2]/[0.14]" style={{ inset: "42px" }} />
+        <div className="absolute inset-0 rounded-full border border-[var(--accent)]/[0.11]" />
+        <div className="absolute rounded-full border border-[var(--accent)]/[0.14]" style={{ inset: "42px" }} />
         <div
           className="absolute rounded-full"
           style={{
             inset: "84px",
-            background: "radial-gradient(circle, rgba(94,106,210,0.08) 0%, transparent 70%)",
+            background: "radial-gradient(circle, rgba(245,207,71,0.08) 0%, transparent 70%)",
           }}
         />
       </div>
@@ -38,7 +38,7 @@ export default function HeroVisual() {
       >
         {/* Name & title */}
         <div className="px-5 pt-5 pb-2">
-          <h3 className="text-[17px] font-bold leading-tight" style={{ color: "#5E6AD2" }} dir="rtl">
+          <h3 className="text-[17px] font-bold leading-tight" style={{ color: "var(--accent)" }} dir="rtl">
             מיה כהן
           </h3>
           <p className="text-[11px] text-gray-400 mt-0.5" dir="rtl">מנהלת מוצר בכירה</p>
@@ -59,7 +59,7 @@ export default function HeroVisual() {
         <div className="px-5 pt-3">
           <h4
             className="text-[9.5px] font-bold mb-2.5"
-            style={{ color: "#5E6AD2" }}
+            style={{ color: "var(--accent)" }}
             dir="rtl"
           >
             היסטוריית תעסוקה
@@ -72,7 +72,7 @@ export default function HeroVisual() {
               {["ניהול מפת דרכים ואסטרטגיית מוצר", "שיתוף פעולה עם צוותים רב-תחומיים"].map((item) => (
                 <li key={item} className="text-[8px] text-gray-500 flex items-start gap-1 justify-end">
                   {item}
-                  <span className="mt-0.5 text-[#5E6AD2] flex-shrink-0">•</span>
+                  <span className="mt-0.5 text-[var(--accent)] flex-shrink-0">•</span>
                 </li>
               ))}
             </ul>
@@ -84,7 +84,7 @@ export default function HeroVisual() {
             <ul className="space-y-0.5">
               <li className="text-[8px] text-gray-500 flex items-start gap-1 justify-end">
                 פיתוח פיצ'רים חדשים ושיפור חוויית משתמש
-                <span className="mt-0.5 text-[#5E6AD2] flex-shrink-0">•</span>
+                <span className="mt-0.5 text-[var(--accent)] flex-shrink-0">•</span>
               </li>
             </ul>
           </div>
@@ -147,7 +147,7 @@ export default function HeroVisual() {
       >
         <div
           className="rounded-2xl px-3.5 py-2 flex items-center gap-2 shadow-md"
-          style={{ background: "#5E6AD2" }}
+          style={{ background: "var(--accent)" }}
         >
           <svg
             className="w-3.5 h-3.5 text-white/80 flex-shrink-0"
@@ -203,7 +203,7 @@ export default function HeroVisual() {
               </div>
             ))}
             <button
-              className="text-[10px] text-[#5E6AD2] font-semibold pt-0.5 w-full text-right"
+              className="text-[10px] text-[var(--accent)] font-semibold pt-0.5 w-full text-right"
               style={{ pointerEvents: "none" }}
             >
               + הוסף כישור
@@ -220,7 +220,7 @@ export default function HeroVisual() {
         <div className="bg-white rounded-2xl shadow-lg px-3.5 py-2.5 flex items-center gap-2.5 border border-black/[0.06]">
           <div
             className="w-6 h-6 rounded-full flex-shrink-0 flex items-center justify-center"
-            style={{ background: "conic-gradient(#5E6AD2, #4ADE80, #5E6AD2)" }}
+            style={{ background: "conic-gradient(var(--accent), #4ADE80, var(--accent))" }}
           >
             <div className="w-4 h-4 rounded-full bg-white" />
           </div>

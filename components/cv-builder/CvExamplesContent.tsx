@@ -252,7 +252,7 @@ export default function CvExamplesContent({ compact = false }: Props) {
           value={query}
           onChange={e => setQuery(e.target.value)}
           placeholder="חפש מקצוע..."
-          className="w-full bg-white/[0.06] border border-white/[0.10] text-white placeholder:text-white/30 rounded-xl py-2 ps-4 pe-9 text-sm focus:outline-none focus:border-[#5E6AD2]/50 transition"
+          className="w-full bg-white/[0.06] border border-white/[0.10] text-white placeholder:text-white/30 rounded-xl py-2 ps-4 pe-9 text-sm focus:outline-none focus:border-[var(--accent)]/50 transition"
         />
       </div>
 
@@ -264,7 +264,7 @@ export default function CvExamplesContent({ compact = false }: Props) {
             onClick={() => setActiveCategory(cat.id)}
             className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all border ${
               activeCategory === cat.id
-                ? "bg-[#5E6AD2] border-[#5E6AD2] text-white shadow-md shadow-[#5E6AD2]/25"
+                ? "bg-[var(--accent)] border-[var(--accent)] text-white shadow-md shadow-[var(--accent)]/25"
                 : "bg-white/5 border-white/10 text-white/55 hover:text-white/80 hover:border-white/20"
             }`}
           >

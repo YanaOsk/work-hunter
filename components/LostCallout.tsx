@@ -11,7 +11,7 @@ export default function LostCallout() {
       <div className="max-w-3xl mx-auto">
         <div
           className="relative linear-card px-7 py-8 md:px-10 md:py-10 overflow-hidden"
-          style={{ borderColor: "rgba(94,106,210,0.18)" }}
+          style={{ borderColor: "rgba(245,207,71,0.18)" }}
           dir={he ? "rtl" : "ltr"}
         >
           {/* Subtle purple glow — flips side based on language */}
@@ -19,8 +19,8 @@ export default function LostCallout() {
             className="absolute inset-0 opacity-30 pointer-events-none"
             style={{
               background: he
-                ? "radial-gradient(ellipse at 20% 50%, rgba(94,106,210,0.12) 0%, transparent 70%)"
-                : "radial-gradient(ellipse at 80% 50%, rgba(94,106,210,0.12) 0%, transparent 70%)",
+                ? "radial-gradient(ellipse at 20% 50%, rgba(245,207,71,0.12) 0%, transparent 70%)"
+                : "radial-gradient(ellipse at 80% 50%, rgba(245,207,71,0.12) 0%, transparent 70%)",
             }}
           />
 

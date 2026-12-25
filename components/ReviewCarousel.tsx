@@ -128,7 +128,7 @@ export default function ReviewCarousel() {
                 style={{
                   width: i === slide ? "20px" : "6px",
                   height: "6px",
-                  background: i === slide ? "#5E6AD2" : "rgba(255,255,255,0.2)",
+                  background: i === slide ? "var(--accent)" : "rgba(255,255,255,0.2)",
                 }}
                 aria-label={`Slide ${i + 1}`}
               />

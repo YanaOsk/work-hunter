@@ -8,7 +8,7 @@ const STATS = [
     value: 421,
     he: "אנשים בנו היום קורות חיים מדויקים",
     en: "resumes built today",
-    color: "#5E6AD2",
+    color: "var(--accent)",
   },
   {
     value: 187,
@@ -20,7 +20,7 @@ const STATS = [
     value: 1240,
     he: "משרות רלוונטיות נמצאו עבורכם",
     en: "relevant jobs found for users",
-    color: "#5E6AD2",
+    color: "var(--accent)",
   },
 ];
 

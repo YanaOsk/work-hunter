@@ -51,7 +51,7 @@ export default function HeroShader({ onChoose }: Props) {
           </filter>
           <linearGradient id="hero-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="30%" stopColor="#5E6AD2" />
+            <stop offset="30%" stopColor="var(--accent)" />
             <stop offset="70%" stopColor="#06b6d4" />
             <stop offset="100%" stopColor="#ffffff" />
           </linearGradient>
@@ -63,12 +63,12 @@ export default function HeroShader({ onChoose }: Props) {
         <>
           <MeshGradient
             className="absolute inset-0 w-full h-full"
-            colors={["#000000", "#0f0f23", "#5E6AD2", "#1a1a3e", "#06b6d4"]}
+            colors={["#000000", "#0f0f23", "var(--accent)", "#1a1a3e", "#06b6d4"]}
             speed={0.3}
           />
           <MeshGradient
             className="absolute inset-0 w-full h-full opacity-40"
-            colors={["#000000", "#5E6AD2", "#06b6d4", "#ffffff"]}
+            colors={["#000000", "var(--accent)", "#06b6d4", "#ffffff"]}
             speed={0.2}
           />
         </>
@@ -101,7 +101,7 @@ export default function HeroShader({ onChoose }: Props) {
             <motion.span
               className="block font-light text-white/90 text-4xl md:text-5xl lg:text-6xl mb-2 tracking-wider"
               style={{
-                background: "linear-gradient(135deg, #ffffff 0%, #5E6AD2 30%, #06b6d4 70%, #ffffff 100%)",
+                background: "linear-gradient(135deg, #ffffff 0%, var(--accent) 30%, #06b6d4 70%, #ffffff 100%)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
                 backgroundClip: "text",
@@ -184,7 +184,7 @@ export default function HeroShader({ onChoose }: Props) {
       {mounted && (
         <div className="absolute top-1/2 -translate-y-1/2 right-12 z-10 pointer-events-none hidden lg:block">
           <PulsingBorder
-            colors={["#5E6AD2", "#06b6d4", "#ffffff", "#818cf8", "#67e8f9"]}
+            colors={["var(--accent)", "#06b6d4", "#ffffff", "#818cf8", "#67e8f9"]}
             colorBack="#00000000"
             speed={1.2}
             roundness={1}

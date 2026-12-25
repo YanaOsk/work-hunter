@@ -212,11 +212,11 @@ export default function AuthButton({ plan = "free" }: { plan?: string }) {
       href="/auth/signin"
       className="h-9 inline-flex items-center px-4 text-sm font-semibold text-white text-on-color rounded-lg transition"
       style={{
-        background: "#5E6AD2",
-        boxShadow: "0 0 0 1px rgba(94,106,210,0.4), 0 2px 12px rgba(94,106,210,0.2)",
+        background: "var(--accent)",
+        boxShadow: "0 0 0 1px rgba(245,207,71,0.4), 0 2px 12px rgba(245,207,71,0.2)",
       }}
-      onMouseEnter={e => (e.currentTarget.style.background = "#6D79DB")}
-      onMouseLeave={e => (e.currentTarget.style.background = "#5E6AD2")}
+      onMouseEnter={e => (e.currentTarget.style.background = "var(--accent-hover)")}
+      onMouseLeave={e => (e.currentTarget.style.background = "var(--accent)")}
     >
       {tx.signIn}
     </Link>

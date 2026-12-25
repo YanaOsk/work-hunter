@@ -40,9 +40,9 @@ export default function HeroSection({ onChoose }: Props) {
               <button
                 onClick={() => onChoose("advisor")}
                 className="inline-flex items-center justify-center gap-2 text-white text-on-color font-semibold px-7 py-3.5 rounded-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] text-sm"
-                style={{ background: "#5E6AD2", boxShadow: "0 4px 20px rgba(94,106,210,0.30)" }}
-                onMouseEnter={e => (e.currentTarget.style.background = "#6D79DB")}
-                onMouseLeave={e => (e.currentTarget.style.background = "#5E6AD2")}
+                style={{ background: "var(--accent)", boxShadow: "0 4px 20px rgba(245,207,71,0.30)" }}
+                onMouseEnter={e => (e.currentTarget.style.background = "var(--accent-hover)")}
+                onMouseLeave={e => (e.currentTarget.style.background = "var(--accent)")}
               >
                 {tx.heroPrimaryCta}
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

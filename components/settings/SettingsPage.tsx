@@ -317,9 +317,9 @@ export default function SettingsPage() {
                 onClick={() => lang !== "he" && toggle()}
                 className="relative z-10 px-4 py-1.5 rounded-lg text-sm font-medium transition-all duration-200"
                 style={{
-                  background: lang === "he" ? "#5E6AD2" : "transparent",
+                  background: lang === "he" ? "var(--accent)" : "transparent",
                   color: lang === "he" ? "#fff" : "rgba(255,255,255,0.45)",
-                  boxShadow: lang === "he" ? "0 2px 8px rgba(94,106,210,0.35)" : "none",
+                  boxShadow: lang === "he" ? "0 2px 8px rgba(245,207,71,0.35)" : "none",
                 }}
               >
                 עברית
@@ -328,9 +328,9 @@ export default function SettingsPage() {
                 onClick={() => lang !== "en" && toggle()}
                 className="relative z-10 px-4 py-1.5 rounded-lg text-sm font-medium transition-all duration-200"
                 style={{
-                  background: lang === "en" ? "#5E6AD2" : "transparent",
+                  background: lang === "en" ? "var(--accent)" : "transparent",
                   color: lang === "en" ? "#fff" : "rgba(255,255,255,0.45)",
-                  boxShadow: lang === "en" ? "0 2px 8px rgba(94,106,210,0.35)" : "none",
+                  boxShadow: lang === "en" ? "0 2px 8px rgba(245,207,71,0.35)" : "none",
                 }}
               >
                 English

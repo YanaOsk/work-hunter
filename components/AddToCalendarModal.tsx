@@ -67,7 +67,7 @@ export default function AddToCalendarModal({ defaultTitle = "", defaultDescripti
             <p className="text-white/50 text-sm mb-5">{he ? "האירוע נוצר בהצלחה ביומן Google שלך" : "Event successfully created in your Google Calendar"}</p>
             <div className="flex gap-3 justify-center">
               <a href={done.eventUrl} target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-2 bg-[#5E6AD2] text-white text-sm font-semibold px-4 py-2.5 rounded-xl hover:bg-[#6D79DB] transition">
+                className="flex items-center gap-2 bg-[var(--accent)] text-white text-sm font-semibold px-4 py-2.5 rounded-xl hover:bg-[var(--accent-hover)] transition">
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                 </svg>
@@ -96,7 +96,7 @@ export default function AddToCalendarModal({ defaultTitle = "", defaultDescripti
               <div>
                 <label className="block text-white/50 text-xs mb-1">{he ? "כותרת" : "Title"}</label>
                 <input value={title} onChange={(e) => setTitle(e.target.value)} required
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm placeholder-white/20 focus:outline-none focus:border-[#5E6AD2]/60 transition"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm placeholder-white/20 focus:outline-none focus:border-[var(--accent)]/60 transition"
                   placeholder={he ? "ראיון עבודה — שם החברה" : "Job interview — Company name"} />
               </div>
 
@@ -104,19 +104,19 @@ export default function AddToCalendarModal({ defaultTitle = "", defaultDescripti
                 <div>
                   <label className="block text-white/50 text-xs mb-1">{he ? "תאריך" : "Date"}</label>
                   <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#5E6AD2]/60 transition" />
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[var(--accent)]/60 transition" />
                 </div>
                 <div>
                   <label className="block text-white/50 text-xs mb-1">{he ? "שעה" : "Time"}</label>
                   <input type="time" value={time} onChange={(e) => setTime(e.target.value)} required
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#5E6AD2]/60 transition" />
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[var(--accent)]/60 transition" />
                 </div>
               </div>
 
               <div>
                 <label className="block text-white/50 text-xs mb-1">{he ? "משך (דקות)" : "Duration (min)"}</label>
                 <select value={duration} onChange={(e) => setDuration(Number(e.target.value))}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[#5E6AD2]/60 transition">
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[var(--accent)]/60 transition">
                   <option value={30}>30 {he ? "דקות" : "min"}</option>
                   <option value={45}>45 {he ? "דקות" : "min"}</option>
                   <option value={60}>60 {he ? "דקות" : "min"}</option>
@@ -128,21 +128,21 @@ export default function AddToCalendarModal({ defaultTitle = "", defaultDescripti
               <div>
                 <label className="block text-white/50 text-xs mb-1">{he ? "מיקום / לינק (אופציונלי)" : "Location / Link (optional)"}</label>
                 <input value={location} onChange={(e) => setLocation(e.target.value)}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm placeholder-white/20 focus:outline-none focus:border-[#5E6AD2]/60 transition"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm placeholder-white/20 focus:outline-none focus:border-[var(--accent)]/60 transition"
                   placeholder={he ? "כתובת או קישור Zoom/Meet" : "Address or Zoom/Meet link"} />
               </div>
 
               <div>
                 <label className="block text-white/50 text-xs mb-1">{he ? "תיאור (אופציונלי)" : "Description (optional)"}</label>
                 <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2}
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm placeholder-white/20 focus:outline-none focus:border-[#5E6AD2]/60 transition resize-none"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm placeholder-white/20 focus:outline-none focus:border-[var(--accent)]/60 transition resize-none"
                   placeholder={he ? "פרטים נוספים..." : "Additional details..."} />
               </div>
 
               {error && <p className="text-rose-400 text-sm">{error}</p>}
 
               <button type="submit" disabled={loading}
-                className="w-full bg-[#5E6AD2] hover:bg-[#6D79DB] disabled:opacity-50 text-white font-semibold text-sm py-3 rounded-xl transition">
+                className="w-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-white font-semibold text-sm py-3 rounded-xl transition">
                 {loading ? (he ? "מוסיף..." : "Adding...") : (he ? "הוסף ליומן" : "Add to calendar")}
               </button>
             </form>

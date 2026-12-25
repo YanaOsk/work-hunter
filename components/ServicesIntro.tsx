@@ -124,9 +124,9 @@ function ServiceCard({ badge, title, intro, steps, bonus, result, cta, onClick, 
         onClick={onClick}
         className={`w-full py-3 rounded-xl font-semibold transition ${styles.cta}`}
         style={{
-          background: variant === "advisor" ? "#5E6AD2" : "#4ADE80",
+          background: variant === "advisor" ? "var(--accent)" : "#4ADE80",
           boxShadow: variant === "advisor"
-            ? "0 0 0 1px rgba(94,106,210,0.35), 0 2px 12px rgba(94,106,210,0.2)"
+            ? "0 0 0 1px rgba(245,207,71,0.35), 0 2px 12px rgba(245,207,71,0.2)"
             : "0 0 0 1px rgba(74,222,128,0.35), 0 2px 12px rgba(74,222,128,0.15)",
           color: variant === "jobs" ? "#0C0C0D" : "#ffffff",
         }}

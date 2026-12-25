@@ -12,7 +12,7 @@ export default function LogoMark({ size = "md", animate = false }: Props) {
 
   return (
     <div
-      className={`${dims} rounded-xl bg-gradient-to-br from-purple-500 via-fuchsia-500 to-emerald-500 animate-gradient flex items-center justify-center ${
+      className={`${dims} rounded-xl bg-[#F5CF47] flex items-center justify-center ${
         animate ? "animate-pulse-glow" : ""
       }`}
     >
@@ -20,7 +20,7 @@ export default function LogoMark({ size = "md", animate = false }: Props) {
         className={iconDims}
         viewBox="0 0 24 24"
         fill="none"
-        stroke="white"
+        stroke="#1F1B10"
       >
         <path
           d="M4 18 L10 12 L14 15 L20 8"
@@ -28,10 +28,10 @@ export default function LogoMark({ size = "md", animate = false }: Props) {
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx="4" cy="18" r="1.6" fill="white" stroke="none" />
-        <circle cx="10" cy="12" r="1.4" fill="white" stroke="none" />
-        <circle cx="14" cy="15" r="1.4" fill="white" stroke="none" />
-        <circle cx="20" cy="8" r="2.2" fill="white" stroke="none" />
+        <circle cx="4" cy="18" r="1.6" fill="#1F1B10" stroke="none" />
+        <circle cx="10" cy="12" r="1.4" fill="#1F1B10" stroke="none" />
+        <circle cx="14" cy="15" r="1.4" fill="#1F1B10" stroke="none" />
+        <circle cx="20" cy="8" r="2.2" fill="#1F1B10" stroke="none" />
       </svg>
     </div>
   );

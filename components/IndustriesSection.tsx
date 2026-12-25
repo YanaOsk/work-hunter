@@ -22,7 +22,7 @@ const CATEGORIES = [
 ];
 
 const ACCENT_COLORS = [
-  "rgba(94,106,210,0.12)",
+  "rgba(245,207,71,0.12)",
   "rgba(74,222,128,0.08)",
   "rgba(251,191,36,0.08)",
   "rgba(248,113,113,0.08)",
@@ -39,8 +39,8 @@ export default function IndustriesSection() {
       <div className="max-w-5xl mx-auto">
         {/* Header */}
         <div className="text-center mb-10 md:mb-14">
-          <div className="inline-flex items-center gap-2 bg-[#5E6AD2]/10 border border-[#5E6AD2]/20 rounded-full px-4 py-1.5 mb-4">
-            <span className="text-[#5E6AD2] text-xs font-semibold tracking-wide">
+          <div className="inline-flex items-center gap-2 bg-[var(--accent)]/10 border border-[var(--accent)]/20 rounded-full px-4 py-1.5 mb-4">
+            <span className="text-[var(--accent)] text-xs font-semibold tracking-wide">
               {he ? "+1,000 מקצועות" : "1,000+ professions"}
             </span>
           </div>
