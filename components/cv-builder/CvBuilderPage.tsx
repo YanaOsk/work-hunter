@@ -141,6 +141,11 @@ export default function CvBuilderPage() {
         .then((r) => r.json())
         .then((d) => { if (d?.plan && d.plan !== "free") setIsSubscribed(true); })
         .catch(() => {});
+      // A one-time CV purchase opens downloads until its end date
+      fetch("/api/credits")
+        .then((r) => r.json())
+        .then((d) => { if (d?.cvUntil && new Date(d.cvUntil).getTime() > Date.now()) setIsSubscribed(true); })
+        .catch(() => {});
     }
   }, [status]);
 

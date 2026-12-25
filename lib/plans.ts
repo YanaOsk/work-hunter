@@ -35,6 +35,33 @@ export interface OneTimeProduct {
   bestValue?: boolean;
 }
 
+export type ProductId = OneTimeProduct["id"];
+
+/** How many jobs one Scout credit opens. */
+export const SCOUT_CREDIT_JOBS = 15;
+
+export function isProductId(id: string): id is ProductId {
+  return ONE_TIME_PRODUCTS.some((p) => p.id === id);
+}
+
+/** A plan or a one-time product, in the Plan shape the checkout and emails already use. */
+export function findPurchasable(id: string): (Plan & { oneTime?: boolean }) | null {
+  if (id in PLANS) return PLANS[id as PlanId];
+  const p = ONE_TIME_PRODUCTS.find((x) => x.id === id);
+  if (!p) return null;
+  return {
+    id: p.id as unknown as PlanId,
+    nameEn: p.nameEn,
+    nameHe: p.nameHe,
+    price: p.price,
+    displayPrice: `₪${p.price}`,
+    per: "חד-פעמי",
+    featuresHe: p.featuresHe,
+    color: "amber",
+    oneTime: true,
+  };
+}
+
 export const ONE_TIME_PRODUCTS: OneTimeProduct[] = [
   {
     id: "scout_single", nameHe: "שיחת Scout אחת", nameEn: "One Scout search", price: 15, icon: "🔎",
@@ -42,11 +69,11 @@ export const ONE_TIME_PRODUCTS: OneTimeProduct[] = [
   },
   {
     id: "cv_single", nameHe: "קורות חיים בודדים", nameEn: "One CV", price: 19, icon: "📄",
-    featuresHe: ["קובץ קורות חיים אחד", "עריכה חופשית 30 יום", "הורדות PDF בלי הגבלה", "שדרוג AI ותרגום אחד"],
+    featuresHe: ["הורדת קורות חיים ב-PDF", "עריכה והורדות בלי הגבלה", "גישה ל-30 יום"],
   },
   {
     id: "advisor_full", nameHe: "ייעוץ תעסוקתי מלא", nameEn: "Full career advice", price: 39, icon: "💡",
-    featuresHe: ["הסיכום המלא ב-PDF", "שכר, ראיון מדומה ומכתב מקדים", "20 הודעות ליועץ", "תוקף 14 יום"],
+    featuresHe: ["הסיכום המלא ב-PDF", "שכר, ראיון מדומה ומכתב מקדים", "צ'אט עם היועץ", "גישה ל-14 יום"],
   },
   {
     id: "job_pack", nameHe: "חבילת מחפשים עבודה", nameEn: "Job-hunt pack", price: 59, icon: "🎒", bestValue: true,

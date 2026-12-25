@@ -133,10 +133,12 @@ export default function PriceTable({ he, currentPlan }: { he: boolean; currentPl
                     <li key={f} className="acc-muted flex items-start gap-2 text-sm"><Check />{f}</li>
                   ))}
                 </ul>
-                <button type="button" disabled
-                  className="mt-auto w-full py-2.5 rounded-xl text-sm font-bold cursor-not-allowed"
-                  style={{ background: "var(--acc-panel-2)", color: "var(--acc-faint)", border: "1px dashed var(--acc-border)" }}>
-                  {he ? "זמין בקרוב" : "Coming soon"}
+                <button type="button" onClick={() => router.push(`/checkout?plan=${p.id}`)}
+                  className="mt-auto w-full py-2.5 rounded-xl text-sm font-bold transition"
+                  style={p.bestValue
+                    ? { background: "var(--acc-purple)", color: "#1F1B10" }
+                    : { background: "var(--acc-panel-2)", color: "var(--acc-text)", border: "1px solid var(--acc-border)" }}>
+                  {he ? "לרכישה" : "Buy"}
                 </button>
               </div>
             ))}

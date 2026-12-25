@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { PLANS, type PlanId, type Plan } from "@/lib/plans";
+import { findPurchasable, type Plan } from "@/lib/plans";
 import { queueAutoStart } from "@/lib/autoStart";
 
 export default function CheckoutPage({
@@ -20,7 +20,7 @@ export default function CheckoutPage({
   const router = useRouter();
   const { data: session, status } = useSession();
 
-  const plan: Plan | null = PLANS[planId as PlanId] ?? null;
+  const plan: Plan | null = findPurchasable(planId);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(failed ? "התשלום לא הושלם. אפשר לנסות שוב." : "");

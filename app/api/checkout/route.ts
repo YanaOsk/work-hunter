@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { PLANS, type PlanId } from "@/lib/plans";
+import { findPurchasable } from "@/lib/plans";
 import { createOrder } from "@/lib/payments";
 import { createPaymentForm, morningConfigured } from "@/lib/morning";
 
@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { planId, returnTo } = await req.json();
-    const plan = PLANS[planId as PlanId];
+    const plan = typeof planId === "string" ? findPurchasable(planId) : null;
     if (!plan || plan.price <= 0) {
       return NextResponse.json({ error: "Invalid plan" }, { status: 400 });
     }

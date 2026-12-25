@@ -16,6 +16,7 @@ import {
 } from "@/lib/applicationTracker";
 import { DEFAULT_ADVISOR_ID } from "@/lib/advisorState";
 import SubscriptionModal from "./SubscriptionModal";
+import { SCOUT_CREDIT_JOBS } from "@/lib/plans";
 
 const FREE_RESULTS = 1;
 
@@ -167,6 +168,38 @@ export default function ResultsPhase({
   const [savedIds, setSavedIds] = useState<Set<string>>(() => new Set());
   const [showEmail, setShowEmail] = useState(false);
   const [showSubModal, setShowSubModal] = useState(false);
+  // One-time Scout credits: open up to SCOUT_CREDIT_JOBS jobs for this search
+  const [scoutCredits, setScoutCredits] = useState(0);
+  const [unlockedNow, setUnlockedNow] = useState(false);
+  const [unlocking, setUnlocking] = useState(false);
+  const unlockKey = jobs.length ? "wh_credit_unlock:" + jobs.slice(0, 3).map((j) => j.id).join("|") : "";
+
+  useEffect(() => {
+    if (isSubscribed || !session?.user?.email) return;
+    fetch("/api/credits").then((r) => r.json()).then((d) => setScoutCredits(Number(d?.scout) || 0)).catch(() => {});
+  }, [isSubscribed, session?.user?.email]);
+
+  // A search opened earlier with a credit stays open on reload (no second charge)
+  const unlockedBefore = useMemo(() => {
+    if (!unlockKey || typeof window === "undefined") return false;
+    try { return !!sessionStorage.getItem(unlockKey); } catch { return false; }
+  }, [unlockKey]);
+  const creditUnlocked = unlockedNow || unlockedBefore;
+
+  const unlockWithCredit = async () => {
+    setUnlocking(true);
+    try {
+      const res = await fetch("/api/credits", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ use: "scout" }) });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setUnlockedNow(true);
+        setScoutCredits(Number(d?.scout) || 0);
+        try { if (unlockKey) sessionStorage.setItem(unlockKey, "1"); } catch {}
+      }
+    } finally {
+      setUnlocking(false);
+    }
+  };
 
   useEffect(() => {
     const apps = getApplications(profileId);
@@ -235,9 +268,10 @@ export default function ResultsPhase({
     return list;
   }, [deduped, filterRemote, filterMinScore, filterSaved, filterLocation, filterJobType, filterMinSalary, sortKey, savedIds]);
 
-  const showPaywall = !isSubscribed && !demoMode && !isStreaming && filtered.length > FREE_RESULTS;
-  const visibleJobs = showPaywall ? filtered.slice(0, FREE_RESULTS) : filtered;
-  const hiddenCount = showPaywall ? filtered.length - FREE_RESULTS : 0;
+  const shownLimit = creditUnlocked ? SCOUT_CREDIT_JOBS : FREE_RESULTS;
+  const showPaywall = !isSubscribed && !demoMode && !isStreaming && filtered.length > shownLimit;
+  const visibleJobs = showPaywall ? filtered.slice(0, shownLimit) : filtered;
+  const hiddenCount = showPaywall ? filtered.length - shownLimit : 0;
   const savedCount = savedIds.size;
   const userSkills = userProfile?.parsedData?.skills ?? [];
   const profile = userProfile.parsedData;
@@ -600,7 +634,7 @@ export default function ResultsPhase({
                     {tx.paywallUnlock.replace("{hidden}", String(hiddenCount))}
                   </p>
                   <p className="text-white/50 text-sm mb-6">
-                    {tx.paywallTeaser.replace("{shown}", String(FREE_RESULTS)).replace("{total}", String(filtered.length))}
+                    {tx.paywallTeaser.replace("{shown}", String(shownLimit)).replace("{total}", String(filtered.length))}
                   </p>
 
                   <div className="flex flex-col items-center gap-2 mb-7 text-sm text-white/60">
@@ -612,6 +646,20 @@ export default function ResultsPhase({
                   <div className="inline-block bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-medium px-4 py-1.5 rounded-full mb-5">
                     {tx.paywallDiscount}
                   </div>
+
+                  {!creditUnlocked && scoutCredits > 0 && (
+                    <div className="flex flex-col items-center gap-1.5 mb-4">
+                      <button
+                        onClick={unlockWithCredit}
+                        disabled={unlocking}
+                        className="font-bold px-8 py-3.5 rounded-xl transition text-sm disabled:opacity-60"
+                        style={{ background: "var(--accent)", color: "#1F1B10" }}
+                      >
+                        {unlocking ? "..." : (lang === "he" ? `פתיחת ${Math.min(SCOUT_CREDIT_JOBS, filtered.length)} משרות עם קרדיט` : `Open ${Math.min(SCOUT_CREDIT_JOBS, filtered.length)} jobs with a credit`)}
+                      </button>
+                      <span className="text-white/50 text-xs">{lang === "he" ? `נשארו לך ${scoutCredits} שיחות Scout` : `${scoutCredits} Scout credits left`}</span>
+                    </div>
+                  )}
 
                   <div className="flex justify-center">
                     <button
@@ -628,8 +676,8 @@ export default function ResultsPhase({
 
                 <div className="relative">
                   <div className="blur-sm pointer-events-none select-none opacity-40 divide-y divide-white/5">
-                    {filtered.slice(FREE_RESULTS, FREE_RESULTS + 2).map((job, i) => (
-                      <JobCard key={job.id} job={job} rank={FREE_RESULTS + i + 1} />
+                    {filtered.slice(shownLimit, shownLimit + 2).map((job, i) => (
+                      <JobCard key={job.id} job={job} rank={shownLimit + i + 1} />
                     ))}
                   </div>
                   <div className="absolute inset-0 bg-gradient-to-b from-transparent to-slate-900/95" />

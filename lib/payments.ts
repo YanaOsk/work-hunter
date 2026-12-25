@@ -1,6 +1,7 @@
 import { randomBytes } from "crypto";
 import { sql } from "./db";
-import { PLANS, type PlanId } from "./plans";
+import { findPurchasable, isProductId, type PlanId } from "./plans";
+import { grantProduct } from "./credits";
 import { saveSubscription } from "./subscriptions";
 import { findReceiptForOrder } from "./morning";
 import { sendPurchaseConfirmationEmail, sendAdminPurchaseNotificationEmail } from "./email";
@@ -9,7 +10,8 @@ export interface PaymentOrder {
   orderId: string;
   userEmail: string;
   userName: string;
-  plan: PlanId;
+  /** A subscription plan id or a one-time product id. */
+  plan: string;
   amount: number;
   status: "pending" | "paid";
 }
@@ -36,10 +38,12 @@ export function newOrderId(): string {
   return "WH-" + randomBytes(5).toString("hex").toUpperCase();
 }
 
-export async function createOrder(userEmail: string, userName: string, plan: PlanId): Promise<PaymentOrder> {
+export async function createOrder(userEmail: string, userName: string, plan: string): Promise<PaymentOrder> {
+  const item = findPurchasable(plan);
+  if (!item || item.price <= 0) throw new Error("Unknown plan or product: " + plan);
   const db = await ensureTable();
   const orderId = newOrderId();
-  const amount = PLANS[plan].price;
+  const amount = item.price;
   await db`
     INSERT INTO payment_orders (order_id, user_email, user_name, plan, amount)
     VALUES (${orderId}, ${userEmail.toLowerCase()}, ${userName}, ${plan}, ${amount})
@@ -88,9 +92,14 @@ export async function verifyAndActivate(orderId: string): Promise<"paid" | "pend
   `;
   if (claimed.length === 0) return "paid"; // מישהו אחר כבר עיבד
 
-  await saveSubscription(order.userEmail, order.userName, order.plan);
+  const plan = findPurchasable(order.plan);
+  if (!plan) return "paid";
+  if (isProductId(order.plan)) {
+    await grantProduct(order.userEmail, order.plan);
+  } else {
+    await saveSubscription(order.userEmail, order.userName, order.plan as PlanId);
+  }
 
-  const plan = PLANS[order.plan];
   const expiryDate = plan.renewalDays ? new Date(Date.now() + plan.renewalDays * 24 * 3600 * 1000) : null;
   const priceStr = `${plan.displayPrice}${plan.per ? ` ${plan.per}` : ""}`;
   await Promise.allSettled([

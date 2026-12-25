@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useLanguage } from "./LanguageProvider";
 import { t } from "@/lib/i18n";
+import { ONE_TIME_PRODUCTS } from "@/lib/plans";
 
 interface Props {
   onClose: () => void;
@@ -22,10 +23,14 @@ export default function SubscriptionModal({ onClose, hiddenCount, trigger = "job
     return () => { document.body.style.overflow = ""; };
   }, []);
 
-  const go = (planId: string) => {
+  const oneTime = ONE_TIME_PRODUCTS.find((p) => p.id === (trigger === "cv" ? "cv_single" : "scout_single"))!;
+
+  const go = (planId: string, isOneTime = false) => {
     onClose();
-    const dest = returnTo
-      ? `/checkout?plan=${planId}&returnTo=${encodeURIComponent(returnTo)}`
+    // After a one-time Scout purchase the results page opens them with a credit, not as a full plan
+    const back = returnTo && isOneTime && trigger === "jobs" ? returnTo + (returnTo.includes("?") ? "&" : "?") + "credit=scout" : returnTo;
+    const dest = back
+      ? `/checkout?plan=${planId}&returnTo=${encodeURIComponent(back)}`
       : `/checkout?plan=${planId}`;
     router.push(dest);
   };
@@ -88,19 +93,19 @@ export default function SubscriptionModal({ onClose, hiddenCount, trigger = "job
         </div>
 
         <div className="grid grid-cols-2 gap-2.5 mb-4">
-          {/* Weekly */}
+          {/* One-time purchase that matches what was blocked */}
           <div className="bg-white/5 border border-sky-500/20 rounded-2xl p-3 flex flex-col">
-            <p className="text-sky-300 text-xs font-semibold mb-1">{tx.planWeeklyName}</p>
+            <p className="text-sky-300 text-xs font-semibold mb-1">{lang === "he" ? oneTime.nameHe : oneTime.nameEn}</p>
             <div className="flex items-baseline gap-0.5 mb-1">
-              <span className="text-white text-xl font-bold leading-none">{tx.planWeeklyPrice}</span>
-              <span className="text-white/40 text-[10px] ms-1">{tx.planWeeklyPer}</span>
+              <span className="text-white text-xl font-bold leading-none">₪{oneTime.price}</span>
+              <span className="text-white/40 text-[10px] ms-1">{lang === "he" ? "חד-פעמי" : "once"}</span>
             </div>
-            <p className="text-white/50 text-[10px] leading-snug mb-3 flex-1">{tx.planWeeklyTagline}</p>
+            <p className="text-white/50 text-[10px] leading-snug mb-3 flex-1">{oneTime.featuresHe[0]}{oneTime.featuresHe[1] ? " · " + oneTime.featuresHe[1] : ""}</p>
             <button
-              onClick={() => go("weekly")}
+              onClick={() => go(oneTime.id, true)}
               className="w-full py-2 text-xs rounded-xl font-semibold bg-sky-500 hover:bg-sky-400 text-slate-900 transition"
             >
-              {tx.planWeeklyCta}
+              {lang === "he" ? "לרכישה חד-פעמית" : "Buy once"}
             </button>
           </div>
 

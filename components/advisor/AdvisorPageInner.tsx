@@ -190,10 +190,15 @@ export default function AdvisorPageInner() {
 
   useEffect(() => {
     if (!session?.user?.email || !profileId) return;
-    fetch("/api/subscription")
-      .then((r) => r.json())
-      .then((d) => {
-        if (d?.plan && d.plan !== "free") {
+    // Full access comes from a plan, or from a one-time advisor purchase that is still within its 14 days
+    Promise.all([
+      fetch("/api/subscription").then((r) => r.json()).catch(() => ({})),
+      fetch("/api/credits").then((r) => r.json()).catch(() => ({})),
+    ])
+      .then(([d, c]) => {
+        const hasPlan = !!(d?.plan && d.plan !== "free");
+        const hasAdvisorCredit = !!(c?.advisorUntil && new Date(c.advisorUntil).getTime() > Date.now());
+        if (hasPlan || hasAdvisorCredit) {
           setAdvisorState((prev) => {
             if (!prev || prev.isPremium) return prev;
             const updated = { ...prev, isPremium: true };

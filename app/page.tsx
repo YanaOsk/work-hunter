@@ -101,7 +101,7 @@ export default function Home() {
   const [isSubscribed, setIsSubscribed] = useState(() => {
     if (typeof window === "undefined") return false;
     const params = new URLSearchParams(window.location.search);
-    return !!params.get("fromCheckout") && !!sessionStorage.getItem("wh_pending_jobs");
+    return !!params.get("fromCheckout") && !params.get("credit") && !!sessionStorage.getItem("wh_pending_jobs");
   });
   const [hadFileUpload, setHadFileUpload] = useState(false);
   const [resumeConv, setResumeConv] = useState<{
@@ -128,6 +128,7 @@ export default function Home() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (!params.get("fromCheckout")) return;
+    const viaCredit = !!params.get("credit");
     window.history.replaceState({}, "", "/");
     try {
       const saved = sessionStorage.getItem("wh_pending_jobs");
@@ -136,7 +137,7 @@ export default function Home() {
       sessionStorage.removeItem("wh_pending_jobs");
       if (restoredJobs.length > 0) {
         setState({ ...initialState, phase: "results", jobResults: restoredJobs, userProfile: emptyProfile });
-        setIsSubscribed(true);
+        if (!viaCredit) setIsSubscribed(true);
       }
     } catch {}
   }, []);
