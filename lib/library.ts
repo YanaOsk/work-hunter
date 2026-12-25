@@ -87,7 +87,8 @@ export function accessUrl(token: string): string {
 
 /** כתובת הקבצים (שרת נפרד, נתיב סודי). נקראת רק בצד השרת. */
 export function libraryFileUrl(kind: "pdf" | "slides" | "video", id: string): string | null {
-  const base = process.env.LIBRARY_FILES_BASE?.replace(/\/$/, "");
+  // trim() מסיר גם תו BOM נסתר שנכנס כשהערך נשמר מ-PowerShell (הפך את הקישורים ליחסיים → 404)
+  const base = process.env.LIBRARY_FILES_BASE?.trim().replace(/\/$/, "");
   if (!base || !/^[A-Z]\d{2}$/.test(id)) return null;
   return `${base}/${kind}/${id}.${kind === "video" ? "mp4" : "pdf"}`;
 }

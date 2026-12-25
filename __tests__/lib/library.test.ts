@@ -42,6 +42,8 @@ describe("ספריית המדריכים", () => {
       expect(libraryFileUrl("pdf", "J01")).toBe("https://files.example/secret/pdf/J01.pdf");
       expect(libraryFileUrl("video", "H09")).toBe("https://files.example/secret/video/H09.mp4");
       expect(libraryFileUrl("pdf", "../x")).toBeNull();
+      process.env.LIBRARY_FILES_BASE = "﻿https://files.example/secret\r\n";
+      expect(libraryFileUrl("pdf", "J01")).toBe("https://files.example/secret/pdf/J01.pdf");
     });
   });
 
