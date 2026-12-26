@@ -816,7 +816,7 @@ export default function CvBuilderPage() {
               <button
                 type="button"
                 onClick={() => setShowWizard(true)}
-                className="px-3.5 py-2 rounded-lg text-sm font-bold transition flex items-center gap-2 bg-[#1C1C1E] text-white border border-[#F5CF47]/60 hover:border-[#F5CF47]"
+                className="px-3.5 py-2 rounded-lg text-sm font-bold transition flex items-center gap-2 bg-[#1C1C1E] text-[#FFFFFF] border border-[#F5CF47]/60 hover:border-[#F5CF47]"
               >
                 ✨ מותאם למשרה
               </button>
