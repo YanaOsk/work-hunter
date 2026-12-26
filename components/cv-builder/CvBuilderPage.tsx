@@ -10,6 +10,8 @@ import CvEditor from "./CvEditor";
 import CvPreview from "./CvPreview";
 import CvUpgrader from "./CvUpgrader";
 import CvTranslator from "./CvTranslator";
+import CvCheckPanel from "./CvCheckPanel";
+import { scoreCv } from "@/lib/cvScore";
 import CvExamplesContent from "./CvExamplesContent";
 import SubscriptionModal from "../SubscriptionModal";
 import {
@@ -69,6 +71,7 @@ export default function CvBuilderPage() {
   const [galleryFilters, setGalleryFilters] = useState<GalleryFilters>(EMPTY_FILTERS);
   const [showColors, setShowColors] = useState(false);
   const [showExamples, setShowExamples] = useState(false);
+  const [showCheck, setShowCheck] = useState(false);
   const [exampleCat, setExampleCat] = useState("all");
   const [showImportModal, setShowImportModal] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
@@ -806,6 +809,16 @@ export default function CvBuilderPage() {
 
           {/* Design controls: each opens a flip-through gallery */}
           <div className="flex items-center gap-2 flex-wrap">
+            {lang === "he" && (
+              <button
+                type="button"
+                onClick={() => setShowCheck(true)}
+                className="px-3.5 py-2 rounded-lg text-sm font-bold transition flex items-center gap-2 bg-[#F5CF47] text-[#1F1B10] hover:brightness-95"
+              >
+                ✓ בדיקת קורות חיים
+                <span className="rounded-md px-1.5 py-0.5 text-xs tabular-nums" style={{ background: "rgba(0,0,0,.12)" }}>{scoreCv(data).score}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setShowGallery(true)}
@@ -959,6 +972,15 @@ export default function CvBuilderPage() {
               onApplyChanges={(newData) => setData(newData)}
               onClose={() => setShowUpgradeModal(false)}
             />
+          </div>
+        </div>
+      )}
+
+      {/* CV check + job match */}
+      {showCheck && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto" onClick={() => setShowCheck(false)}>
+          <div className="bg-slate-900 border border-white/15 rounded-2xl p-5 sm:p-6 w-full max-w-xl shadow-2xl my-6" onClick={(e) => e.stopPropagation()}>
+            <CvCheckPanel data={data} onApply={setData} onClose={() => setShowCheck(false)} />
           </div>
         </div>
       )}
