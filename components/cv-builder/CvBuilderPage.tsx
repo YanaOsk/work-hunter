@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -11,6 +11,7 @@ import CvPreview from "./CvPreview";
 import CvUpgrader from "./CvUpgrader";
 import CvTranslator from "./CvTranslator";
 import CvCheckPanel from "./CvCheckPanel";
+import CvWizard from "./CvWizard";
 import { scoreCv } from "@/lib/cvScore";
 import CvExamplesContent from "./CvExamplesContent";
 import SubscriptionModal from "../SubscriptionModal";
@@ -72,6 +73,8 @@ export default function CvBuilderPage() {
   const [showColors, setShowColors] = useState(false);
   const [showExamples, setShowExamples] = useState(false);
   const [showCheck, setShowCheck] = useState(false);
+  const [showWizard, setShowWizard] = useState(false);
+  const [checkAd, setCheckAd] = useState("");
   const [exampleCat, setExampleCat] = useState("all");
   const [showImportModal, setShowImportModal] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
@@ -812,6 +815,15 @@ export default function CvBuilderPage() {
             {lang === "he" && (
               <button
                 type="button"
+                onClick={() => setShowWizard(true)}
+                className="px-3.5 py-2 rounded-lg text-sm font-bold transition flex items-center gap-2 bg-[#1C1C1E] text-white border border-[#F5CF47]/60 hover:border-[#F5CF47]"
+              >
+                ✨ מותאם למשרה
+              </button>
+            )}
+            {lang === "he" && (
+              <button
+                type="button"
                 onClick={() => setShowCheck(true)}
                 className="px-3.5 py-2 rounded-lg text-sm font-bold transition flex items-center gap-2 bg-[#F5CF47] text-[#1F1B10] hover:brightness-95"
               >
@@ -980,7 +992,21 @@ export default function CvBuilderPage() {
       {showCheck && (
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto" onClick={() => setShowCheck(false)}>
           <div className="bg-slate-900 border border-white/15 rounded-2xl p-5 sm:p-6 w-full max-w-xl shadow-2xl my-6" onClick={(e) => e.stopPropagation()}>
-            <CvCheckPanel data={data} onApply={setData} onClose={() => setShowCheck(false)} />
+            <CvCheckPanel data={data} initialAd={checkAd} onApply={setData} onClose={() => setShowCheck(false)} />
+          </div>
+        </div>
+      )}
+
+      {/* Job-tailored CV wizard */}
+      {showWizard && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
+          <div className="bg-slate-900 border border-white/15 rounded-2xl p-5 sm:p-6 w-full max-w-xl shadow-2xl my-6">
+            <CvWizard
+              current={data}
+              hasContent={hasContent}
+              onClose={() => setShowWizard(false)}
+              onDone={(cv, ad) => { setData(cv); setCheckAd(ad); setShowWizard(false); setShowCheck(true); }}
+            />
           </div>
         </div>
       )}

@@ -31,9 +31,9 @@ const Dot = ({ ok }: { ok: boolean }) => (
   </span>
 );
 
-export default function CvCheckPanel({ data, onApply, onClose }: { data: CvData; onApply: (d: CvData) => void; onClose: () => void }) {
-  const [tab, setTab] = useState<Tab>("score");
-  const [ad, setAd] = useState("");
+export default function CvCheckPanel({ data, initialAd = "", onApply, onClose }: { data: CvData; initialAd?: string; onApply: (d: CvData) => void; onClose: () => void }) {
+  const [tab, setTab] = useState<Tab>(initialAd ? "job" : "score");
+  const [ad, setAd] = useState(initialAd);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [sugg, setSugg] = useState<CvTailorResult | null>(null);
