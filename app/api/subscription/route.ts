@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { getSubscription, cancelSubscription, removeCard } from "@/lib/subscriptions";
+import { hasFreeAccess } from "@/lib/access";
 
 const ADMIN_EMAIL = "yanaoskin35@gmail.com";
 
@@ -12,7 +13,7 @@ export async function GET() {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    if (session.user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+    if (session.user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase() || hasFreeAccess(session.user.email)) {
       return NextResponse.json({ plan: "annual", isAdmin: true });
     }
 

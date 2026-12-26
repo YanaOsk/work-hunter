@@ -2,6 +2,7 @@ import { sql } from "./db";
 import { getSubscription } from "./subscriptions";
 import { getCredits, isActive } from "./credits";
 import { FREE_CHAT_DAILY_LIMIT } from "./plans";
+import { hasFreeAccess } from "./access";
 
 export { FREE_CHAT_DAILY_LIMIT };
 
@@ -27,7 +28,7 @@ export function israelDayStartIso(now = new Date()): string {
 
 /** True when chat is unlimited: admin, an active plan, or a one-time advisor purchase still in its 14 days. */
 export async function hasUnlimitedChat(userEmail: string): Promise<boolean> {
-  if (userEmail.toLowerCase() === ADMIN_EMAIL) return true;
+  if (userEmail.toLowerCase() === ADMIN_EMAIL || hasFreeAccess(userEmail)) return true;
   try {
     const sub = await getSubscription(userEmail);
     if (sub && !sub.isExpired && sub.plan && sub.plan !== "free") return true;
