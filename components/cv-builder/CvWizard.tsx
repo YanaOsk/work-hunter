@@ -2,8 +2,6 @@
 
 import { useState } from "react";
 import type { CvData } from "@/lib/cvBuilder";
-import { CV_TEMPLATES } from "@/lib/cvBuilder";
-import { scoreCv, matchJob } from "@/lib/cvScore";
 
 /**
  * אשף "קורות חיים מותאמים למשרה": מדביקים מודעה, מספרים על עצמכם במילים פשוטות,
@@ -22,10 +20,10 @@ const ABOUT_HINT = `כתבו חופשי, כמו שמספרים לחבר. למש�
 סיימתי 12 שנות לימוד. שירתתי בצבא כנהג.
 אני גר באשדוד.`;
 
-type Step = 1 | 2 | 3;
+type Step = 1 | 2;
 
 export default function CvWizard({ current, hasContent, onDone, onClose }: {
-  current: CvData; hasContent: boolean; onDone: (cv: CvData, jobAd: string) => void; onClose: () => void;
+  current: CvData; hasContent: boolean; onDone: (cv: CvData, jobAd: string, missing: string[]) => void; onClose: () => void;
 }) {
   const [step, setStep] = useState<Step>(1);
   const [jobAd, setJobAd] = useState("");
@@ -33,7 +31,6 @@ export default function CvWizard({ current, hasContent, onDone, onClose }: {
   const [extras, setExtras] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [result, setResult] = useState<{ cv: CvData; missing: string[] } | null>(null);
 
   const toggle = (x: string) => setExtras((e) => (e.includes(x) ? e.filter((y) => y !== x) : [...e, x]));
 
@@ -45,11 +42,9 @@ export default function CvWizard({ current, hasContent, onDone, onClose }: {
       if (!r.ok) throw new Error(d.error || "שגיאה");
       // שומרים את התמונה והצבע שהמשתמש כבר בחר
       const cv: CvData = { ...d.cv, accentColor: current.accentColor, personal: { ...d.cv.personal, photo: current.personal.photo } };
-      if (typeof d.jobAd === "string" && d.jobAd) setJobAd(d.jobAd);
-      setResult({ cv, missing: d.missing ?? [] });
-      setStep(3);
-    } catch (e) { setErr(e instanceof Error ? e.message : "שגיאה"); }
-    setBusy(false);
+      // ישר לקורות החיים בתוך התבנית — משם עורכים או מורידים
+      onDone(cv, typeof d.jobAd === "string" && d.jobAd ? d.jobAd : jobAd, Array.isArray(d.missing) ? d.missing : []);
+    } catch (e) { setErr(e instanceof Error ? e.message : "שגיאה"); setBusy(false); }
   };
 
   const input = "w-full rounded-xl px-3 py-2.5 text-sm bg-white/5 border border-white/15 text-white placeholder:text-current placeholder:opacity-40 outline-none focus:border-[#F5CF47]";
@@ -64,7 +59,7 @@ export default function CvWizard({ current, hasContent, onDone, onClose }: {
       <p className="text-white/55 text-sm mb-4">מדביקים מודעה, מספרים על עצמכם, ומקבלים קורות חיים מוכנים, בנויים בדיוק למשרה הזו.</p>
 
       <div className="flex gap-1.5 mb-5" aria-hidden>
-        {[1, 2, 3].map((n) => <div key={n} className="h-1.5 flex-1 rounded-full" style={{ background: n <= step ? "#F5CF47" : "rgba(127,127,127,.25)" }} />)}
+        {[1, 2].map((n) => <div key={n} className="h-1.5 flex-1 rounded-full" style={{ background: n <= step ? "#F5CF47" : "rgba(127,127,127,.25)" }} />)}
       </div>
 
       {step === 1 && (
@@ -114,6 +109,7 @@ export default function CvWizard({ current, hasContent, onDone, onClose }: {
             </div>
           ))}
           <p className="text-white/45 text-xs">הטלפון והמייל נכנסים ישר לקורות החיים ולא נשלחים לבינה המלאכותית.</p>
+          {hasContent && <p className="text-amber-400 text-xs">שימו לב: זה יחליף את מה שכתוב כרגע בעורך.</p>}
           {err && <p className="text-sm text-rose-400">{err}</p>}
           <div className="flex gap-2">
             <button type="button" onClick={() => setStep(1)} className="px-4 py-3 rounded-xl text-sm font-bold border border-white/15 text-white">→ חזרה</button>
@@ -124,46 +120,6 @@ export default function CvWizard({ current, hasContent, onDone, onClose }: {
         </div>
       )}
 
-      {step === 3 && result && (() => {
-        const sc = scoreCv(result.cv, jobAd), m = matchJob(result.cv, jobAd);
-        const tpl = CV_TEMPLATES.find((t) => t.id === result.cv.template);
-        return (
-          <div className="flex flex-col gap-3">
-            <p className="text-white text-sm font-bold">3. קורות החיים מוכנים</p>
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <Stat n={`${sc.score}`} l="ציון" />
-              <Stat n={m.requirements.length ? `${m.match}%` : "—"} l="התאמה למשרה" />
-              <Stat n={tpl?.labelHe ?? ""} l="תבנית" />
-            </div>
-            <div className="rounded-xl p-3 bg-white/5 border border-white/10">
-              <p className="text-white font-bold">{result.cv.personal.title}</p>
-              <p className="text-white/65 text-sm mt-1 leading-relaxed">{result.cv.summary}</p>
-              <p className="text-white/45 text-xs mt-2">{result.cv.experiences.length} מקומות עבודה · {result.cv.educations.length} השכלה{result.cv.military.role ? " · שירות" : ""}</p>
-            </div>
-            {result.missing.length > 0 && (
-              <div className="rounded-xl p-3" style={{ background: "rgba(245,207,71,.12)" }}>
-                <p className="text-white text-sm font-bold mb-1">כדי לחזק עוד, ענו על זה בעורך:</p>
-                <ul className="text-white/75 text-sm list-disc ps-5">{result.missing.map((q) => <li key={q}>{q}</li>)}</ul>
-              </div>
-            )}
-            <p className="text-white/50 text-xs">כתבנו רק את מה שסיפרתם. עברו על הכול בעורך ותקנו מה שצריך.</p>
-            {hasContent && <p className="text-amber-400 text-xs">שימו לב: זה יחליף את מה שכתוב כרגע בעורך.</p>}
-            <div className="flex gap-2">
-              <button type="button" onClick={() => setStep(2)} className="px-4 py-3 rounded-xl text-sm font-bold border border-white/15 text-white">→ לתקן פרטים</button>
-              <button type="button" className={primary} onClick={() => onDone(result.cv, jobAd)}>לפתוח בעורך ←</button>
-            </div>
-          </div>
-        );
-      })()}
-    </div>
-  );
-}
-
-function Stat({ n, l }: { n: string; l: string }) {
-  return (
-    <div className="rounded-xl py-2.5 bg-white/5 border border-white/10">
-      <div className="text-white font-extrabold text-lg truncate px-1">{n}</div>
-      <div className="text-white/50 text-[11px]">{l}</div>
     </div>
   );
 }

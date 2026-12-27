@@ -869,7 +869,8 @@ export default function CvBuilderPage() {
             <CvEditor data={data} onChange={setData} />
           </div>
 
-          <div className="hidden lg:block lg:col-span-3 print:block print:col-span-1">
+          {/* בטלפון התצוגה הזו נשארת מחוץ למסך ברוחב עמוד מלא, כדי שההורדה ל-PDF תעבוד גם שם */}
+          <div className={`lg:col-span-3 print:block print:col-span-1 max-lg:fixed max-lg:top-0 max-lg:left-[-10000px] max-lg:w-[794px] max-lg:pointer-events-none`}>
             <div ref={previewRef} className="lg:sticky lg:top-[110px] print:static">
               <CvPreview data={data} />
             </div>
@@ -1005,7 +1006,10 @@ export default function CvBuilderPage() {
               current={data}
               hasContent={hasContent}
               onClose={() => setShowWizard(false)}
-              onDone={(cv, ad) => { setData(cv); setCheckAd(ad); setShowWizard(false); setShowCheck(true); }}
+              onDone={(cv, ad) => {
+                setData(cv); setCheckAd(ad); setShowWizard(false);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
             />
           </div>
         </div>
