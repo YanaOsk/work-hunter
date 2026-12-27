@@ -22,8 +22,34 @@ function decode(s: string): string {
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
 }
 
+const REQ_HEAD = /(דרישות(?: ה?תפקיד| ה?משרה)?|מה אנחנו מחפשים|דרישות חובה|requirements|qualifications)\s*[:\n]/i;
+
+/** טקסט הדף + JobPosting מובנה. ב-JSON-LD לפעמים חסרות הדרישות (למשל ב"דרושים"), אז משלימים אותן מהטקסט. */
 export function htmlToText(html: string): string {
-  // קודם מנסים JobPosting מובנה (JSON-LD), הוא הכי נקי
+  const structured = structuredJob(html);
+  const plain = plainText(html);
+  if (!structured) return plain;
+  const i = plain.search(REQ_HEAD);
+  if (i >= 0 && !REQ_HEAD.test(structured)) {
+    let req = plain.slice(i, i + 2000);
+    const end = req.search(/\n(קטגוריה|משרות דומות|רוצה לקבל עדכונים|similar jobs)/i);
+    if (end > 0) req = req.slice(0, end);
+    return `${structured}\n${req}`.trim();
+  }
+  return structured;
+}
+
+function plainText(html: string): string {
+  const text = html
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<(nav|footer|header)[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<br\s*\/?>|<\/(p|li|div|h\d|section)>/gi, "\n")
+    .replace(/<[^>]+>/g, " ");
+  return decode(text).replace(/[ \t‌]+/g, " ").replace(/ *\n */g, "\n").replace(/\n+/g, "\n").trim();
+}
+
+function structuredJob(html: string): string {
   for (const m of html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
     try {
       const data = JSON.parse(m[1]);
@@ -35,13 +61,7 @@ export function htmlToText(html: string): string {
       }
     } catch { /* ממשיכים לטקסט הרגיל */ }
   }
-  const text = html
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<(nav|footer|header)[\s\S]*?<\/\1>/gi, " ")
-    .replace(/<br\s*\/?>|<\/(p|li|div|h\d)>/gi, "\n")
-    .replace(/<[^>]+>/g, " ");
-  return decode(text).replace(/[ \t‌]+/g, " ").replace(/ *\n */g, "\n").replace(/\n+/g, "\n").trim();
+  return "";
 }
 
 export async function fetchJobAdText(url: string): Promise<string> {

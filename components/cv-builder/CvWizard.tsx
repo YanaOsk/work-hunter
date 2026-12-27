@@ -29,7 +29,7 @@ export default function CvWizard({ current, hasContent, onDone, onClose }: {
 }) {
   const [step, setStep] = useState<Step>(1);
   const [jobAd, setJobAd] = useState("");
-  const [f, setF] = useState({ fullName: current.personal.fullName, phone: current.personal.phone, email: current.personal.email, city: current.personal.location, about: "" });
+  const [f, setF] = useState({ fullName: current.personal.fullName, phone: current.personal.phone, email: current.personal.email, city: current.personal.location, about: "", gender: "" as "" | "m" | "f" });
   const [extras, setExtras] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -80,6 +80,15 @@ export default function CvWizard({ current, hasContent, onDone, onClose }: {
       {step === 2 && (
         <div className="flex flex-col gap-3">
           <p className="text-white text-sm font-bold">2. ספרו על עצמכם</p>
+          <div className="flex items-center gap-2">
+            <span className="text-white/60 text-xs font-bold">לכתוב עליי בלשון:</span>
+            {([["m", "זכר"], ["f", "נקבה"]] as const).map(([v, l]) => (
+              <button key={v} type="button" aria-pressed={f.gender === v} onClick={() => setF({ ...f, gender: v })}
+                className={`text-xs px-3 py-1.5 rounded-full border transition ${f.gender === v ? "bg-[#F5CF47] border-[#F5CF47] text-[#1F1B10] font-bold" : "border-white/15 text-white/80 hover:bg-white/10"}`}>
+                {l}
+              </button>
+            ))}
+          </div>
           <div className="grid grid-cols-2 gap-2">
             <input className={input} placeholder="שם מלא" value={f.fullName} onChange={(e) => setF({ ...f, fullName: e.target.value })} autoComplete="name" />
             <input className={input} placeholder="עיר מגורים" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} />
