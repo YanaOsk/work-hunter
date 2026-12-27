@@ -45,6 +45,7 @@ export default function CvWizard({ current, hasContent, onDone, onClose }: {
       if (!r.ok) throw new Error(d.error || "שגיאה");
       // שומרים את התמונה והצבע שהמשתמש כבר בחר
       const cv: CvData = { ...d.cv, accentColor: current.accentColor, personal: { ...d.cv.personal, photo: current.personal.photo } };
+      if (typeof d.jobAd === "string" && d.jobAd) setJobAd(d.jobAd);
       setResult({ cv, missing: d.missing ?? [] });
       setStep(3);
     } catch (e) { setErr(e instanceof Error ? e.message : "שגיאה"); }
@@ -69,8 +70,9 @@ export default function CvWizard({ current, hasContent, onDone, onClose }: {
       {step === 1 && (
         <div className="flex flex-col gap-3">
           <label className="text-white text-sm font-bold">1. לאיזו משרה אתם שולחים?</label>
+          <p className="text-white/50 text-xs -mt-2">אפשר קישור למודעה או הטקסט שלה. מפייסבוק או מוואטסאפ עדיף להעתיק את הטקסט.</p>
           <textarea value={jobAd} onChange={(e) => setJobAd(e.target.value)} rows={8} className={input}
-            placeholder="הדביקו כאן את כל מודעת הדרושים, כולל הדרישות. למשל מאתר דרושים, מפייסבוק או מקבוצת וואטסאפ." />
+            placeholder="הדביקו כאן קישור למודעה (דרושים, AllJobs, ג׳ובמאסטר...) או את כל הטקסט שלה, כולל הדרישות." />
           <button type="button" className={primary} disabled={jobAd.trim().length < 20} onClick={() => setStep(2)}>המשך ←</button>
         </div>
       )}

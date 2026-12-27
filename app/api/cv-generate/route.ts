@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { geminiGenerate, safeParseJson, truncate } from "@/lib/gemini";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { detectLevel } from "@/lib/cvScore";
+import { isUrlOnly, fetchJobAdText } from "@/lib/jobAdFetch";
 import { EMPTY_CV, CV_TEMPLATES, newId, type CvData, type CvTemplate } from "@/lib/cvBuilder";
 
 /**
@@ -44,7 +45,17 @@ export async function POST(req: NextRequest) {
   if (limited) return limited;
   try {
     const body = await req.json();
-    const jobAd = s(body?.jobAd, 6000);
+    let jobAd = s(body?.jobAd, 6000);
+    let jobUrl = "";
+    if (isUrlOnly(jobAd)) {
+      jobUrl = jobAd;
+      try {
+        jobAd = await fetchJobAdText(jobUrl);
+      } catch {
+        return NextResponse.json({ error: "לא הצלחנו לקרוא את המודעה מהלינק. העתיקו והדביקו את הטקסט שלה במקום." }, { status: 422 });
+      }
+      if (jobAd.length < 80) return NextResponse.json({ error: "לא מצאנו מודעה בלינק הזה. העתיקו והדביקו את הטקסט שלה במקום." }, { status: 422 });
+    }
     const about = s(body?.about, 6000);
     const extras: string[] = Array.isArray(body?.extras) ? body.extras.filter((x: unknown) => typeof x === "string").slice(0, 20) : [];
     if (jobAd.length < 20) return NextResponse.json({ error: "הדביקו את מודעת הדרושים (לפחות כמה שורות)." }, { status: 400 });
@@ -93,7 +104,7 @@ ${extras.length ? `\nפרטים שסימן: ${extras.join(", ")}` : ""}`;
       template,
     };
     const missing = (Array.isArray(g.missing) ? g.missing : []).filter((m) => typeof m === "string" && m.trim()).slice(0, 4);
-    return NextResponse.json({ cv, missing, level });
+    return NextResponse.json({ cv, missing, level, jobAd, jobUrl });
   } catch (err) {
     console.error("[cv-generate]", err);
     return NextResponse.json({ error: "לא הצלחנו לבנות כרגע. נסו שוב בעוד רגע." }, { status: 500 });
