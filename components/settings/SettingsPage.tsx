@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useLanguage } from "@/components/LanguageProvider";
 import { t } from "@/lib/i18n";
 import SiteFooter from "@/components/SiteFooter";
+import ConceptBand from "@/components/home/ConceptBand";
 
 interface SubData {
   plan: string;
@@ -163,6 +164,7 @@ export default function SettingsPage() {
 
   return (
     <div className="min-h-screen" style={{ background: "var(--background)" }}>
+      {he && <ConceptBand kicker="⚙️ החשבון שלי" title="הגדרות" tone="mist" art="none" lead="המנוי, אמצעי התשלום, השפה והסיסמה, הכול כאן." />}
       <div className="max-w-2xl mx-auto px-4 py-10 space-y-5">
 
         {/* Header */}
@@ -173,7 +175,7 @@ export default function SettingsPage() {
             </svg>
           </Link>
           <div>
-            <h1 className="text-2xl font-bold text-white">{he ? "הגדרות" : "Settings"}</h1>
+            {!he && <h1 className="text-2xl font-bold text-white">Settings</h1>}
           </div>
         </div>
 

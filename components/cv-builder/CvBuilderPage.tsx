@@ -31,6 +31,7 @@ import { getTemplateShowcaseCv } from "@/lib/cvTemplateSample";
 import { getSampleCv } from "@/lib/cvSamples";
 import { CV_EXAMPLES, CV_EXAMPLE_CATEGORIES } from "@/lib/cvExamples";
 import CvCarousel, { type CarouselItem } from "./CvCarousel";
+import ConceptBand from "@/components/home/ConceptBand";
 
 type View = "list" | "editor";
 type ListTab = "my-cvs" | "examples";
@@ -404,6 +405,10 @@ export default function CvBuilderPage() {
   if (isLoggedIn && view === "list") {
     return (
       <div style={{ background: "var(--background)" }} className="min-h-screen ">
+        {lang === "he" && (
+          <ConceptBand kicker={<><span className="num">1</span>קורות חיים עם AI</>} title="קורות חיים שפותחים דלתות" art="tamar" tone="violet"
+            lead="בונים קורות חיים עם AI, בוחרים מעשרות תבניות, או מדביקים קישור למשרה ומקבלים קורות חיים שכתובים בדיוק בשבילה." />
+        )}
         <div className="max-w-4xl mx-auto px-4 md:px-6 py-10">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-4">
             <div>
