@@ -7,6 +7,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
 import { t } from "@/lib/i18n";
 import WelcomeModal from "@/components/WelcomeModal";
+import ConceptRobot from "@/components/home/ConceptRobot";
 
 type Tab = "signin" | "register";
 
@@ -122,12 +123,8 @@ function SignInContent() {
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-purple-600/20 border border-purple-500/30 mb-5">
-            <svg className="w-7 h-7 text-purple-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-            </svg>
-          </div>
-          <h1 className="text-3xl font-bold text-white">{greeting}</h1>
+          <ConceptRobot className="w-28 mx-auto mb-4" />
+          <h1 className="text-4xl font-extrabold text-white">{greeting}</h1>
           {tab === "register" && (
             <p className="text-white/50 text-sm mt-2">
               {lang === "he" ? "בנו את תוכנית הקריירה שלכם" : "Build your career plan"}

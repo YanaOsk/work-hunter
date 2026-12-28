@@ -8,6 +8,7 @@ import { t } from "@/lib/i18n";
 import { renderMixedText } from "@/lib/rtl";
 import SiteFooter from "./SiteFooter";
 import PriceTable from "./PriceTable";
+import ConceptBand from "@/components/home/ConceptBand";
 
 const PLAN_IDS: Record<string, string> = {
   free: "free",
@@ -49,6 +50,10 @@ export default function PricingPage() {
 
   return (
     <div className="min-h-screen" style={{ background: "var(--background)" }}>
+      {lang === "he" && (
+        <ConceptBand kicker="💳 המחירון" title="מתחילים בלי לשלם" art="maya"
+          lead="אבחון, כיוון ועשר הודעות ביום ליועץ ה-AI בחינם. רוצים את כל הכלים בלי הגבלה? בוחרים מנוי לכמה זמן שצריך, או קונים רק את מה שצריך עכשיו." />
+      )}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 md:py-8">
 
 

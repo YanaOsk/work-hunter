@@ -239,7 +239,7 @@ export default function LibraryLanding() {
       {/* מחיר ורכישה */}
       <section className="px-4 pb-14" id="buy">
         <div className="max-w-4xl mx-auto grid gap-5 md:grid-cols-2 items-start">
-          <div className="rounded-3xl p-6 sm:p-7" style={{ background: "#1C1C1E", color: "#FFFFFF" }}>
+          <div className="rounded-3xl p-6 sm:p-7" style={{ background: "#1D1438", color: "#FFFFFF" }}>
             <p className="text-sm font-semibold" style={{ color: Y }}>מה מקבלים</p>
             <ul className="flex flex-col gap-3 mt-4">
               {VALUE_STACK.map((v) => (

@@ -29,9 +29,9 @@ export default function LibraryPromo() {
         </div>
         <div className="hidden md:flex items-center justify-center p-8" style={{ background: "linear-gradient(135deg, #F5CF47 0%, #F8DD7A 100%)" }} aria-hidden>
           <div className="relative w-52 h-64">
-            {["#1C1C1E", "#3A3A3F", "#FFFFFF"].map((bg, i) => (
+            {["#1D1438", "#3A3A3F", "#FFFFFF"].map((bg, i) => (
               <div key={bg} className="absolute rounded-2xl shadow-xl flex flex-col justify-end p-4"
-                style={{ inset: 0, background: bg, transform: `rotate(${(i - 1) * 7}deg) translate(${(i - 1) * 14}px, ${(1 - i) * 6}px)`, color: i === 2 ? "#1C1C1E" : "#FFFFFF" }}>
+                style={{ inset: 0, background: bg, transform: `rotate(${(i - 1) * 7}deg) translate(${(i - 1) * 14}px, ${(1 - i) * 6}px)`, color: i === 2 ? "#1D1438" : "#FFFFFF" }}>
                 {i === 2 && (<>
                   <span className="text-3xl">📚</span>
                   <span className="font-extrabold text-lg leading-tight mt-2">ספריית המדריכים</span>

@@ -13,6 +13,8 @@ import IndustriesSection from "./IndustriesSection";
 import LibraryPromo from "./library/LibraryPromo";
 import ToolsGuide from "./ToolsGuide";
 import TeamBoard from "./TeamBoard";
+import ConceptHome from "./home/ConceptHome";
+import { useLanguage } from "./LanguageProvider";
 
 interface Props {
   onChoose: (mode: AppMode) => void;
@@ -21,6 +23,16 @@ interface Props {
 const Divider = () => <div className="border-t border-white/[0.05]" />;
 
 export default function HomeLanding({ onChoose }: Props) {
+  const { lang } = useLanguage();
+  // בעברית: דף הבית בעיצוב החדש. באנגלית נשאר הדף הקודם עד שיהיה תרגום.
+  if (lang === "he") {
+    return (
+      <div className="min-h-screen" style={{ background: "#fff" }}>
+        <ConceptHome onChoose={onChoose} howItWorks={<TeamBoard />} />
+        <SiteFooter />
+      </div>
+    );
+  }
   return (
     <div className="relative min-h-screen" style={{ background: "var(--background)" }}>
       {/* Aurora ambient mesh */}

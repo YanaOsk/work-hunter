@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "./LanguageProvider";
 import { t } from "@/lib/i18n";
+import ConceptRobot from "@/components/home/ConceptRobot";
 
 export default function SearchingPhase() {
   const { lang } = useLanguage();
@@ -39,8 +40,10 @@ export default function SearchingPhase() {
       <div className="flex-1 flex items-center justify-center">
         <div className="w-full max-w-md px-6">
 
+          {/* הרובוט סקאוט מחפש */}
+          <div className="flex justify-center mb-6"><ConceptRobot className="w-36 animate-[pulse_2.4s_ease-in-out_infinite]" /></div>
           {/* Icon + scanning orb */}
-          <div className="flex justify-center mb-10">
+          <div className="hidden justify-center mb-10">
             <div className="relative w-20 h-20">
               {/* Outer ring pings */}
               <div

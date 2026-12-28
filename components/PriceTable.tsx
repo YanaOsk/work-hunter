@@ -67,11 +67,11 @@ export default function PriceTable({ he, currentPlan }: { he: boolean; currentPl
                 <div key={id}
                   className={`relative flex flex-col rounded-2xl p-6 ${featured ? "order-first md:order-none" : ""}`}
                   style={featured
-                    ? { background: "#1C1C1E", color: "#FFFFFF", border: "1px solid #1C1C1E", boxShadow: "0 18px 40px rgba(28,28,30,.18)" }
+                    ? { background: "#1D1438", color: "#FFFFFF", border: "1px solid #1D1438", boxShadow: "0 18px 40px rgba(29,20,56,.22)" }
                     : { background: "var(--acc-panel)", border: "1px solid var(--acc-border)" }}
                 >
                   {featured && (
-                    <span className="absolute -top-3 start-6 text-xs font-bold px-3 py-1 rounded-full" style={{ background: "var(--acc-purple)", color: "#1F1B10" }}>
+                    <span className="absolute -top-3 start-6 text-xs font-bold px-3 py-1 rounded-full" style={{ background: "var(--acc-purple)", color: "#FFFFFF" }}>
                       {he ? "מומלץ" : "Recommended"}
                     </span>
                   )}
@@ -97,7 +97,7 @@ export default function PriceTable({ he, currentPlan }: { he: boolean; currentPl
                     onClick={() => router.push(`/checkout?plan=${id}`)}
                     className="mt-auto w-full py-3 rounded-xl text-sm font-bold transition disabled:opacity-60"
                     style={featured
-                      ? { background: "var(--acc-purple)", color: "#1F1B10" }
+                      ? { background: "var(--acc-purple)", color: "#FFFFFF" }
                       : { background: "var(--acc-panel-2)", color: "var(--acc-text)", border: "1px solid var(--acc-border)" }}
                   >
                     {isCurrent ? (he ? "המסלול הנוכחי שלך" : "Your current plan") : (he ? `לבחירת ${p.nameHe}` : `Choose ${p.nameEn}`)}
@@ -117,7 +117,7 @@ export default function PriceTable({ he, currentPlan }: { he: boolean; currentPl
               <div key={p.id} className="relative flex flex-col rounded-2xl p-5"
                 style={{ background: "var(--acc-panel)", border: p.bestValue ? "2px solid var(--acc-purple)" : "1px solid var(--acc-border)" }}>
                 {p.bestValue && (
-                  <span className="absolute -top-3 start-5 text-xs font-bold px-3 py-1 rounded-full" style={{ background: "var(--acc-purple)", color: "#1F1B10" }}>
+                  <span className="absolute -top-3 start-5 text-xs font-bold px-3 py-1 rounded-full" style={{ background: "var(--acc-purple)", color: "#FFFFFF" }}>
                     {he ? "הכי משתלם" : "Best value"}
                   </span>
                 )}
@@ -136,7 +136,7 @@ export default function PriceTable({ he, currentPlan }: { he: boolean; currentPl
                 <button type="button" onClick={() => router.push(`/checkout?plan=${p.id}`)}
                   className="mt-auto w-full py-2.5 rounded-xl text-sm font-bold transition"
                   style={p.bestValue
-                    ? { background: "var(--acc-purple)", color: "#1F1B10" }
+                    ? { background: "var(--acc-purple)", color: "#FFFFFF" }
                     : { background: "var(--acc-panel-2)", color: "var(--acc-text)", border: "1px solid var(--acc-border)" }}>
                   {he ? "לרכישה" : "Buy"}
                 </button>

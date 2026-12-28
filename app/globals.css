@@ -1,8 +1,18 @@
 @import "tailwindcss";
 
+/* Rubik: עברית מקובץ אחד, לטינית מהשני (layout.tsx) */
+:root {
+  --font-rubik: var(--font-rubik-he), var(--font-rubik-lat);
+  /* הגופנים הישנים (גוגל) הוסרו; השמות נשארים כדי שכל ההפניות אליהם יעבדו */
+  --font-inter: system-ui, "Segoe UI", Arial;
+  --font-jakarta: system-ui, "Segoe UI", Arial;
+  --font-geist-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
 /* ── Mobile base ─────────────────────────────────────────────────────────── */
 html, body {
-  overflow-x: hidden;
+  overflow-x: hidden; /* דפדפנים ישנים */
+  overflow-x: clip; /* clip לא שובר את position:sticky (המדור הדביק בדף הבית) */
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
 }
@@ -124,7 +134,7 @@ html.light .text-white\/10 { color: rgba(17,24,39,.16) !important; }
 html.light .bg-purple-600.text-white,
 html.light .bg-purple-500.text-white,
 html.light .bg-purple-600 .text-white,
-html.light .bg-purple-500 .text-white { color: #1F1B10 !important; }
+html.light .bg-purple-500 .text-white { color: #ffffff !important; }
 html.light .bg-emerald-600.text-white,
 html.light .bg-emerald-500.text-white,
 html.light .bg-green-500.text-white,
@@ -226,8 +236,8 @@ html.light ::-webkit-scrollbar-thumb { background: rgba(94,106,210,0.28); border
   --color-foreground: var(--foreground);
 
   /* Fonts — Inter for everything (Linear's approach) */
-  --font-sans:    var(--font-inter);
-  --font-display: var(--font-jakarta);
+  --font-sans:    var(--font-rubik), var(--font-inter);
+  --font-display: var(--font-rubik), var(--font-jakarta);
   --font-mono:    var(--font-geist-mono);
 
   /* Remap purple → Linear accent #5E6AD2 */
@@ -261,15 +271,15 @@ html.light ::-webkit-scrollbar-thumb { background: rgba(94,106,210,0.28); border
 html, body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-rubik), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   letter-spacing: -0.005em;
 }
 
 h1, h2, h3, h4 {
-  font-family: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  letter-spacing: -0.03em;
+  font-family: var(--font-rubik), var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
   line-height: 1.1;
 }
 
@@ -765,86 +775,118 @@ html.light .wh-acc {
 .wh-acc .acc-chip { background: var(--acc-purple-soft); color: var(--acc-purple-strong); }
 .wh-acc .acc-tile { background: var(--acc-purple-soft); color: var(--acc-purple); }
 
-/* ═══ Warm grey + muted mustard theme ═══════════════════════════════════════ */
-/* Tailwind's purple / violet / indigo scales are remapped to a mustard scale,
-   so every existing utility picks up the new brand colour. */
+/* ═══ Violet theme (העיצוב החדש, 28.12.2026) ═══════════════════════════════
+   Tailwind's purple / violet / indigo scales are remapped to the concept violet
+   (#7B52E8), so every existing utility picks up the new brand colour.
+   Yellow (#F5CF47) stays as the action colour (--accent), like the concept's buttons. */
 @theme {
-  --color-purple-50:  #FBF7EA;
-  --color-purple-100: #F5EDCF;
-  --color-purple-200: #ECDDA6;
-  --color-purple-300: #E3CB79;
-  --color-purple-400: #F2CF55;
-  --color-purple-500: #F0C838;
-  --color-purple-600: #F5CF47;
-  --color-purple-700: #9A7418;
-  --color-purple-800: #725616;
-  --color-purple-900: #4E3B12;
-  --color-purple-950: #2E230B;
-  --color-violet-300: #E3CB79;
-  --color-violet-400: #DBBA56;
-  --color-violet-500: #F0C838;
-  --color-violet-600: #F5CF47;
-  --color-violet-700: #9A7418;
-  --color-indigo-300: #E3CB79;
-  --color-indigo-400: #DBBA56;
-  --color-indigo-500: #F0C838;
-  --color-indigo-600: #F5CF47;
-  --color-indigo-700: #9A7418;
+  --color-purple-50:  #F6F3FF;
+  --color-purple-100: #EFE9FF;
+  --color-purple-200: #DCD0FB;
+  --color-purple-300: #C2AEF6;
+  --color-purple-400: #A487F0;
+  --color-purple-500: #8F6CEC;
+  --color-purple-600: #7B52E8;
+  --color-purple-700: #6340D4;
+  --color-purple-800: #4327A8;
+  --color-purple-900: #2E1C72;
+  --color-purple-950: #1D1438;
+  --color-violet-300: #C2AEF6;
+  --color-violet-400: #A487F0;
+  --color-violet-500: #8F6CEC;
+  --color-violet-600: #7B52E8;
+  --color-violet-700: #6340D4;
+  --color-indigo-300: #C2AEF6;
+  --color-indigo-400: #A487F0;
+  --color-indigo-500: #8F6CEC;
+  --color-indigo-600: #7B52E8;
+  --color-indigo-700: #6340D4;
 }
 
 :root {
-  --background: #121211;
-  --surface: #1A1A18;
+  --background: #120C22;
+  --surface: #1D1438;
   --accent: #F5CF47;
-  --accent-hover: #EBC12F;
-  --accent-ink: #1F1B10;
+  --accent-hover: #FFDF6B;
+  --accent-ink: #1D1438;
   --accent-dim: rgba(245, 207, 71, 0.14);
+  --brand: #7B52E8;
+  --brand-deep: #4327A8;
+  --brand-mist: #EFE9FF;
 }
 html.light {
-  --background: #F6F6F7;
+  --background: #F7F5FD;
   --surface: #FFFFFF;
   --accent: #F5CF47;
-  --accent-hover: #EBC12F;
-  --accent-ink: #1F1B10;
+  --accent-hover: #FFDF6B;
+  --accent-ink: #1D1438;
   --accent-dim: #FDF6DA;
+  background-color: #F7F5FD;
 }
+html.light { --foreground: #1D1438; }
+html.light .text-white { color: #1D1438 !important; }
 
-/* Text on yellow is dark, never white (white on mustard is unreadable). */
-[class*="bg-purple-5"], [class*="bg-purple-6"], [class*="bg-violet-6"], [class*="bg-indigo-6"],
-[style*="var(--accent)"]:not([style*="color: var(--accent)"]):not([style*="color:var(--accent)"]),
-.wh-acc .acc-btn, .text-on-color {
+/* Violet surfaces carry white text */
+.bg-purple-500, .bg-purple-600, .bg-purple-700, .bg-violet-600, .bg-indigo-600, .text-on-brand {
+  color: #fff !important;
+}
+[class*="from-purple-6"].text-white, [class*="from-purple-6"] .text-white { color: #fff !important; }
+/* Yellow (accent) surfaces carry dark text */
+[style*="var(--accent)"]:not([style*="color: var(--accent)"]):not([style*="color:var(--accent)"]), .text-on-color {
   color: var(--accent-ink) !important;
 }
-[class*="from-purple-6"].text-white, [class*="from-purple-6"] .text-white { color: var(--accent-ink) !important; }
 
-/* Light mode: accent text needs a deeper gold to stay readable on white. */
-html.light .text-purple-200 { color: #7A5C12 !important; }
-html.light .text-purple-300 { color: #8A6814 !important; }
-html.light .text-purple-400 { color: #946F16 !important; }
+/* Light mode: violet text deep enough to read on white */
+html.light .text-purple-200 { color: #4327A8 !important; }
+html.light .text-purple-300 { color: #4F33B8 !important; }
+html.light .text-purple-400 { color: #5B3BC9 !important; }
 
 /* Account area tokens */
 .wh-acc {
-  --acc-bg: #121211; --acc-panel: #1A1A18; --acc-panel-2: #20201D; --acc-border: #2E2D29;
-  --acc-text: #EEEDE8; --acc-muted: #A9A79E; --acc-faint: #74726A;
-  --acc-purple: #F5CF47; --acc-purple-strong: #F8D964;
-  --acc-purple-soft: rgba(245, 207, 71, 0.13); --acc-purple-line: rgba(245, 207, 71, 0.32);
+  --acc-bg: #120C22; --acc-panel: #1D1438; --acc-panel-2: #241A45; --acc-border: #35295E;
+  --acc-text: #F1EEFB; --acc-muted: #B3A9D6; --acc-faint: #7D72A6;
+  --acc-purple: #A487F0; --acc-purple-strong: #C2AEF6;
+  --acc-purple-soft: rgba(164, 135, 240, 0.16); --acc-purple-line: rgba(164, 135, 240, 0.34);
 }
 html.light .wh-acc {
-  --acc-bg: #F6F6F7; --acc-panel: #FFFFFF; --acc-panel-2: #FAFAFA; --acc-border: #E8E8EA;
-  --acc-text: #1C1C1E; --acc-muted: #6B6B70; --acc-faint: #9C9CA3;
-  --acc-purple: #F5CF47; --acc-purple-strong: #8A6814;
-  --acc-purple-soft: #FDF6DA; --acc-purple-line: #F3E3A3;
+  --acc-bg: #F7F5FD; --acc-panel: #FFFFFF; --acc-panel-2: #FBFAFF; --acc-border: #E6E0F7;
+  --acc-text: #1D1438; --acc-muted: #5E5680; --acc-faint: #9890B8;
+  --acc-purple: #7B52E8; --acc-purple-strong: #4327A8;
+  --acc-purple-soft: #EFE9FF; --acc-purple-line: #D9CCFA;
 }
-.wh-acc .acc-btn:hover { background: var(--accent-hover); }
-.wh-acc .acc-tile { color: #9A7418; }
+.wh-acc .acc-btn { background: var(--acc-purple); color: #fff !important; }
+.wh-acc .acc-btn:hover { background: var(--acc-purple-strong); }
+.wh-acc .acc-tile { color: var(--acc-purple); }
 
-html.light .wh-acc .acc-nav-item[aria-current="page"] { color: #1C1C1E; }
-html.light .wh-acc .acc-chip { color: #5C4510; }
+html.light .wh-acc .acc-nav-item[aria-current="page"] { color: #1D1438; }
+html.light .wh-acc .acc-chip { color: #4327A8; }
 
-/* Yellow surfaces always carry dark text, also over the light-mode .text-white remap */
-html.light [class*="bg-purple-5"], html.light [class*="bg-purple-6"],
-html.light [class*="bg-violet-6"], html.light [class*="bg-indigo-6"],
-html.light [class*="bg-purple-5"] .text-white, html.light [class*="bg-purple-6"] .text-white,
-html.light .text-on-color { color: #1F1B10 !important; }
-/* Accent used as a text colour: a deep gold that reads on white */
-html.light [style^="color: var(--accent)"], html.light [style*="; color: var(--accent)"] { color: #8A6814 !important; }
+/* Violet surfaces in light mode keep white text, also over the .text-white remap */
+html.light :is(.bg-purple-500, .bg-purple-600, .bg-purple-700, .bg-violet-600, .bg-indigo-600),
+html.light :is(.bg-purple-500, .bg-purple-600, .bg-purple-700) .text-white,
+html.light .text-on-brand { color: #fff !important; }
+html.light .text-on-color { color: var(--accent-ink) !important; }
+/* Accent (yellow) used as a text colour: use the brand violet instead, it reads on white */
+html.light [style^="color: var(--accent)"], html.light [style*="; color: var(--accent)"] { color: #5B3BC9 !important; }
+
+/* ניווט בסגול של העיצוב החדש, בשני המצבים */
+.nav-glass, html.light .nav-glass {
+  background: #7B52E8 !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  box-shadow: none !important; border-color: rgba(255,255,255,0.12) !important;
+}
+.nav-glass > div :is(.text-white, .text-purple-400, .text-purple-300),
+html.light .nav-glass > div :is(.text-white, .text-purple-400, .text-purple-300) { color: #fff !important; }
+.nav-glass > div :is(.text-white\/70, .text-white\/80, .text-white\/60),
+html.light .nav-glass > div :is(.text-white\/70, .text-white\/80, .text-white\/60) { color: rgba(255,255,255,0.82) !important; }
+.nav-glass > div :is(.text-white\/70, .text-white\/80):hover,
+html.light .nav-glass > div :is(.text-white\/70, .text-white\/80):hover { color: #fff !important; }
+.nav-glass > div [class*="bg-purple-500\/10"] { background: rgba(255,255,255,0.14) !important; border-color: rgba(255,255,255,0.3) !important; }
+/* כפתורים צהובים בניווט: טקסט כהה */
+.nav-glass > div :is([style*="var(--accent)"], .text-on-color),
+html.light .nav-glass > div :is([style*="var(--accent)"], .text-on-color),
+.nav-glass > div [style*="var(--accent)"] *, html.light .nav-glass > div [style*="var(--accent)"] * { color: #1D1438 !important; }
+/* עיגול האווטר בניווט: צהוב, כדי שלא ייבלע בסגול */
+.nav-glass > div .rounded-full.bg-purple-600 { background: #F5CF47 !important; color: #1D1438 !important; }
+/* כפתורי מעבר צבע סגול: טקסט לבן */
+[class*="from-purple-"].text-white, html.light [class*="from-purple-"].text-white { color: #fff !important; }
