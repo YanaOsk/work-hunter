@@ -118,7 +118,7 @@ export const PLANS: Record<PlanId, Plan> = {
     price: 0,
     displayPrice: "₪0",
     featuresHe: [
-      "אבחון אישיות מלא (MBTI + Holland)",
+      "אבחון אישיות מלא",
       "כיוון חיים — בחירת מסלול",
       "תצוגה מוגבלת של הסיכום",
       "צ'אט יועץ מוגבל (10 הודעות ביום)",

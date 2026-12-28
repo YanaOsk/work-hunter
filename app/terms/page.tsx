@@ -45,7 +45,7 @@ export default function TermsPage() {
               {COMPANY} היא פלטפורמת ייעוץ קריירה מבוססת בינה מלאכותית המציעה:
             </p>
             <ul className="space-y-2 list-disc list-inside marker:text-purple-400 mt-2">
-              <li>אבחון כישורים ומיפוי חוזקות (MBTI, Holland Code).</li>
+              <li>אבחון כישורים ומיפוי חוזקות.</li>
               <li>ניתוח כיוון קריירה — שכיר, עצמאי או לימודים.</li>
               <li>בנייה ושיפור קורות חיים בעזרת AI.</li>
               <li>ייעוץ אסטרטגיית חיפוש עבודה ושוק נסתר.</li>
