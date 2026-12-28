@@ -251,3 +251,26 @@
   .whc .journey li .by{margin-inline-start:auto}
   .whc .journey li:not(:last-child)::after{content:"↓";inset-inline-end:auto;inset-inline-start:30px;top:auto;bottom:-17px;transform:none}
 }
+
+/* שני המסרים: מוצאים כיוון / מוצאים עבודה */
+.whc .btn.white{background:#fff;color:var(--ink)!important}
+.whc .btn.white:hover{background:#F6F3FF}
+.whc .paths{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:clamp(40px,6vw,80px) var(--pad)}
+.whc .path{position:relative;overflow:hidden;border-radius:30px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);align-items:end;gap:12px;padding:clamp(26px,3.4vw,46px) clamp(24px,3vw,40px) 0;min-height:clamp(420px,36vw,520px)}
+.whc .p-dir{background:var(--sun)}.whc .p-job{background:#BFEBD0}
+.whc .path>div{align-self:center;padding-bottom:clamp(26px,3vw,40px)}
+.whc .path-k{font-weight:800;font-size:1.25em;margin-bottom:.4em}
+.whc .path h2{font-size:clamp(2rem,3.6vw,3.3rem);margin-bottom:.4em}
+.whc .path p:not(.path-k){margin-bottom:1.3em}
+.whc .path img{width:100%;max-width:260px;margin:0 auto -6%}
+.whc .path .row{margin-top:0}
+@media (max-width:980px){
+  .whc .paths{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .whc .path{grid-template-columns:minmax(0,1fr);min-height:0}
+  .whc .path img{width:170px;margin:-10px auto -8%}
+  .whc .path .btn{width:100%;justify-content:center}
+  .whc .hero-cta .btn{flex:1 1 45%}
+  .whc .hero-cta .ghost{flex:1 1 100%}
+}

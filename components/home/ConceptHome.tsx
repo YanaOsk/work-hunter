@@ -88,10 +88,11 @@ function Hero({ onChoose }: { onChoose: (m: AppMode) => void }) {
   return (
     <section className="hero" id="top">
       <div className="say">
-        <h1>העבודה הבאה שלכם מתחילה כאן</h1>
-        <p>קורות חיים שמגיעים לראיון, כיוון ברור, ומשרות שמתאימות בדיוק לחיים שלכם. כל מה שצריך כדי למצוא עבודה, בכלי AI חכמים, במקום אחד.</p>
+        <h1>מוצאים כיוון.<br />מוצאים עבודה.</h1>
+        <p>עם הכלים החכמים של Work Hunter: יועץ AI שעוזר לכם למצוא את עצמכם, וסקאוט וקורות חיים שמביאים אתכם לעבודה הבאה.</p>
         <div className="hero-cta">
-          <button type="button" className="btn" onClick={() => onChoose("advisor")}>להתחיל בחינם</button>
+          <button type="button" className="btn" onClick={() => onChoose("jobs")}>💼 למצוא עבודה</button>
+          <button type="button" className="btn white" onClick={() => onChoose("advisor")}>🧭 למצוא כיוון</button>
           <button type="button" className="ghost" onClick={() => jump("how")}>איך זה עובד?</button>
         </div>
       </div>
@@ -114,6 +115,34 @@ function Hero({ onChoose }: { onChoose: (m: AppMode) => void }) {
   );
 }
 
+
+function TwoPaths({ onChoose }: { onChoose: (m: AppMode) => void }) {
+  return (
+    <section className="paths" aria-label="שתי הדרכים">
+      <article className="path p-dir">
+        <div>
+          <p className="path-k">🧭 מוצאים כיוון</p>
+          <h2>לא יודעים מה הלאה?</h2>
+          <p>איבדתם כיוון, רוצים להחליף מקצוע או להתחיל מחדש? יועץ ה-AI שלנו עוזר לכם לגלות מה באמת מתאים לכם, ובונה איתכם תוכנית צעד אחרי צעד. אף פעם לא מאוחר מדי.</p>
+          <button type="button" className="btn dark" onClick={() => onChoose("advisor")}>למצוא כיוון עם יועץ ה-AI</button>
+        </div>
+        <img src="/c/noa.webp" alt="" width={400} height={640} loading="lazy" />
+      </article>
+      <article className="path p-job">
+        <div>
+          <p className="path-k">💼 מוצאים עבודה</p>
+          <h2>יודעים מה אתם רוצים?</h2>
+          <p>הסקאוט מוצא בשבילכם את המשרות שמתאימות בדיוק לחיים שלכם, ובונה לכל משרה קורות חיים שעוברים את הסינון. מהחיפוש ועד הראיון, הכול כאן.</p>
+          <div className="row">
+            <button type="button" className="btn dark" onClick={() => onChoose("jobs")}>למצוא עבודה עם הסקאוט</button>
+            <Link href="/cv-builder" className="btn white">קורות חיים עם AI</Link>
+          </div>
+        </div>
+        <img src="/c/omer.webp" alt="" width={400} height={640} loading="lazy" />
+      </article>
+    </section>
+  );
+}
 
 const STEPS = [
   ["מבינים מה מתאים לכם", "יועץ ה-AI"],
@@ -423,6 +452,7 @@ export default function ConceptHome({ onChoose, howItWorks }: { onChoose: (mode:
   return (
     <div className="whc">
       <Hero onChoose={onChoose} />
+      <TwoPaths onChoose={onChoose} />
       <Journey />
       <div id="how">{howItWorks}</div>
       <CvHead />
