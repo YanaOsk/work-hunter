@@ -15,6 +15,36 @@ export interface AnalyticsEvent {
   isNewSession?: boolean;
 }
 
+/**
+ * מכשירים שלא נספרים בסטטיסטיקה (יאנה, 28.12.2026): כל מכשיר שהמנהלת נכנסה ממנו
+ * מסומן לפי מזהה הסשן שלו, וכל הכניסות ממנו לא נספרות — גם כשהיא לא מחוברת.
+ */
+async function ensureExcludedTable() {
+  const db = sql();
+  await db`CREATE TABLE IF NOT EXISTS analytics_excluded (session_id TEXT PRIMARY KEY, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`;
+  return db;
+}
+
+/** מסמן את המכשיר כלא-נספר ומוחק את מה שכבר נרשם ממנו. */
+export async function excludeSession(sessionId: string) {
+  const db = await ensureExcludedTable();
+  await db`INSERT INTO analytics_excluded (session_id) VALUES (${sessionId}) ON CONFLICT DO NOTHING`;
+  await db`DELETE FROM analytics_events WHERE session_id = ${sessionId}`;
+}
+
+export async function isExcludedSession(sessionId: string): Promise<boolean> {
+  const db = await ensureExcludedTable();
+  const rows = await db`SELECT 1 FROM analytics_excluded WHERE session_id = ${sessionId}`;
+  return rows.length > 0;
+}
+
+/** איפוס הסטטיסטיקה: מוחק את כל האירועים. רשימת המכשירים המוחרגים נשארת. */
+export async function resetAnalytics(): Promise<number> {
+  const db = sql();
+  const rows = await db`WITH d AS (DELETE FROM analytics_events RETURNING 1) SELECT COUNT(*)::int AS n FROM d`;
+  return Number(rows[0]?.n ?? 0);
+}
+
 export async function recordEvent(event: AnalyticsEvent) {
   const db = sql();
   await db`

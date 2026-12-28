@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { recordEvent } from "@/lib/analytics";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { recordEvent, excludeSession, isExcludedSession } from "@/lib/analytics";
+import { hasFreeAccess } from "@/lib/access";
 
 interface GeoData {
   country?: string;
@@ -45,6 +48,16 @@ export async function POST(req: NextRequest) {
 
     if (!type || !path || !sessionId) {
       return NextResponse.json({ ok: false }, { status: 400 });
+    }
+
+    // הכניסות של יאנה לא נספרות: מכשיר שהיא מחוברת ממנו מסומן, ומאז לא נספר בכלל
+    const session = await getServerSession(authOptions).catch(() => null);
+    if (hasFreeAccess(session?.user?.email)) {
+      await excludeSession(String(sessionId)).catch(() => {});
+      return NextResponse.json({ ok: true, excluded: true });
+    }
+    if (await isExcludedSession(String(sessionId)).catch(() => false)) {
+      return NextResponse.json({ ok: true, excluded: true });
     }
 
     const ip =

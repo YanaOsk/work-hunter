@@ -27,7 +27,18 @@ function checkNewSession(): boolean {
   }
 }
 
+/** מכשיר שסומן "לא לספור" (פותחים פעם אחת את האתר עם ?notrack=1) לא נשלח לסטטיסטיקה בכלל. */
+function trackingOff(): boolean {
+  try {
+    if (new URLSearchParams(window.location.search).get("notrack") === "1") localStorage.setItem("wh_no_track", "1");
+    return localStorage.getItem("wh_no_track") === "1";
+  } catch {
+    return false;
+  }
+}
+
 async function send(payload: object) {
+  if (trackingOff()) return;
   try {
     navigator.sendBeacon
       ? navigator.sendBeacon("/api/track", JSON.stringify(payload))
