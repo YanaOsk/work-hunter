@@ -23,6 +23,7 @@ import { queueAutoStart, queueAdvisorScoutContext } from "@/lib/autoStart";
 import UserMetaCard from "./UserMetaCard";
 import GoogleCalendarCard from "./GoogleCalendarCard";
 import SiteFooter from "@/components/SiteFooter";
+import ConceptRobot from "@/components/home/ConceptRobot";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -622,12 +623,35 @@ export default function ProfilePage() {
           <main className="flex-1 min-w-0 px-4 sm:px-8 pt-6 sm:pt-8 pb-16">
            <div className="max-w-6xl mx-auto">
 
-            {/* Page header */}
-            <p className="acc-faint text-xs mb-1">{he ? "החשבון שלך ב-Work Hunter" : "Your Work Hunter account"}</p>
-            <h1 className="acc-text text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-tight">
-              {he ? copy.he : copy.en}<span style={{ color: "var(--acc-purple)" }}>.</span>
-            </h1>
-            <p className="acc-muted text-sm sm:text-base mt-1.5 mb-6">{he ? copy.subHe : copy.subEn}</p>
+            {/* Page header — פס סגול בסגנון העיצוב החדש */}
+            <div className="whp mb-6">
+              <div className="whp-band violet" style={{ borderRadius: 28, padding: "clamp(22px,3vw,40px) clamp(20px,3vw,40px)" }}>
+                <div className="flex items-center gap-5">
+                  <div className="flex-1 min-w-0">
+                    <p className="whp-k" style={{ marginBottom: ".35em" }}>
+                      {he ? `שלום, ${displayName.split(" ")[0]} 👋` : `Hi, ${displayName.split(" ")[0]} 👋`}
+                    </p>
+                    <h1 style={{ fontSize: "clamp(2rem,4vw,3.3rem)" }}>{he ? copy.he : copy.en}</h1>
+                    <p className="lead" style={{ marginTop: ".45em" }}>{he ? copy.subHe : copy.subEn}</p>
+                  </div>
+                  <ConceptRobot className="hidden sm:block w-[110px] md:w-[140px] flex-shrink-0" />
+                </div>
+              </div>
+              {activeSection === "cvs" && he && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
+                  {[
+                    { k: "🧭 מוצאים כיוון", t: "שיחה עם יועץ ה-AI", href: "/advisor", bg: "#F5CF47" },
+                    { k: "💼 מוצאים עבודה", t: "חיפוש עם הסקאוט", href: "/?start=jobs", bg: "#BFEBD0" },
+                    { k: "📄 קורות חיים", t: "מותאמים למשרה עם AI", href: "/cv-builder", bg: "#FFB9A6" },
+                  ].map((x) => (
+                    <Link key={x.href} href={x.href} className="rounded-3xl px-5 py-4 transition hover:-translate-y-0.5" style={{ background: x.bg, color: "#1D1438" }}>
+                      <span className="block font-extrabold text-lg">{x.k}</span>
+                      <span className="block text-sm font-semibold opacity-80">{x.t} ←</span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
 
             {/* Profile completion banner */}
             {profilePct < 100 && activeSection !== "profile" && (

@@ -10,6 +10,7 @@ import InactivityLogout from "@/components/InactivityLogout";
 import SwipeBack from "@/components/SwipeBack";
 import Analytics from "@/components/Analytics";
 import "./globals.css";
+import "./concept-pages.css";
 
 // Rubik (עברית ולטינית) — הגופן של העיצוב החדש. קבצים מקומיים, בלי תלות בשרתי גוגל בזמן הבנייה.
 // שני קבצים נפרדים: קובץ העברית מכיל רק אותיות עבריות, והדפדפן משלים אותיות לטיניות מהקובץ השני.
