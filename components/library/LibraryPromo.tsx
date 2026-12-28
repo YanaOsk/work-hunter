@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import catalog from "@/lib/libraryCatalog.json";
-import { LIBRARY_PRODUCT } from "@/lib/plans";
 
 const T = catalog.totals;
 
@@ -26,7 +25,6 @@ export default function LibraryPromo() {
             <Link href="/library" className="inline-flex items-center gap-2 rounded-2xl px-6 py-3 font-extrabold transition hover:brightness-95" style={{ background: "#F5CF47", color: "#1F1B10" }}>
               לכל הפרטים ותוכן העניינים <span aria-hidden>←</span>
             </Link>
-            <span className="acc-muted text-sm"><span className="line-through opacity-70">שווי מעל ₪1,500</span> · <b className="acc-text">₪{LIBRARY_PRODUCT.price} במחיר השקה</b></span>
           </div>
         </div>
         <div className="hidden md:flex items-center justify-center p-8" style={{ background: "linear-gradient(135deg, #F5CF47 0%, #F8DD7A 100%)" }} aria-hidden>
