@@ -233,3 +233,21 @@
 .whc .scout-sec{padding-top:clamp(64px,8vw,120px)}
 .whc .hero-cta .btn,.whc .hero-cta .ghost{white-space:nowrap}
 @media (max-width:420px){.whc .hero-cta .btn,.whc .hero-cta .ghost{font-size:1rem;padding:0 16px}}
+
+/* מסלול: מהכיוון ועד היום הראשון בעבודה */
+.whc .journey{background:var(--ink);color:#fff;padding:clamp(48px,7vw,96px) var(--pad)}
+.whc .journey h2{font-size:clamp(1.8rem,3.8vw,3.4rem);margin-bottom:1.1em;text-align:center;margin-inline:auto}
+.whc .journey ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;counter-reset:s}
+.whc .journey li{position:relative;background:#2A2050;border-radius:20px;padding:20px 18px 18px;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.whc .journey li:not(:last-child)::after{content:"←";position:absolute;inset-inline-end:-12px;top:50%;transform:translate(-50%,-50%);color:var(--sun);font-weight:800;font-size:1.2em;z-index:1}
+.whc .journey .step-n{width:2.1em;height:2.1em;border-radius:50%;display:grid;place-items:center;background:var(--violet);font-weight:800;margin-bottom:4px}
+.whc .journey b{font-size:1.12em;line-height:1.25}
+.whc .journey .by{font-size:.86em;opacity:.7}
+.whc .journey li.last{background:var(--sun);color:var(--ink)}
+.whc .journey li.last .step-n{background:var(--leaf);color:#fff}
+@media (max-width:860px){
+  .whc .journey ol{grid-template-columns:minmax(0,1fr);gap:10px}
+  .whc .journey li{min-height:0;flex-direction:row;align-items:center;gap:12px;padding:14px 16px}
+  .whc .journey li .by{margin-inline-start:auto}
+  .whc .journey li:not(:last-child)::after{content:"↓";inset-inline-end:auto;inset-inline-start:30px;top:auto;bottom:-17px;transform:none}
+}

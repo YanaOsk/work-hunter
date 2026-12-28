@@ -88,8 +88,8 @@ function Hero({ onChoose }: { onChoose: (m: AppMode) => void }) {
   return (
     <section className="hero" id="top">
       <div className="say">
-        <h1>עבודה שמתאימה לחיים שלכם</h1>
-        <p>Work Hunter עושה איתכם את כל הדרך לעבודה הבאה, עם בינה מלאכותית: קורות חיים, כיוון, ומשרות שמתאימות לכם.</p>
+        <h1>העבודה הבאה שלכם מתחילה כאן</h1>
+        <p>קורות חיים שמגיעים לראיון, כיוון ברור, ומשרות שמתאימות בדיוק לחיים שלכם. כל מה שצריך כדי למצוא עבודה, בכלי AI חכמים, במקום אחד.</p>
         <div className="hero-cta">
           <button type="button" className="btn" onClick={() => onChoose("advisor")}>להתחיל בחינם</button>
           <button type="button" className="ghost" onClick={() => jump("how")}>איך זה עובד?</button>
@@ -97,7 +97,7 @@ function Hero({ onChoose }: { onChoose: (m: AppMode) => void }) {
       </div>
       <div className="field">
         <Robot pupRef={pup} boxRef={box} />
-        <p className="count">שלושה כלים, מקום אחד</p>
+        <p className="count">כל הדרך לעבודה הבאה</p>
         <ol className="jobs tools">
           {TOOLS.map((x, k) => (
             <li key={x.id} style={{ ["--i" as string]: k }}>
@@ -110,6 +110,31 @@ function Hero({ onChoose }: { onChoose: (m: AppMode) => void }) {
           ))}
         </ol>
       </div>
+    </section>
+  );
+}
+
+
+const STEPS = [
+  ["מבינים מה מתאים לכם", "יועץ ה-AI"],
+  ["קורות חיים שעוברים סינון", "בונה קורות החיים"],
+  ["משרות שמתאימות בדיוק", "הסקאוט"],
+  ["מגיעים מוכנים לראיון", "תרגול ראיון"],
+  ["מתחילים לעבוד", "🎉"],
+];
+
+function Journey() {
+  return (
+    <section className="journey" aria-labelledby="journey-h">
+      <h2 id="journey-h">מהכיוון ועד היום הראשון בעבודה</h2>
+      <ol>
+        {STEPS.map(([t, by], k) => (
+          <li key={t} className={k === STEPS.length - 1 ? "last" : ""}>
+            <span className="step-n" aria-hidden>{k === STEPS.length - 1 ? "✓" : k + 1}</span>
+            <b>{t}</b><span className="by">{by}</span>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
@@ -131,8 +156,8 @@ function ToolHead({ id, n, kicker, title, lead, children, img, tone }: { id: str
 function CvHead() {
   return (
     <ToolHead id="tool-cv" n="1" kicker="קורות חיים עם AI" tone="coral" img="tamar"
-      title="קורות חיים שעוברים סינון, בכמה דקות"
-      lead="מספרים לבינה המלאכותית על עצמכם, במילים שלכם, והיא כותבת קורות חיים מסודרים. עשרות תבניות מעוצבות, וציון שאומר בדיוק מה לתקן.">
+      title="קורות חיים שפותחים דלתות"
+      lead="מספרים לבינה המלאכותית על עצמכם, במילים שלכם, והיא כותבת קורות חיים שעוברים את הסינון ומראים למעסיק בדיוק את מה שהוא מחפש. עשרות תבניות מעוצבות, וציון שאומר מה לתקן לפני ששולחים.">
       <div className="paste">
         <p><b>יש לכם כבר משרה בעין?</b> מדביקים את הקישור שלה, ומקבלים קורות חיים שכתובים בדיוק בשבילה.</p>
         <div className="paste-box"><span dir="ltr">alljobs.co.il/job/…</span><em>מותאם למשרה ✨</em></div>
@@ -147,8 +172,8 @@ function CvHead() {
 function AdvisorHead({ onChoose }: { onChoose: (m: AppMode) => void }) {
   return (
     <ToolHead id="tool-advisor" n="2" kicker="ייעוץ תעסוקתי AI" tone="sun" img="noa"
-      title="איבדתם כיוון? אף פעם לא מאוחר מדי"
-      lead="רוצים להחליף מקצוע, מתחילים מחדש, או פשוט לא יודעים מה הלאה? יועץ ה-AI שלנו (לא בן אדם, זמין בכל שעה) שואל, מקשיב, ועוזר לכם למצוא את עצמכם.">
+      title="תמצאו את עצמכם. אף פעם לא מאוחר מדי"
+      lead="איבדתם כיוון, רוצים להחליף מקצוע או להתחיל מחדש? יועץ ה-AI שלנו (לא בן אדם, זמין בכל שעה) שואל, מקשיב, ומוביל אתכם לכיוון שמתאים לכם באמת, ולתוכנית שמביאה אתכם לשם.">
       <ul className="ticks">
         <li>בודקים במה אתם טובים ומה מתאים לאופי שלכם</li>
         <li>מקבלים כיוון: איזו עבודה, לימודים או עסק משלכם</li>
@@ -174,8 +199,8 @@ function ScoutSection({ onChoose }: { onChoose: (m: AppMode) => void }) {
     <section className="hero scout-sec" id="tool-scout">
       <div className="say">
         <p className="tool-k light"><span className="num">3</span>הסקאוט, הרובוט שלנו</p>
-        <h2>משרות לפי כל התנאים שלכם</h2>
-        <p>מסמנים מה חשוב לכם, והסקאוט סורק את כל אתרי הדרושים ומסדר את המשרות לפי ההתאמה. נסו:</p>
+        <h2>המשרה שמתאימה לכם קיימת. הסקאוט מוצא אותה</h2>
+        <p>מסמנים מה חשוב לכם, והסקאוט סורק בשבילכם את כל אתרי הדרושים ומביא את המשרות שעונות על התנאים שלכם, מהמתאימה ביותר. נסו:</p>
         <div className="terms" role="group" aria-label="מה חשוב לכם">
           {(Object.keys(TERMS) as Term[]).map((k) => (
             <button key={k} type="button" aria-pressed={on.has(k)} onClick={() => toggle(k)}>{TERMS[k]}</button>
@@ -385,7 +410,7 @@ function End({ onChoose }: { onChoose: (m: AppMode) => void }) {
   }, []);
   return (
     <section className="end" ref={ref}>
-      <h2>הצעד הראשון הוא הכי קטן</h2>
+      <h2>העבודה הבאה שלכם במרחק צעד אחד</h2>
       <button type="button" className="btn" onClick={() => onChoose("advisor")}>להתחיל בחינם</button>
       <div className="crowd" aria-hidden="true">
         {["dani", "roni", "lior", "maya", "savta", "idan", "michal", "yon"].map((n) => <img key={n} src={`/c/${n}.webp`} alt="" loading="lazy" />)}
@@ -398,6 +423,7 @@ export default function ConceptHome({ onChoose, howItWorks }: { onChoose: (mode:
   return (
     <div className="whc">
       <Hero onChoose={onChoose} />
+      <Journey />
       <div id="how">{howItWorks}</div>
       <CvHead />
       <Turn />
