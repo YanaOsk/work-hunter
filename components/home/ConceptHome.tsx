@@ -164,6 +164,7 @@ function Turn() {
   const span = (i: number, t: string) => <span data-i={i} className={i < n ? "on" : ""}>{t}</span>;
   const line = (i: number, t: string) => <p data-i={i} className={`${i < n ? "on" : ""} ${i < n && n < 6 ? "now" : ""}`}>{t}</p>;
   return (
+    <>
     <section className="turn" id="cv" ref={sec}>
       <div className="stick">
         <h2>אתם מספרים מבולגן.<br />יוצא כתוב.</h2>
@@ -180,9 +181,10 @@ function Turn() {
             {line(4, "אקסל ברמה בסיסית")}
           </div>
         </div>
-        <div className="turn-cta"><Link href="/cv-builder" className="btn">לבניית קורות חיים</Link></div>
       </div>
     </section>
+    <div className="turn-after"><Link href="/cv-builder" className="btn">לבניית קורות חיים</Link></div>
+    </>
   );
 }
 

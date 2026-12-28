@@ -75,19 +75,20 @@
 
 /* מבולגן לכתוב */
 .whc .turn{background:var(--mist);height:300vh}
-.whc .stick{position:sticky;top:70px;height:calc(100svh - 70px);display:grid;align-content:center;gap:clamp(20px,3.4vw,50px);padding:0 var(--pad);overflow:hidden}
-.whc .pair{display:grid;grid-template-columns:1fr minmax(0,31rem);gap:clamp(24px,6vw,100px);align-items:center}
-.whc .mess{font-size:clamp(1.25rem,2.35vw,2.15rem);line-height:1.6;font-weight:500;max-width:22em}
+.whc .stick{position:sticky;top:64px;height:calc(100svh - 64px);display:grid;align-content:center;gap:clamp(14px,3.2vh,44px);padding:clamp(12px,2vh,28px) var(--pad);overflow:hidden}
+.whc .stick h2{font-size:clamp(1.9rem,min(5.2vw,8vh),4.7rem)}
+.whc .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,31rem);gap:clamp(24px,6vw,100px);align-items:center}
+.whc .mess{font-size:clamp(1.1rem,min(2.35vw,3.6vh),2.15rem);line-height:1.6;font-weight:500;max-width:22em}
 .whc .mess span,.whc .page p{--c:var(--sun);background:linear-gradient(var(--c),var(--c)) no-repeat 100% 0/0 100%;border-radius:7px;padding:.06em .22em;margin-inline:-.1em;box-decoration-break:clone;-webkit-box-decoration-break:clone;transition:background-size .45s}
 .whc [data-i="1"]{--c:#BFEBD0!important}.whc [data-i="2"]{--c:#FFB9A6!important}.whc [data-i="3"]{--c:#BFDDFF!important}.whc [data-i="4"]{--c:#D9C8FF!important}
 .whc .mess span.on,.whc .page p.now{background-size:100% 100%}
-.whc .page{background:#fff;border-radius:10px;padding:clamp(22px,2.6vw,38px);min-height:clamp(330px,33vw,480px);box-shadow:0 26px 60px rgba(67,39,168,.16);transform:rotate(-1.4deg)}
+.whc .page{background:#fff;border-radius:10px;padding:clamp(18px,min(2.6vw,3.6vh),38px);min-height:min(clamp(300px,33vw,480px),52vh);margin-inline:8px;box-shadow:0 26px 60px rgba(67,39,168,.16);transform:rotate(-1.4deg)}
 .whc .page b{display:block;font-size:clamp(1.5rem,2.3vw,2.1rem);font-weight:800;line-height:1.1}
 .whc .page i{font-style:normal;color:var(--deep);font-weight:600}
 .whc .page h4{font-size:1em;font-weight:700;margin:1.05em 0 .3em;padding-bottom:.25em;border-bottom:2px solid var(--ink)}
 .whc .page p{width:fit-content;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s,background-size .45s;margin-block:.16em}
 .whc .page p.on{opacity:1;transform:none}
-.whc .turn-cta{margin-top:-6px}
+.whc .turn-after{background:var(--mist);padding:0 var(--pad) clamp(40px,6vw,80px);margin-top:-1px}
 
 /* תבניות */
 .whc .looks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,6vw,100px);align-items:center;padding:var(--gap) var(--pad)}
