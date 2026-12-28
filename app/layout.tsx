@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import Providers from "@/components/Providers";
 import NavBarWrapper from "@/components/NavBarWrapper";
@@ -27,6 +28,11 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+// Rubik (עברית ולטינית) — הגופן של העיצוב החדש. קבצים מקומיים, בלי תלות בשרתי גוגל בזמן הבנייה.
+// שני קבצים נפרדים: קובץ העברית מכיל רק אותיות עבריות, והדפדפן משלים אותיות לטיניות מהקובץ השני.
+const rubikHe = localFont({ variable: "--font-rubik-he", display: "swap", src: "./fonts/rubik-hebrew.woff2", weight: "400 900" });
+const rubikLat = localFont({ variable: "--font-rubik-lat", display: "swap", src: "./fonts/rubik-latin.woff2", weight: "400 900" });
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? "https://workhunter.co.il";
 
@@ -82,7 +88,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${plusJakarta.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${rubikHe.variable} ${rubikLat.variable} ${inter.variable} ${plusJakarta.variable}${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
