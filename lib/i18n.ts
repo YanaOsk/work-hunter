@@ -453,7 +453,7 @@ export const t = {
 
     // Hero
     heroTitle: "Your next career move has never been clearer.",
-    heroSubtitle: "Everything your career needs, in one place. From initial diagnosis to your next job — smart, personal guidance at your own pace.",
+    heroSubtitle: "An advisor that helps you find a direction, a scout that finds jobs on your terms, and a resume tailored to every job. All in one place.",
     heroPrimaryCta: "Start a free diagnosis",
     heroSecondaryCta: "I just need a job",
     trustBar: "2,400+ Israelis have built a career plan · ★ 4.8 · Fits 50+ fields · All in Hebrew",
@@ -1338,7 +1338,7 @@ export const t = {
 
     // Hero
     heroTitle: "הצעד הבא בקריירה שלכם מעולם לא היה ברור יותר.",
-    heroSubtitle: "אנחנו איתכם לאורך כל הדרך – מהרגע שבו בודקים מה הכיוון, ועד שמוצאים את העבודה הבאה. הכל בנחת ובקצב שלכם.",
+    heroSubtitle: "יועץ שעוזר למצוא כיוון, סקאוט שמוצא משרות לפי התנאים שלכם, וקורות חיים מותאמים לכל משרה. הכול במקום אחד.",
     heroPrimaryCta: "להתחיל אבחון בחינם",
     heroSecondaryCta: "אני רק מחפש/ת עבודה",
     trustBar: "2,400+ ישראלים כבר בנו תוכנית קריירה · ★ 4.8 · מותאם ל-50+ תחומים · הכל בעברית",
