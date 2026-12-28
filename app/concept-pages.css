@@ -64,3 +64,12 @@
   .whp-band .art .bot{width:130px}
 }
 .whp-back{display:block}
+
+/* סרגל עליון סגול במסכי הכלים (שיחת הסקאוט, תוצאות) */
+.whp-toolbar, html.light .whp-toolbar { background: #7B52E8 !important; border-color: rgba(255,255,255,.12) !important; backdrop-filter: none !important; }
+.whp-toolbar :is(h1,h2,p,span,.text-white), html.light .whp-toolbar :is(h1,h2,p,span,.text-white) { color: #fff !important; }
+.whp-toolbar :is([class*="text-white\/"],[class*="text-purple-"]), html.light .whp-toolbar :is([class*="text-white\/"],[class*="text-purple-"]) { color: rgba(255,255,255,.82) !important; }
+.whp-toolbar button, html.light .whp-toolbar button { background: rgba(255,255,255,.14) !important; border-color: rgba(255,255,255,.3) !important; color: #fff !important; }
+.whp-toolbar svg { color: #fff !important; }
+/* בועות השיחה: בסגנון החדש */
+html.light .whp-chat-ai { background: #EFE9FF !important; }
