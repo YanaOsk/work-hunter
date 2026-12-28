@@ -28,7 +28,7 @@ export default function HomeLanding({ onChoose }: Props) {
   if (lang === "he") {
     return (
       <div className="min-h-screen" style={{ background: "#fff" }}>
-        <ConceptHome onChoose={onChoose} afterDoors={<TeamBoard />} />
+        <ConceptHome onChoose={onChoose} howItWorks={<TeamBoard />} />
         <SiteFooter />
       </div>
     );

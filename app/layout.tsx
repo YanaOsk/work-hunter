@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import Providers from "@/components/Providers";
@@ -11,23 +10,6 @@ import InactivityLogout from "@/components/InactivityLogout";
 import SwipeBack from "@/components/SwipeBack";
 import Analytics from "@/components/Analytics";
 import "./globals.css";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 // Rubik (עברית ולטינית) — הגופן של העיצוב החדש. קבצים מקומיים, בלי תלות בשרתי גוגל בזמן הבנייה.
 // שני קבצים נפרדים: קובץ העברית מכיל רק אותיות עבריות, והדפדפן משלים אותיות לטיניות מהקובץ השני.
@@ -88,7 +70,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${rubikHe.variable} ${rubikLat.variable} ${inter.variable} ${plusJakarta.variable}${geistMono.variable} h-full antialiased`}
+      className={`${rubikHe.variable} ${rubikLat.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

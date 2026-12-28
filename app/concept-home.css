@@ -185,3 +185,51 @@
   .whc .crowd{margin-inline:-90px}.whc .crowd img{width:128px}
 }
 @media (prefers-reduced-motion:reduce){.whc *,.whc *::before,.whc *::after{animation:none!important;transition:none!important}}
+
+/* ═══ המסר: פתיחה עם שלושת הכלים, וסקשן לכל כלי (28.12) ═══ */
+.whc .hero-cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.whc .ghost{min-height:56px;padding:0 24px;border-radius:16px;border:2px solid rgba(255,255,255,.62);background:transparent;color:#fff;font-weight:700;font-size:1.05em}
+.whc .ghost:hover{border-color:#fff;background:rgba(255,255,255,.12)}
+.whc .num{display:inline-grid;place-items:center;flex:none;width:2em;height:2em;border-radius:50%;background:var(--sun);color:var(--ink);font-weight:800;font-size:.9em;line-height:1}
+.whc .jobs.tools{height:calc(var(--row)*4)}
+.whc .jobs.tools li{padding:0;background:#fff}
+.whc .jobs.tools li button{width:100%;height:100%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:0 20px;border:0;background:none;border-radius:16px;color:var(--ink)}
+.whc .jobs.tools li button:hover{background:#F6F3FF}
+.whc .jobs.tools li button>span:nth-child(2) span{display:block;font-size:.86em;opacity:.75}
+.whc .jobs.tools em{font-size:1.3em}
+
+.whc .tool{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(20px,5vw,70px);align-items:end;padding:var(--gap) var(--pad) 0;overflow:hidden}
+.whc .tool.sun{background:var(--sun)}.whc .tool.coral{background:#FFB9A6}.whc .tool.leaf{background:#BFEBD0}.whc .tool.violet{background:var(--mist)}
+.whc .tool-txt{padding-bottom:var(--gap)}
+.whc .tool-k{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.15em;margin-bottom:.6em}
+.whc .tool-k .num{background:var(--ink);color:#fff}
+.whc .tool-k.light .num{background:var(--sun);color:var(--ink)}
+.whc .tool h2{margin-bottom:.4em}
+.whc .tool-lead{font-size:1.18em;max-width:30em}
+.whc .tool>img{width:min(100%,380px);margin:0 auto -4%}
+.whc .paste{margin-top:1.4em;background:#fff;border-radius:20px;padding:18px 20px;max-width:32em}
+.whc .paste-box{margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--mist);border-radius:12px;padding:12px 16px}
+.whc .paste-box em{font-style:normal;font-weight:700;color:var(--deep);white-space:nowrap}
+.whc .ticks{margin-top:1.2em;display:grid;gap:.5em}
+.whc .ticks li{display:flex;gap:10px;font-weight:600}
+.whc .ticks li::before{content:"✓";flex:none;width:1.6em;height:1.6em;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:.8em}
+.whc .tool blockquote{margin-top:1em;font-weight:700;font-size:1.22em;line-height:1.25}
+.whc .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:1.5em}
+
+.whc .scout-sec{min-height:0}
+.whc .scout-sec h2{color:#fff;margin-bottom:.3em}
+.whc .scout-sec .say>p:not(.tool-k){font-size:1.15em;margin:.4em 0 1.1em}
+.whc .lib .tool-k .num{background:var(--ink);color:#fff}
+
+@media (max-width:860px){
+  .whc .hero-cta .btn,.whc .hero-cta .ghost{flex:1;justify-content:center}
+  .whc .jobs.tools{--row:78px;height:calc(var(--row)*4)}
+  .whc .jobs.tools li{opacity:1!important;visibility:visible!important}
+  .whc .jobs.tools li button{padding:0 14px;gap:10px}
+  .whc .tool{grid-template-columns:minmax(0,1fr)}
+  .whc .tool-txt{padding-bottom:0}
+  .whc .tool>img{width:220px;margin-bottom:-26px}
+}
+.whc .scout-sec{padding-top:clamp(64px,8vw,120px)}
+.whc .hero-cta .btn,.whc .hero-cta .ghost{white-space:nowrap}
+@media (max-width:420px){.whc .hero-cta .btn,.whc .hero-cta .ghost{font-size:1rem;padding:0 16px}}

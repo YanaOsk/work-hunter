@@ -6,14 +6,20 @@ import { AppMode } from "@/lib/types";
 import catalog from "@/lib/libraryCatalog.json";
 import "@/app/concept-home.css";
 
-/** דף הבית בעיצוב החדש (סגול, דמויות, Rubik) — לפי work-hunter-reel/concept, מחובר לכלים האמיתיים. */
+/**
+ * דף הבית בעיצוב החדש (סגול, דמויות, Rubik), לפי work-hunter-reel/concept.
+ * המסר (יאנה, 28.12.2026): שלושה כלים + ספרייה — 1 קורות חיים עם AI, 2 ייעוץ תעסוקתי AI, 3 הסקאוט.
+ */
 
-const TERMS = { near: "קרוב לבית", four: "עד 16:00", home: "מהבית", sat: "בלי שבת", flex: "שעות גמישות" } as const;
+const TERMS = {
+  early: "מסיימים מוקדם", half: "חצי משרה", preg: "מתאים בהריון", near: "קרוב לבית",
+  home: "מהבית", sat: "בלי שבת", flex: "שעות גמישות",
+} as const;
 type Term = keyof typeof TERMS;
 const JOBS: [string, Term[]][] = [
-  ["נציגת שירות", ["near", "four", "sat"]], ["מנהלת משרד", ["near", "four", "flex"]], ["רכז גיוס", ["home", "flex", "sat"]],
-  ["מתאמת פגישות", ["home", "four", "sat"]], ["פקיד קבלה", ["near", "sat"]], ["עורכת תוכן", ["home", "flex"]],
-  ["אחראי משמרת", ["near"]], ["בק אופיס", ["home", "four", "flex", "sat"]], ["מוכרת בחנות", ["near", "flex"]],
+  ["נציגת שירות", ["near", "early", "sat", "preg"]], ["מזכירה רפואית", ["half", "early", "preg", "near"]], ["רכז גיוס", ["home", "flex", "sat"]],
+  ["מתאמת פגישות", ["home", "half", "preg", "flex"]], ["פקיד קבלה", ["near", "sat", "early"]], ["עורכת תוכן", ["home", "flex", "half"]],
+  ["אחראי משמרת", ["near"]], ["בק אופיס", ["home", "early", "flex", "preg"]], ["מוכרת בחנות", ["near", "half"]],
 ];
 const TEMPLATES = ["תכלת", "ארגמן", "ארז", "שביל", "גפן", "צבעוני", "כרמל", "קשת"];
 const FIXES = [["לכתוב את שם התפקיד בכותרת", 14], ["להוסיף מספר להישג אחד", 12], ["להעביר את הטלפון לגוף הדף", 9]] as const;
@@ -25,61 +31,160 @@ const ANSWERS = [
 const STATUS = ["שמור", "הוגש", "ראיון"];
 const STATUS_TEXT = ["עוד לא נשלח", "נשלח, מחכים לתשובה", "ראיון מחר בעשר"];
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" });
 
-function Hero({ onChoose }: { onChoose: (m: AppMode) => void }) {
-  const [on, setOn] = useState<Set<Term>>(() => new Set<Term>(["near", "four"]));
+function Robot({ pupRef, boxRef }: { pupRef: React.RefObject<SVGGElement | null>; boxRef: React.RefObject<HTMLDivElement | null> }) {
+  return (
+    <div className="scout" ref={boxRef} aria-hidden="true">
+      <svg viewBox="-330 -350 660 520" strokeLinecap="round" strokeLinejoin="round">
+        <g stroke="#1D1438" strokeWidth="17">
+          <path d="M0,-212V-262" fill="none" /><circle cx="0" cy="-292" r="40" fill="#F5CF47" />
+          <rect x="-300" y="-70" width="84" height="152" rx="36" fill="#F5CF47" /><rect x="216" y="-70" width="84" height="152" rx="36" fill="#F5CF47" />
+          <rect x="-258" y="-212" width="516" height="424" rx="142" fill="#fff" />
+        </g>
+        <rect x="-196" y="-150" width="392" height="300" rx="104" fill="#26305E" />
+        <ellipse cx="-86" cy="-30" rx="42" ry="52" fill="#fff" /><ellipse cx="86" cy="-30" rx="42" ry="52" fill="#fff" />
+        <g className="pup" ref={pupRef} fill="#1D1438"><circle cx="-86" cy="-30" r="24" /><circle cx="86" cy="-30" r="24" /></g>
+        <path d="M-52,62Q0,112 52,62" fill="none" stroke="#F5CF47" strokeWidth="22" />
+      </svg>
+    </div>
+  );
+}
+
+/** העיניים של הרובוט עוקבות אחרי העכבר (במחשב בלבד) */
+function useEyes(bounce?: unknown) {
   const pup = useRef<SVGGElement>(null);
-  const scout = useRef<HTMLDivElement>(null);
-  const N = on.size;
-  const sorted = useMemo(() => JOBS.map(([n, t], i) => ({ n, t, i, m: t.filter((x) => on.has(x)).length })).sort((a, b) => b.m - a.m || a.i - b.i), [on]);
-  const full = N ? sorted.filter((r) => r.m === N).length : JOBS.length;
-  const count = !N ? "מה חשוב לכם? סמנו." : full === 0 ? "אין התאמה מלאה. אלה הכי קרובות." : full === 1 ? "משרה אחת עונה על הכול" : `${full} משרות עונות על הכול`;
-
+  const box = useRef<HTMLDivElement>(null);
+  // קפיצה קטנה של העיניים כשהמשרות מסתדרות מחדש
   useEffect(() => {
-    if (!pup.current) return;
+    if (bounce === undefined || !pup.current) return;
     pup.current.style.transform = "translate(0,12px)";
     const t = setTimeout(() => { if (pup.current) pup.current.style.transform = ""; }, 900);
     return () => clearTimeout(t);
-  }, [on]);
-
+  }, [bounce]);
   useEffect(() => {
     const move = (e: PointerEvent) => {
-      if (e.pointerType === "touch" || window.scrollY > window.innerHeight || !scout.current || !pup.current) return;
-      const r = scout.current.getBoundingClientRect(), x = e.clientX - r.x - r.width / 2, y = e.clientY - r.y - r.height / 2, d = Math.hypot(x, y) || 1, k = Math.min(1, d / 200);
+      if (e.pointerType === "touch" || !box.current || !pup.current) return;
+      const r = box.current.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      const x = e.clientX - r.x - r.width / 2, y = e.clientY - r.y - r.height / 2, d = Math.hypot(x, y) || 1, k = Math.min(1, d / 200);
       pup.current.style.transform = `translate(${(x / d) * 15 * k}px,${(y / d) * 20 * k}px)`;
     };
     window.addEventListener("pointermove", move, { passive: true });
     return () => window.removeEventListener("pointermove", move);
   }, []);
+  return { pup, box };
+}
 
-  const toggle = (k: Term) => setOn((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
+const TOOLS = [
+  { n: "1", id: "tool-cv", t: "קורות חיים עם AI", d: "עשרות תבניות, וקורות חיים לפי משרה מקישור" },
+  { n: "2", id: "tool-advisor", t: "ייעוץ תעסוקתי AI", d: "למי שאיבד כיוון או רוצה להתחיל מחדש" },
+  { n: "3", id: "tool-scout", t: "הסקאוט", d: "משרות לפי כל התנאים שלכם" },
+  { n: "+", id: "tool-library", t: "ספריית המדריכים", d: "למי שמעדיף לעשות הכול לבד" },
+];
 
+function Hero({ onChoose }: { onChoose: (m: AppMode) => void }) {
+  const { pup, box } = useEyes();
   return (
     <section className="hero" id="top">
       <div className="say">
         <h1>עבודה שמתאימה לחיים שלכם</h1>
-        <p>מסמנים מה חשוב לכם, והסקאוט, הרובוט שלנו, מסדר את המשרות.</p>
+        <p>Work Hunter עושה איתכם את כל הדרך לעבודה הבאה, עם בינה מלאכותית: קורות חיים, כיוון, ומשרות שמתאימות לכם.</p>
+        <div className="hero-cta">
+          <button type="button" className="btn" onClick={() => onChoose("advisor")}>להתחיל בחינם</button>
+          <button type="button" className="ghost" onClick={() => jump("how")}>איך זה עובד?</button>
+        </div>
+      </div>
+      <div className="field">
+        <Robot pupRef={pup} boxRef={box} />
+        <p className="count">שלושה כלים, מקום אחד</p>
+        <ol className="jobs tools">
+          {TOOLS.map((x, k) => (
+            <li key={x.id} style={{ ["--i" as string]: k }}>
+              <button type="button" onClick={() => jump(x.id)}>
+                <span className="num" aria-hidden>{x.n}</span>
+                <span><b>{x.t}</b><span>{x.d}</span></span>
+                <em aria-hidden>←</em>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function ToolHead({ id, n, kicker, title, lead, children, img, tone }: { id: string; n: string; kicker: string; title: string; lead: string; children: React.ReactNode; img: string; tone: "sun" | "leaf" | "coral" | "violet" }) {
+  return (
+    <section className={`tool ${tone}`} id={id}>
+      <div className="tool-txt">
+        <p className="tool-k"><span className="num">{n}</span>{kicker}</p>
+        <h2>{title}</h2>
+        <p className="tool-lead">{lead}</p>
+        {children}
+      </div>
+      <img src={`/c/${img}.webp`} alt="" width={400} height={640} loading="lazy" />
+    </section>
+  );
+}
+
+function CvHead() {
+  return (
+    <ToolHead id="tool-cv" n="1" kicker="קורות חיים עם AI" tone="coral" img="tamar"
+      title="קורות חיים שעוברים סינון, בכמה דקות"
+      lead="מספרים לבינה המלאכותית על עצמכם, במילים שלכם, והיא כותבת קורות חיים מסודרים. עשרות תבניות מעוצבות, וציון שאומר בדיוק מה לתקן.">
+      <div className="paste">
+        <p><b>יש לכם כבר משרה בעין?</b> מדביקים את הקישור שלה, ומקבלים קורות חיים שכתובים בדיוק בשבילה.</p>
+        <div className="paste-box"><span dir="ltr">alljobs.co.il/job/…</span><em>מותאם למשרה ✨</em></div>
+      </div>
+      <div className="row">
+        <Link href="/cv-builder" className="btn dark">לבניית קורות חיים</Link>
+      </div>
+    </ToolHead>
+  );
+}
+
+function AdvisorHead({ onChoose }: { onChoose: (m: AppMode) => void }) {
+  return (
+    <ToolHead id="tool-advisor" n="2" kicker="ייעוץ תעסוקתי AI" tone="sun" img="noa"
+      title="איבדתם כיוון? אף פעם לא מאוחר מדי"
+      lead="רוצים להחליף מקצוע, מתחילים מחדש, או פשוט לא יודעים מה הלאה? יועץ ה-AI שלנו (לא בן אדם, זמין בכל שעה) שואל, מקשיב, ועוזר לכם למצוא את עצמכם.">
+      <ul className="ticks">
+        <li>בודקים במה אתם טובים ומה מתאים לאופי שלכם</li>
+        <li>מקבלים כיוון: איזו עבודה, לימודים או עסק משלכם</li>
+        <li>מקבלים תוכנית ברורה, צעד אחרי צעד</li>
+      </ul>
+      <blockquote>״מתי לא שמתם לב שהזמן עובר?״</blockquote>
+      <div className="row"><button type="button" className="btn dark" onClick={() => onChoose("advisor")}>לשיחה עם יועץ ה-AI</button></div>
+    </ToolHead>
+  );
+}
+
+function ScoutSection({ onChoose }: { onChoose: (m: AppMode) => void }) {
+  const [on, setOn] = useState<Set<Term>>(() => new Set<Term>(["near", "early"]));
+  const { pup, box } = useEyes(on);
+  const N = on.size;
+  const sorted = useMemo(() => JOBS.map(([n, t], i) => ({ n, t, i, m: t.filter((x) => on.has(x)).length })).sort((a, b) => b.m - a.m || a.i - b.i), [on]);
+  const full = N ? sorted.filter((r) => r.m === N).length : JOBS.length;
+  const count = !N ? "מה חשוב לכם? סמנו." : full === 0 ? "אין התאמה מלאה. אלה הכי קרובות." : full === 1 ? "משרה אחת עונה על הכול" : `${full} משרות עונות על הכול`;
+
+  const toggle = (k: Term) => setOn((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
+
+  return (
+    <section className="hero scout-sec" id="tool-scout">
+      <div className="say">
+        <p className="tool-k light"><span className="num">3</span>הסקאוט, הרובוט שלנו</p>
+        <h2>משרות לפי כל התנאים שלכם</h2>
+        <p>מסמנים מה חשוב לכם, והסקאוט סורק את כל אתרי הדרושים ומסדר את המשרות לפי ההתאמה. נסו:</p>
         <div className="terms" role="group" aria-label="מה חשוב לכם">
           {(Object.keys(TERMS) as Term[]).map((k) => (
             <button key={k} type="button" aria-pressed={on.has(k)} onClick={() => toggle(k)}>{TERMS[k]}</button>
           ))}
         </div>
-        <button type="button" className="btn" onClick={() => onChoose("jobs")}>להתחיל בחינם</button>
+        <button type="button" className="btn" onClick={() => onChoose("jobs")}>לחיפוש עם הסקאוט</button>
       </div>
       <div className="field">
-        <div className="scout" ref={scout} aria-hidden="true">
-          <svg viewBox="-330 -350 660 520" strokeLinecap="round" strokeLinejoin="round">
-            <g stroke="#1D1438" strokeWidth="17">
-              <path d="M0,-212V-262" fill="none" /><circle cx="0" cy="-292" r="40" fill="#F5CF47" />
-              <rect x="-300" y="-70" width="84" height="152" rx="36" fill="#F5CF47" /><rect x="216" y="-70" width="84" height="152" rx="36" fill="#F5CF47" />
-              <rect x="-258" y="-212" width="516" height="424" rx="142" fill="#fff" />
-            </g>
-            <rect x="-196" y="-150" width="392" height="300" rx="104" fill="#26305E" />
-            <ellipse cx="-86" cy="-30" rx="42" ry="52" fill="#fff" /><ellipse cx="86" cy="-30" rx="42" ry="52" fill="#fff" />
-            <g className="pup" ref={pup} fill="#1D1438"><circle cx="-86" cy="-30" r="24" /><circle cx="86" cy="-30" r="24" /></g>
-            <path d="M-52,62Q0,112 52,62" fill="none" stroke="#F5CF47" strokeWidth="22" />
-          </svg>
-        </div>
+        <Robot pupRef={pup} boxRef={box} />
         <p className="count" aria-live="polite">{count}</p>
         <ol className="jobs">
           {sorted.map((r, k) => (
@@ -100,44 +205,12 @@ function Hero({ onChoose }: { onChoose: (m: AppMode) => void }) {
   );
 }
 
-function Doors({ onChoose }: { onChoose: (m: AppMode) => void }) {
-  const [open, setOpen] = useState(0);
-  const door = (i: number, cls: string, title: string, img: string, body: React.ReactNode) => (
-    <article className={`door ${cls} ${open === i ? "open" : ""}`} onClick={(e) => { if (!(e.target as Element).closest("a,.go-btn")) setOpen(i); }}>
-      <h3><button type="button" aria-expanded={open === i} aria-controls={`p${i}`}>{title}</button></h3>
-      <div className="pane" id={`p${i}`}><div>{body}</div><img src={`/c/${img}.webp`} alt="" width={400} height={640} loading="lazy" /></div>
-    </article>
-  );
-  const goLink = (label: string, on: () => void) => <a href="#" className="go-btn" onClick={(e) => { e.preventDefault(); on(); }}>{label}</a>;
-  return (
-    <section className="where" id="where">
-      <h2>איפה אתם עכשיו?</h2>
-      <div className="doors" data-on={open}>
-        {door(0, "d1", "לא יודעים מה הלאה", "noa", (<>
-          <p>יועץ הקריירה שלנו הוא יועץ AI, לא בן אדם. הוא שואל, מקשיב, ומראה לכם כיוונים שמתאימים לכם. בסוף יש תוכנית: מה עושים, צעד אחרי צעד.</p>
-          <blockquote>״מתי לא שמתם לב שהזמן עובר?״</blockquote>
-          {goLink("לשיחה עם יועץ ה-AI", () => onChoose("advisor"))}
-        </>))}
-        {door(1, "d2", "יודעים, ורק צריך למצוא", "omer", (<>
-          <p>הסקאוט, הרובוט שלנו, מחפש באתרי הדרושים לפי התנאים שלכם, ומסביר על כל משרה למה כן ולמה פחות.</p>
-          <dl><div><dt>למה כן</dt><dd>רבע שעה מהבית, מסיימים בארבע.</dd></div><div><dt>למה פחות</dt><dd>מבקשים אנגלית טובה.</dd></div></dl>
-          {goLink("לחיפוש עם הסקאוט", () => onChoose("jobs"))}
-        </>))}
-        {door(2, "d3", "כבר מצאתם משרה", "tamar", (<>
-          <p>שמים קישור למשרה, מספרים קצת על עצמכם, ומקבלים קורות חיים שכתובים בדיוק בשבילה.</p>
-          <p className="link"><span dir="ltr">alljobs.co.il/…</span></p>
-          <Link href="/cv-builder" className="go-btn">לקורות חיים לפי משרה</Link>
-        </>))}
-      </div>
-    </section>
-  );
-}
-
 function LibraryBand() {
   const T = catalog.totals;
   return (
-    <section className="lib" aria-labelledby="lib-h">
+    <section className="lib" id="tool-library" aria-labelledby="lib-h">
       <div>
+        <p className="tool-k"><span className="num">+</span>ספריית המדריכים</p>
         <h2 id="lib-h">לאלה שיכולים לעשות הכול לבד, יצרנו ספריית מדריכים</h2>
         <p>מדריכים מעשיים: כיוון, קורות חיים, לינקדאין, ראיונות, שכר, ורובריקה שלמה להייטק ובינה מלאכותית. לכל מדריך יש סרטון, מצגת ודפי משימות.</p>
         <Link href="/library" className="btn dark">לכל הפרטים ותוכן העניינים</Link>
@@ -164,7 +237,6 @@ function Turn() {
   const span = (i: number, t: string) => <span data-i={i} className={i < n ? "on" : ""}>{t}</span>;
   const line = (i: number, t: string) => <p data-i={i} className={`${i < n ? "on" : ""} ${i < n && n < 6 ? "now" : ""}`}>{t}</p>;
   return (
-    <>
     <section className="turn" id="cv" ref={sec}>
       <div className="stick">
         <h2>אתם מספרים מבולגן.<br />יוצא כתוב.</h2>
@@ -183,8 +255,6 @@ function Turn() {
         </div>
       </div>
     </section>
-    <div className="turn-after"><Link href="/cv-builder" className="btn">לבניית קורות חיים</Link></div>
-    </>
   );
 }
 
@@ -202,8 +272,8 @@ function Looks() {
         <h2>אותה מאיה, עשרים מראות</h2>
         <p>בוחרים תבנית וצבע. התוכן נשאר, והכול מסודר מחדש לבד.</p>
         <div className="thumbs" role="group" aria-label="תבניות">
-          {TEMPLATES.map((n, k) => (
-            <button key={n} type="button" aria-label={`תבנית ${n}`} aria-pressed={k === i} onClick={() => pick(k)}>
+          {TEMPLATES.map((nm, k) => (
+            <button key={nm} type="button" aria-label={`תבנית ${nm}`} aria-pressed={k === i} onClick={() => pick(k)}>
               <img src={`/c/t${k}.webp`} alt="" loading="lazy" width={760} height={988} />
             </button>
           ))}
@@ -254,7 +324,7 @@ function Talk({ onChoose }: { onChoose: (m: AppMode) => void }) {
           {ANSWERS.map(([t], k) => <button key={k} type="button" aria-pressed={a === k} onClick={() => setA(k)}>{t}</button>)}
         </div>
         <p className="reply" aria-live="polite">{ANSWERS[a][1]}</p>
-        <p>אצל יועץ ה-AI מתרגלים ראיון מדומה, ומקבלים תגובה לתשובות שלכם. לפני שזה אמיתי.</p>
+        <p>אצל יועץ ה-AI מתרגלים גם ראיון מדומה, ומקבלים תגובה לתשובות שלכם. לפני שזה אמיתי.</p>
         <button type="button" className="btn dark" style={{ marginTop: 24 }} onClick={() => onChoose("advisor")}>לתרגול ראיון</button>
       </div>
     </section>
@@ -263,7 +333,7 @@ function Talk({ onChoose }: { onChoose: (m: AppMode) => void }) {
 
 function Track() {
   const [st, setSt] = useState([2, 1, 1, 0]);
-  const names = ["נציגת שירות", "מנהלת משרד", "מתאמת פגישות", "רכז גיוס"];
+  const names = ["נציגת שירות", "מזכירה רפואית", "מתאמת פגישות", "רכז גיוס"];
   const sent = st.filter((x) => x >= 1).length, iv = st.filter((x) => x === 2).length;
   return (
     <section className="track">
@@ -324,18 +394,20 @@ function End({ onChoose }: { onChoose: (m: AppMode) => void }) {
   );
 }
 
-export default function ConceptHome({ onChoose, afterDoors }: { onChoose: (mode: AppMode) => void; afterDoors?: React.ReactNode }) {
+export default function ConceptHome({ onChoose, howItWorks }: { onChoose: (mode: AppMode) => void; howItWorks?: React.ReactNode }) {
   return (
     <div className="whc">
       <Hero onChoose={onChoose} />
-      <Doors onChoose={onChoose} />
-      {afterDoors}
-      <LibraryBand />
+      <div id="how">{howItWorks}</div>
+      <CvHead />
       <Turn />
       <Looks />
       <Score />
+      <AdvisorHead onChoose={onChoose} />
       <Talk onChoose={onChoose} />
+      <ScoutSection onChoose={onChoose} />
       <Track />
+      <LibraryBand />
       <Price />
       <End onChoose={onChoose} />
     </div>

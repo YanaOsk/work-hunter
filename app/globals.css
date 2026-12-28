@@ -1,7 +1,13 @@
 @import "tailwindcss";
 
 /* Rubik: עברית מקובץ אחד, לטינית מהשני (layout.tsx) */
-:root { --font-rubik: var(--font-rubik-he), var(--font-rubik-lat); }
+:root {
+  --font-rubik: var(--font-rubik-he), var(--font-rubik-lat);
+  /* הגופנים הישנים (גוגל) הוסרו; השמות נשארים כדי שכל ההפניות אליהם יעבדו */
+  --font-inter: system-ui, "Segoe UI", Arial;
+  --font-jakarta: system-ui, "Segoe UI", Arial;
+  --font-geist-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
 
 /* ── Mobile base ─────────────────────────────────────────────────────────── */
 html, body {
