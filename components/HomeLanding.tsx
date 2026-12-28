@@ -11,6 +11,7 @@ import SiteFooter from "./SiteFooter";
 import FadeIn from "./FadeIn";
 import IndustriesSection from "./IndustriesSection";
 import LibraryPromo from "./library/LibraryPromo";
+import ToolsGuide from "./ToolsGuide";
 
 interface Props {
   onChoose: (mode: AppMode) => void;
@@ -44,6 +45,10 @@ export default function HomeLanding({ onChoose }: Props) {
       <div className="relative z-10">
         <HeroSection onChoose={onChoose} />
         <LiveStatsBar />
+
+        <FadeIn>
+          <ToolsGuide onChoose={onChoose} />
+        </FadeIn>
 
         <Divider />
         <FadeIn>
