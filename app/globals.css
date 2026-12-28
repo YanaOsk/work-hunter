@@ -886,3 +886,7 @@ html.light .nav-glass > div :is(.text-white\/70, .text-white\/80):hover { color:
 .nav-glass > div :is([style*="var(--accent)"], .text-on-color),
 html.light .nav-glass > div :is([style*="var(--accent)"], .text-on-color),
 .nav-glass > div [style*="var(--accent)"] *, html.light .nav-glass > div [style*="var(--accent)"] * { color: #1D1438 !important; }
+/* עיגול האווטר בניווט: צהוב, כדי שלא ייבלע בסגול */
+.nav-glass > div .rounded-full.bg-purple-600 { background: #F5CF47 !important; color: #1D1438 !important; }
+/* כפתורי מעבר צבע סגול: טקסט לבן */
+[class*="from-purple-"].text-white, html.light [class*="from-purple-"].text-white { color: #fff !important; }
