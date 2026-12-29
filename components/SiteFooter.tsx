@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLanguage } from "./LanguageProvider";
 import { t } from "@/lib/i18n";
 import LogoMark from "./LogoMark";
+import { BUSINESS } from "@/lib/business";
 
 export default function SiteFooter() {
   const { lang } = useLanguage();
@@ -34,6 +35,7 @@ export default function SiteFooter() {
             { href: "/contact", label: "צרו קשר" },
             { href: "/privacy", label: "פרטיות" },
             { href: "/terms", label: "תנאי שימוש" },
+            { href: "/accessibility", label: "הצהרת נגישות" },
           ],
         },
       ]
@@ -60,6 +62,7 @@ export default function SiteFooter() {
             { href: "/contact", label: "Contact" },
             { href: "/privacy", label: "Privacy" },
             { href: "/terms", label: "Terms" },
+            { href: "/accessibility", label: "Accessibility" },
           ],
         },
       ];
@@ -82,6 +85,11 @@ export default function SiteFooter() {
               {he
                 ? "חיפוש עבודה חכם, מונחה בינה מלאכותית, בעברית."
                 : "AI-powered job search, built for the Israeli market."}
+            </p>
+            <p className="text-xs leading-relaxed mt-3" style={{ color: `rgba(var(--foreground-rgb),0.60)` }}>
+              <a href={BUSINESS.phoneHref} dir="ltr" className="hover:opacity-90 transition">{BUSINESS.phone}</a>
+              <br />
+              {he ? BUSINESS.addressHe : BUSINESS.addressEn}
             </p>
           </div>
 

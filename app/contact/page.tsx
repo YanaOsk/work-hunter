@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 import SiteFooter from "@/components/SiteFooter";
+import { BUSINESS } from "@/lib/business";
 import Link from "next/link";
 
 export default function ContactPage() {
@@ -57,6 +58,11 @@ export default function ContactPage() {
               ? "נשמח לשמוע מכם — שאלה, הצעה או כל בעיה שנתקלתם בה."
               : "We'd love to hear from you — a question, suggestion, or any issue you've encountered."}
           </p>
+          <ul className="mt-5 space-y-1.5 text-white/70 text-sm" dir={he ? "rtl" : "ltr"}>
+            <li>{he ? "טלפון" : "Phone"}: <a href={BUSINESS.phoneHref} className="text-purple-400 hover:text-purple-300 underline" dir="ltr">{BUSINESS.phone}</a></li>
+            <li>{he ? "כתובת" : "Address"}: {he ? BUSINESS.addressHe : BUSINESS.addressEn}</li>
+            <li>{he ? "מייל" : "Email"}: <a href={`mailto:${BUSINESS.email}`} className="text-purple-400 hover:text-purple-300 underline" dir="ltr">{BUSINESS.email}</a></li>
+          </ul>
         </div>
 
         {sent ? (

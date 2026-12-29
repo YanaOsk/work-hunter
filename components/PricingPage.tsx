@@ -1,8 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useState } from "react";
 import { useLanguage } from "./LanguageProvider";
 import { t } from "@/lib/i18n";
 import { renderMixedText } from "@/lib/rtl";
@@ -21,20 +19,8 @@ const PLAN_IDS: Record<string, string> = {
 export default function PricingPage() {
   const { lang } = useLanguage();
   const tx = t[lang];
-  const router = useRouter();
-  const { status } = useSession();
   const [toast, setToast] = useState<string | null>(null);
   const [openFeature, setOpenFeature] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (status === "unauthenticated") {
-      router.push("/auth/signin?callbackUrl=/pricing");
-    }
-  }, [status, router]);
-
-  if (status === "loading" || status === "unauthenticated") {
-    return <div className="min-h-screen" style={{ background: "var(--background)" }} />;
-  }
 
   const faqs = [
     { q: tx.faq1Q, a: tx.faq1A },

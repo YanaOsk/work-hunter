@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { findPurchasable, type Plan } from "@/lib/plans";
 import { queueAutoStart } from "@/lib/autoStart";
 
@@ -23,6 +24,7 @@ export default function CheckoutPage({
   const plan: Plan | null = findPurchasable(planId);
 
   const [loading, setLoading] = useState(false);
+  const [terms, setTerms] = useState(false);
   const [error, setError] = useState(failed ? "התשלום לא הושלם. אפשר לנסות שוב." : "");
   const [success, setSuccess] = useState(false);
   const [verifyTimedOut, setVerifyTimedOut] = useState(false);
@@ -88,13 +90,14 @@ export default function CheckoutPage({
   }
 
   async function handlePay() {
+    if (!terms) { setError("צריך לאשר את תנאי השימוש לפני התשלום."); return; }
     setLoading(true);
     setError("");
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planId, returnTo: returnTo ? decodeURIComponent(returnTo) : undefined }),
+        body: JSON.stringify({ planId, returnTo: returnTo ? decodeURIComponent(returnTo) : undefined, terms }),
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok || !d.url) throw new Error(d.error ?? `שגיאה (${res.status})`);
@@ -273,6 +276,15 @@ export default function CheckoutPage({
             בלחיצה על התשלום תועברו לדף תשלום מאובטח של Morning (חשבונית ירוקה). תשלום חד-פעמי למסלול, בלי חידוש אוטומטי. הקבלה תישלח למייל שלכם.
           </p>
         </div>
+
+        {/* אישור התנאים לפני רכישה */}
+        <label className="flex items-start gap-3 text-white/70 text-sm leading-relaxed cursor-pointer px-1">
+          <input type="checkbox" className="mt-1 w-4 h-4 shrink-0 accent-[#5E6AD2]" checked={terms}
+            onChange={(e) => { setTerms(e.target.checked); if (e.target.checked) setError(""); }} />
+          <span>
+            קראתי ואני מאשר/ת את <Link href="/terms" target="_blank" className="text-purple-400 hover:text-purple-300 underline">תנאי השימוש והביטול</Link> ואת <Link href="/privacy" target="_blank" className="text-purple-400 hover:text-purple-300 underline">מדיניות הפרטיות</Link>
+          </span>
+        </label>
 
         {/* Error */}
         {error && (

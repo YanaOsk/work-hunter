@@ -660,7 +660,7 @@ export const t = {
     footerTerms: "Terms",
     footerContact: "Contact",
     footerBlog: "Blog",
-    footerRights: "© Work Hunter 2025 · Built with love in Israel",
+    footerRights: "© Work Hunter · Built with love in Israel",
 
     // Who we are (legacy — kept for safety)
     whoWeAreTitle: "Who we are",
@@ -1545,7 +1545,7 @@ export const t = {
     footerTerms: "תנאי שימוש",
     footerContact: "צור קשר",
     footerBlog: "בלוג",
-    footerRights: "© Work Hunter 2025 · נבנה באהבה בישראל",
+    footerRights: "© Work Hunter · נבנה באהבה בישראל",
 
     // Who we are (legacy)
     whoWeAreTitle: "מי אנחנו?",

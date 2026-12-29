@@ -16,10 +16,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { planId, returnTo } = await req.json();
+    const { planId, returnTo, terms } = await req.json();
     const plan = typeof planId === "string" ? findPurchasable(planId) : null;
     if (!plan || plan.price <= 0) {
       return NextResponse.json({ error: "Invalid plan" }, { status: 400 });
+    }
+    if (terms !== true) {
+      return NextResponse.json({ error: "צריך לאשר את תנאי השימוש" }, { status: 400 });
     }
     if (!process.env.DATABASE_URL || !morningConfigured()) {
       return NextResponse.json({ error: "התשלום לא זמין כרגע. נסו שוב מאוחר יותר." }, { status: 503 });

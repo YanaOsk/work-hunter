@@ -1,17 +1,19 @@
 ﻿import type { Metadata } from "next";
 import Link from "next/link";
 import SiteFooter from "@/components/SiteFooter";
+import { BUSINESS } from "@/lib/business";
+import { LIBRARY_PRODUCT, ONE_TIME_PRODUCTS } from "@/lib/plans";
 
 export const metadata: Metadata = {
   title: "תנאי שימוש | Work Hunter",
   description: "תנאי השימוש של Work Hunter — הגדרות, זכויות, מגבלות ומדיניות ביטול.",
 };
 
-const LAST_UPDATED = "25 בדצמבר 2026";
+const LAST_UPDATED = "29 בדצמבר 2026";
 const COMPANY = "Work Hunter";
-const EMAIL = "team.workhunter.il@gmail.com";
-// מפעיל השירות — בלי פרטים אישיים, כתובת או טלפון (בקשת יאנה, 25.12.2026)
-const OPERATOR = "דביר גזלה";
+const EMAIL = BUSINESS.email;
+// טלפון וכתובת נוספו לבקשת דביר, 29.12.2026 (נדרש לאישור הסליקה)
+const OPERATOR = BUSINESS.operator;
 
 export default function TermsPage() {
   return (
@@ -126,6 +128,18 @@ export default function TermsPage() {
                 <p className="text-white font-medium mb-1">מנוי שנתי — ₪249</p>
                 <p className="text-sm">גישה מלאה למשך 365 יום ממועד הרכישה. תשלום חד-פעמי.</p>
               </div>
+              <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+                <p className="text-white font-medium mb-1">{LIBRARY_PRODUCT.nameHe} — ₪{LIBRARY_PRODUCT.price}</p>
+                <p className="text-sm">מדריכים, סרטונים, מצגות ודפי משימות דיגיטליים, עם גישה קבועה בקישור אישי. תשלום חד-פעמי, בלי צורך בחשבון.</p>
+              </div>
+              <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+                <p className="text-white font-medium mb-2">רכישות חד-פעמיות</p>
+                <ul className="text-sm space-y-1.5">
+                  {ONE_TIME_PRODUCTS.map((p) => (
+                    <li key={p.id}>{p.nameHe} — ₪{p.price}: {p.featuresHe.join(", ")}.</li>
+                  ))}
+                </ul>
+              </div>
             </div>
 
             <p className="mt-4">
@@ -140,6 +154,9 @@ export default function TermsPage() {
               השירות הוא שירות דיגיטלי של מידע ותוכן, שנפתח לשימוש מיד עם התשלום. בהתאם לסעיף 14ג(ד) לחוק הגנת הצרכן,
               התשנ&quot;א-1981, זכות הביטול בעסקת מכר מרחוק אינה חלה על מידע ותוכן דיגיטלי שאספקתם החלה.
               לכן, ברגע שהמסלול נפתח ונעשה בו שימוש, לא יינתן החזר כספי, מלא או חלקי, גם אם לא ניצלתם את כל תקופת המסלול.
+            </p>
+            <p className="mt-3">
+              סעיף זה חל על כל מה שנמכר באתר: המנויים, הרכישות החד-פעמיות וספריית המדריכים.
             </p>
             <p className="mt-3">
               <span className="text-white/90 font-medium">לפני כל שימוש:</span> אם רכשתם מסלול ולא השתמשתם בו כלל, אפשר לבקש ביטול
@@ -232,9 +249,11 @@ export default function TermsPage() {
             <p>
               מפעיל השירות: {OPERATOR}. לשאלות, בקשות ביטול, הצעות או תלונות:
             </p>
-            <p className="mt-2">
-              <a href={`mailto:${EMAIL}`} className="text-purple-400 hover:text-purple-300 underline" dir="ltr">{EMAIL}</a>
-            </p>
+            <ul className="mt-2 space-y-1.5">
+              <li>טלפון: <a href={BUSINESS.phoneHref} className="text-purple-400 hover:text-purple-300 underline" dir="ltr">{BUSINESS.phone}</a></li>
+              <li>כתובת: {BUSINESS.addressHe}</li>
+              <li>מייל: <a href={`mailto:${EMAIL}`} className="text-purple-400 hover:text-purple-300 underline" dir="ltr">{EMAIL}</a></li>
+            </ul>
           </section>
 
         </div>
