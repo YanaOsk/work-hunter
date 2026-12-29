@@ -1,7 +1,7 @@
 import { sql } from "./db";
 import { getAllUsers } from "./users";
 import { hasFreeAccess } from "./access";
-import { ensureUserEmailColumn } from "./analytics";
+import { ensureUserEmailColumn, linkClicksToUsers } from "./analytics";
 import { buildJourney, clickLabel, pageLabel, summarize, type Journey, type JourneyFacts } from "./userJourney";
 import { assignEvents, tellStory, type RawEvent } from "./userStory";
 
@@ -23,7 +23,9 @@ async function rows(q: PromiseLike<unknown>): Promise<Row[]> {
 }
 
 /** האירועים האחרונים, משויכים למשתמשים. הכללים לשיוך ב-assignEvents. */
-async function eventsByUser(users: { email: string; createdAt: string }[]) {
+async function eventsByUser(users: { email: string; createdAt: string }[]): Promise<Map<string, RawEvent[]>> {
+  if (!linkClicksToUsers()) return new Map();
+  await ensureUserEmailColumn();
   const list = await rows(sql()`
     SELECT session_id, user_email, type, path, label, referrer, timestamp
     FROM analytics_events ORDER BY timestamp DESC, id DESC LIMIT 20000`);
@@ -37,7 +39,6 @@ async function eventsByUser(users: { email: string; createdAt: string }[]) {
 export type JourneyWithStory = Journey & { story: string[] };
 
 export async function getUserJourneys() {
-  await ensureUserEmailColumn();
   const db = sql();
   // בלי המנהלת ובלי משתמשי הבדיקה האוטומטית של האתר
   const users = (await getAllUsers()).filter((u) => !hasFreeAccess(u.email) && !u.email.toLowerCase().endsWith("@workhunter.dev"));
@@ -88,7 +89,6 @@ export interface TimelineItem { at: string; page: string; click: string | null }
 
 /** הצעדים האחרונים של משתמש אחד, מהחדש לישן: עמודים שנפתחו וכפתורים שנלחצו. */
 export async function getUserTimeline(email: string): Promise<TimelineItem[]> {
-  await ensureUserEmailColumn();
   const list = (await eventsByUser(await getAllUsers())).get(email.toLowerCase()) ?? [];
   return list.slice(-200).reverse().map((e) => ({
     at: e.at,

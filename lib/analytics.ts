@@ -17,6 +17,12 @@ export interface AnalyticsEvent {
   userEmail?: string;
 }
 
+/**
+ * האם לקשר עמודים ולחיצות לשם המשתמש. כבוי עד שהמשפט המתאים מופיע בעמוד הפרטיות (דביר מאשר את הנוסח).
+ * להפעלה: משתנה הסביבה USER_CLICK_TRACKING=1.
+ */
+export const linkClicksToUsers = () => process.env.USER_CLICK_TRACKING === "1";
+
 let columnReady: Promise<unknown> | null = null;
 /** מוסיף פעם אחת את העמודה שמקשרת אירוע למשתמש (למעקב "מה עשו המשתמשים"). */
 export function ensureUserEmailColumn() {
@@ -59,8 +65,21 @@ export async function resetAnalytics(): Promise<number> {
 }
 
 export async function recordEvent(event: AnalyticsEvent) {
-  await ensureUserEmailColumn();
   const db = sql();
+  if (!linkClicksToUsers() || !event.userEmail) {
+    await db`
+      INSERT INTO analytics_events
+        (type, path, event, label, session_id, country, country_code, region, city, referrer, timestamp, is_new_session)
+      VALUES (
+        ${event.type}, ${event.path}, ${event.event ?? null}, ${event.label ?? null},
+        ${event.sessionId}, ${event.country ?? null}, ${event.countryCode ?? null},
+        ${event.region ?? null}, ${event.city ?? null}, ${event.referrer ?? null},
+        ${event.timestamp}, ${event.isNewSession ?? null}
+      )
+    `;
+    return;
+  }
+  await ensureUserEmailColumn();
   await db`
     INSERT INTO analytics_events
       (type, path, event, label, session_id, country, country_code, region, city, referrer, timestamp, is_new_session, user_email)
@@ -68,7 +87,7 @@ export async function recordEvent(event: AnalyticsEvent) {
       ${event.type}, ${event.path}, ${event.event ?? null}, ${event.label ?? null},
       ${event.sessionId}, ${event.country ?? null}, ${event.countryCode ?? null},
       ${event.region ?? null}, ${event.city ?? null}, ${event.referrer ?? null},
-      ${event.timestamp}, ${event.isNewSession ?? null}, ${event.userEmail?.toLowerCase() ?? null}
+      ${event.timestamp}, ${event.isNewSession ?? null}, ${event.userEmail.toLowerCase()}
     )
   `;
 }

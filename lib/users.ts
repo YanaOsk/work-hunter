@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { sql } from "./db";
-import { ensureUserEmailColumn } from "./analytics";
+import { ensureUserEmailColumn, linkClicksToUsers } from "./analytics";
 
 function hashPassword(password: string, salt: string): string {
   return crypto.pbkdf2Sync(password, salt, 100_000, 64, "sha512").toString("hex");
@@ -67,6 +67,7 @@ export async function deleteUser(id: string): Promise<boolean> {
   const db = sql();
   // משתמש שנמחק: המעקב אחריו מתנתק ממנו ונשאר אנונימי
   const unlink = async (email: string) => {
+    if (!linkClicksToUsers()) return;
     await ensureUserEmailColumn();
     await db`UPDATE analytics_events SET user_email = NULL WHERE user_email = ${email.toLowerCase()}`;
   };

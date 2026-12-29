@@ -48,7 +48,7 @@ function Card({ j }: { j: JourneyWithStory }) {
       {gone && <p className="text-white text-sm font-semibold mt-3">עצר: {j.stoppedAt}</p>}
 
       <button type="button" onClick={toggle} aria-expanded={open} className="mt-3 min-h-11 text-sm font-medium text-purple-300">
-        {open ? "סגירה" : "כל הלחיצות והעמודים"}
+        {open ? "סגירה" : "פירוט"}
       </button>
 
       {open && (
@@ -68,7 +68,7 @@ function Card({ j }: { j: JourneyWithStory }) {
             ))}
           </ul>
           {!j.tracked ? (
-            <p className="text-white/50 text-sm">אין עדיין תיעוד של עמודים ולחיצות. הוא יתחיל כשהמשתמש ייכנס שוב.</p>
+            <p className="text-white/50 text-sm">אין תיעוד של עמודים ולחיצות למשתמש הזה.</p>
           ) : error ? (
             <p className="text-rose-400 text-sm">הטעינה נכשלה. סגרו ופתחו שוב.</p>
           ) : !items ? (
