@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { getConversation, deleteConversation, updateConversation, generateConversationTitle } from "@/lib/conversations";
 import type { ConversationMessage } from "@/lib/conversations";
 import type { JobResult } from "@/lib/types";
+import { canSeeJobs, lockJobs } from "@/lib/scoutAccess";
 
 export async function GET(
   _req: Request,
@@ -19,7 +20,7 @@ export async function GET(
   if (!conv) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
-  return NextResponse.json(conv);
+  return NextResponse.json(lockJobs(conv, await canSeeJobs(session.user.email)));
 }
 
 export async function PATCH(

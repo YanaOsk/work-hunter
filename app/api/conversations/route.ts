@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { saveConversation, listConversations, generateConversationTitle } from "@/lib/conversations";
 import type { ConversationMessage } from "@/lib/conversations";
 import type { JobResult } from "@/lib/types";
+import { canSeeJobs, lockJobs } from "@/lib/scoutAccess";
 
 async function getUserId() {
   const session = await getServerSession(authOptions);
@@ -14,8 +15,8 @@ async function getUserId() {
 export async function GET() {
   const userId = await getUserId();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const conversations = await listConversations(userId);
-  return NextResponse.json(conversations);
+  const [conversations, allowed] = await Promise.all([listConversations(userId), canSeeJobs(userId)]);
+  return NextResponse.json(conversations.map((c) => lockJobs(c, allowed)));
 }
 
 export async function POST(req: NextRequest) {

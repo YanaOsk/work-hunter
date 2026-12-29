@@ -32,6 +32,12 @@ const emptyProfile: UserProfile = {
   clarifyingQuestions: [],
 };
 
+/** חיפוש תקין שלא מצא כלום הוא לא שגיאה. כל דבר אחר (תקלה, ניתוק, זמן שנגמר) כן. */
+function searchFailed(e: unknown, lang: string): string | null {
+  if (e instanceof Error && e.message === "empty") return null;
+  return lang === "he" ? "החיפוש לא הושלם. נסו שוב בעוד רגע." : "The search didn't finish. Please try again in a moment.";
+}
+
 async function readSearchStream(
   res: Response,
   onJob: (job: JobResult) => void,
@@ -98,11 +104,8 @@ export default function Home() {
   const [showWelcome, setShowWelcome] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
-  const [isSubscribed, setIsSubscribed] = useState(() => {
-    if (typeof window === "undefined") return false;
-    const params = new URLSearchParams(window.location.search);
-    return !!params.get("fromCheckout") && !params.get("credit") && !!sessionStorage.getItem("wh_pending_jobs");
-  });
+  // נקבע רק לפי תשובת השרת. בעבר הכתובת ?fromCheckout=1 לבדה פתחה את כל המשרות בלי תשלום.
+  const [isSubscribed, setIsSubscribed] = useState(false);
   const [hadFileUpload, setHadFileUpload] = useState(false);
   const [resumeConv, setResumeConv] = useState<{
     id: string;
@@ -128,7 +131,6 @@ export default function Home() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (!params.get("fromCheckout")) return;
-    const viaCredit = !!params.get("credit");
     window.history.replaceState({}, "", "/");
     try {
       const saved = sessionStorage.getItem("wh_pending_jobs");
@@ -137,7 +139,6 @@ export default function Home() {
       sessionStorage.removeItem("wh_pending_jobs");
       if (restoredJobs.length > 0) {
         setState({ ...initialState, phase: "results", jobResults: restoredJobs, userProfile: emptyProfile });
-        if (!viaCredit) setIsSubscribed(true);
       }
     } catch {}
   }, []);
@@ -256,9 +257,9 @@ export default function Home() {
             sessionStorage.setItem("wh_jobs", JSON.stringify(collectedJobs));
           },
         );
-      } catch {
+      } catch (e) {
         if (!streamStarted)
-          setState({ ...initialState, phase: "results", jobResults: [], userProfile: emptyProfile });
+          setState({ ...initialState, phase: "results", jobResults: [], userProfile: emptyProfile, error: searchFailed(e, lang) });
       } finally {
         setIsStreaming(false);
         sessionStorage.removeItem("wh_searching_ctx");
@@ -346,9 +347,9 @@ export default function Home() {
               setState({ ...initialState, phase: "results", jobResults: [], entryPath: path, userProfile: emptyProfile });
             },
           );
-        } catch {
+        } catch (e) {
           if (!streamStarted) {
-            setState({ ...initialState, phase: "results", jobResults: [], userProfile: emptyProfile });
+            setState({ ...initialState, phase: "results", jobResults: [], userProfile: emptyProfile, error: searchFailed(e, lang) });
           }
         } finally {
           setIsStreaming(false);
@@ -388,7 +389,7 @@ export default function Home() {
   ) => {
     scoutContextRef.current = { context, messages: convMessages, convId: existingConvId };
     if (state.userProfile) saveProfile(state.userProfile);
-    setState((s) => ({ ...s, phase: "searching" }));
+    setState((s) => ({ ...s, phase: "searching", error: null }));
     setIsStreaming(true);
     sessionStorage.setItem("wh_searching_ctx", context);
 
@@ -465,12 +466,11 @@ export default function Home() {
       );
     } catch (e) {
       if (!streamStarted) {
-        const emptyButFinished = e instanceof Error && e.message === "empty";
         setState((s) => ({
           ...s,
           phase: "results",
           jobResults: [],
-          error: emptyButFinished ? s.error : (lang === "he" ? "החיפוש לא הושלם. נסו שוב בעוד רגע." : "The search didn't finish. Please try again."),
+          error: searchFailed(e, lang),
         }));
       }
     } finally {
@@ -527,9 +527,9 @@ export default function Home() {
           setState((s) => ({ ...s, jobResults: [...s.jobResults].sort((a, b) => b.matchScore - a.matchScore) }));
         },
       );
-    } catch {
+    } catch (e) {
       if (!streamStarted) {
-        setState((s) => ({ ...s, phase: "results", jobResults: [] }));
+        setState((s) => ({ ...s, phase: "results", jobResults: [], error: searchFailed(e, lang) }));
       }
     } finally {
       setIsStreaming(false);
@@ -592,6 +592,7 @@ export default function Home() {
           demoMode={demoMode}
           isSubscribed={isSubscribed}
           isStreaming={isStreaming}
+          searchError={state.error}
           onReset={handleReset}
           onRefine={scoutContextRef.current ? handleRefineSearch : undefined}
           onFindSimilar={scoutContextRef.current ? handleFindSimilar : undefined}

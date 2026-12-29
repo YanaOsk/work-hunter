@@ -26,7 +26,7 @@ export default function ConversationPage() {
   const router = useRouter();
   const { lang } = useLanguage();
   const he = lang === "he";
-  const [conv, setConv] = useState<ConversationFull | null>(null);
+  const [conv, setConv] = useState<(ConversationFull & { jobsLocked?: number }) | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -116,6 +116,19 @@ export default function ConversationPage() {
                 </div>
               ))}
             </div>
+
+            {/* משרות נעולות: רק הכמות, בלי פרטים */}
+            {!!conv.jobsLocked && (
+              <div className="rounded-2xl bg-white/5 border border-purple-500/30 px-5 py-6 text-center">
+                <p className="text-white font-semibold text-base">
+                  {he ? (conv.jobsLocked === 1 ? "בחיפוש הזה נמצאה משרה אחת" : `בחיפוש הזה נמצאו ${conv.jobsLocked} משרות`) : `${conv.jobsLocked} jobs found in this search`}
+                </p>
+                <p className="text-white/70 text-sm mt-1.5">{he ? "כדי לראות אותן צריך מנוי. המנוי כולל את כל הכלים באתר." : "You need a plan to see them. Every plan includes all the tools."}</p>
+                <Link href="/pricing" className="inline-flex items-center min-h-11 mt-4 px-6 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold transition">
+                  {he ? "לבחירת מנוי" : "Choose a plan"}
+                </Link>
+              </div>
+            )}
 
             {/* Jobs found */}
             {conv.jobs.length > 0 && (

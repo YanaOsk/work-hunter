@@ -16,9 +16,8 @@ import {
 } from "@/lib/applicationTracker";
 import { DEFAULT_ADVISOR_ID } from "@/lib/advisorState";
 import SubscriptionModal from "./SubscriptionModal";
+import ScoutGate from "./ScoutGate";
 import { SCOUT_CREDIT_JOBS } from "@/lib/plans";
-
-const FREE_RESULTS = 1;
 
 interface Props {
   jobs: JobResult[];
@@ -27,6 +26,8 @@ interface Props {
   demoMode: boolean;
   isSubscribed?: boolean;
   isStreaming?: boolean;
+  /** החיפוש נכשל (להבדיל מחיפוש תקין שלא מצא כלום) */
+  searchError?: string | null;
   onReset: () => void;
   onRefine?: () => void;
   onFindSimilar?: (job: JobResult) => void;
@@ -150,6 +151,7 @@ export default function ResultsPhase({
   demoMode,
   isSubscribed = false,
   isStreaming = false,
+  searchError = null,
   onReset,
   onRefine,
   onFindSimilar,
@@ -268,7 +270,9 @@ export default function ResultsPhase({
     return list;
   }, [deduped, filterRemote, filterMinScore, filterSaved, filterLocation, filterJobType, filterMinSalary, sortKey, savedIds]);
 
-  const shownLimit = creditUnlocked ? SCOUT_CREDIT_JOBS : FREE_RESULTS;
+  // בלי מנוי (או שיחת סקאוט שנקנתה) לא מוצגת אף משרה, גם לא תוך כדי החיפוש (יאנה, 29.12.2026)
+  const locked = !isSubscribed && !demoMode && !creditUnlocked;
+  const shownLimit = SCOUT_CREDIT_JOBS;
   const showPaywall = !isSubscribed && !demoMode && !isStreaming && filtered.length > shownLimit;
   const visibleJobs = showPaywall ? filtered.slice(0, shownLimit) : filtered;
   const hiddenCount = showPaywall ? filtered.length - shownLimit : 0;
@@ -401,7 +405,7 @@ export default function ResultsPhase({
                 {savedCount}
               </Link>
             )}
-            {!isStreaming && (
+            {!isStreaming && !locked && deduped.length > 0 && (
               <button
                 onClick={() => setShowEmail(true)}
                 className="text-white/50 hover:text-white/80 text-xs border border-white/15 hover:border-white/30 px-2.5 py-1.5 rounded-xl transition flex items-center gap-1"
@@ -448,6 +452,36 @@ export default function ResultsPhase({
           </div>
         )}
 
+        {locked && jobs.length > 0 ? (
+          <ScoutGate
+            count={deduped.length}
+            searching={isStreaming}
+            lang={lang}
+            onChoose={() => {
+              try { sessionStorage.setItem("wh_pending_jobs", JSON.stringify(jobs)); } catch {}
+              setShowSubModal(true);
+            }}
+            credit={scoutCredits > 0 ? {
+              label: lang === "he" ? "פתיחה עם שיחת הסקאוט שקניתם" : "Open with your Scout credit",
+              busy: unlocking,
+              onUse: unlockWithCredit,
+            } : null}
+          />
+        ) : jobs.length === 0 && !isStreaming ? (
+          <div className="text-center py-16 max-w-md mx-auto">
+            <h2 className="text-white text-2xl font-bold">
+              {searchError ? (lang === "he" ? "החיפוש לא הצליח הפעם" : "The search didn't go through") : (lang === "he" ? "לא מצאנו הפעם משרות שמתאימות" : "No matching jobs this time")}
+            </h2>
+            <p className="text-white/70 text-base mt-3">
+              {searchError
+                ? (lang === "he" ? "זו תקלה אצלנו, לא משהו שעשיתם. נסו שוב בעוד כמה דקות." : "This one is on us. Please try again in a few minutes.")
+                : (lang === "he" ? "כדאי לספר לסקאוט על עוד תפקידים או אזורים, ולחפש שוב." : "Tell Scout about more roles or areas and search again.")}
+            </p>
+            <button type="button" onClick={onRefine ?? onReset} className="mt-6 min-h-12 px-8 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold transition">
+              {lang === "he" ? "חזרה לסקאוט" : "Back to Scout"}
+            </button>
+          </div>
+        ) : (<>
         {/* Filters + sort row */}
         <div className="flex flex-wrap items-center gap-2 mb-6">
           <button
@@ -687,6 +721,8 @@ export default function ResultsPhase({
           </div>
         )}
 
+        </>)}
+
         <div className="mt-10 pt-6 border-t border-white/10 text-center">
           <p className="text-white/30 text-xs">{tx.footerNote}</p>
         </div>
@@ -702,7 +738,7 @@ export default function ResultsPhase({
 
       {showSubModal && (
         <SubscriptionModal
-          hiddenCount={hiddenCount}
+          hiddenCount={locked ? deduped.length : hiddenCount}
           trigger="jobs"
           returnTo="/?fromCheckout=1"
           onClose={() => setShowSubModal(false)}

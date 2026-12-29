@@ -206,7 +206,16 @@ async function generateSearchPlan(profileText: string): Promise<SearchPlan> {
   return JSON.parse(clean);
 }
 
-async function serperSearch(query: string, sites: string, lang: string, isTech = true): Promise<SerperResult[]> {
+/** ספק החיפוש לא ענה על אף שאילתה (למשל נגמרו הקרדיטים). זו תקלה, לא "אין משרות". */
+export class SearchProviderError extends Error {
+  constructor(reason: string) {
+    super(reason);
+    this.name = "SearchProviderError";
+  }
+}
+
+/** מחזיר null כשהספק נכשל, ומערך (אולי ריק) כשהוא ענה. */
+async function serperSearch(query: string, sites: string, lang: string, isTech = true, onFail?: (reason: string) => void): Promise<SerperResult[] | null> {
   const apiKey = process.env.SERPER_API_KEY;
   if (!apiKey || apiKey === "your_serper_api_key_here") return [];
   // Non-tech boards have lower posting volume — use 3-month window instead of 1-month
@@ -220,18 +229,21 @@ async function serperSearch(query: string, sites: string, lang: string, isTech =
     if (!response.ok) {
       const body = await response.text().catch(() => "");
       console.warn(`[serperSearch] HTTP ${response.status}: ${body.slice(0, 160)}`);
-      return [];
+      onFail?.(`HTTP ${response.status}: ${body.slice(0, 120)}`);
+      return null;
     }
     const data = await response.json();
     // Serper returns HTTP 200 even for quota errors — detect and log them
     if (data.message && !data.organic) {
       console.warn(`[serperSearch] Serper error: ${data.message} (statusCode: ${data.statusCode ?? "?"})`);
-      return [];
+      onFail?.(String(data.message));
+      return null;
     }
     return (data.organic as SerperResult[]) || [];
   } catch (e) {
     console.warn("[serperSearch] fetch failed:", String(e).slice(0, 160));
-    return [];
+    onFail?.(String(e).slice(0, 120));
+    return null;
   }
 }
 
@@ -269,11 +281,14 @@ async function runSearches(plan: SearchPlan): Promise<TaggedResult[]> {
     : [];
 
   const allSearches = [...boardQueries, ...fbSearches, ...linkedinSearches];
-  const results = await Promise.all(
+  let failure = "";
+  const answers = await Promise.all(
     allSearches.map(({ q, lang, nonObvious, sites }) =>
-      serperSearch(q, sites, lang, plan.isTech).then((r) => r.map((item) => ({ ...item, isNonObvious: nonObvious })))
+      serperSearch(q, sites, lang, plan.isTech, (r) => { failure = r; }).then((r) => r?.map((item) => ({ ...item, isNonObvious: nonObvious })) ?? null)
     )
   );
+  if (answers.length > 0 && answers.every((r) => r === null)) throw new SearchProviderError(failure || "no answer");
+  const results = answers.map((r) => r ?? []);
 
   const all = results.flat();
   // URL-based dedup first
@@ -454,7 +469,7 @@ function getDomain(url: string): string {
 async function searchEducationInstitutions(plan: SearchPlan, lang: string): Promise<EntryPathResult> {
   const queries = (plan.educationQueries ?? []).slice(0, 3);
   const rawResults = (
-    await Promise.all(queries.map((q) => serperSearch(q, "", lang)))
+    await Promise.all(queries.map((q) => serperSearch(q, "", lang).then((r) => r ?? [])))
   ).flat().slice(0, 8);
 
   const field = plan.targetTitles?.[0] ?? plan.hebrewQueries?.[0] ?? "התחום";
