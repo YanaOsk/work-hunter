@@ -39,7 +39,8 @@ export type JourneyWithStory = Journey & { story: string[] };
 export async function getUserJourneys() {
   await ensureUserEmailColumn();
   const db = sql();
-  const users = (await getAllUsers()).filter((u) => !hasFreeAccess(u.email));
+  // בלי המנהלת ובלי משתמשי הבדיקה האוטומטית של האתר
+  const users = (await getAllUsers()).filter((u) => !hasFreeAccess(u.email) && !u.email.toLowerCase().endsWith("@workhunter.dev"));
   const [visits, cvs, scout, advisor, chat, tracker, orders] = await Promise.all([
     eventsByUser(users),
     rows(db`SELECT LOWER(user_id) AS email, COUNT(*) AS count, MIN(created_at) AS first, MAX(updated_at) AS last FROM cvs GROUP BY 1`),
