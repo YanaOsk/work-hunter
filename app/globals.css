@@ -882,6 +882,12 @@ html.light .nav-glass > div :is(.text-white\/70, .text-white\/80, .text-white\/6
 .nav-glass > div :is(.text-white\/70, .text-white\/80):hover,
 html.light .nav-glass > div :is(.text-white\/70, .text-white\/80):hover { color: #fff !important; }
 .nav-glass > div [class*="bg-purple-500\/10"] { background: rgba(255,255,255,0.14) !important; border-color: rgba(255,255,255,0.3) !important; }
+/* התפריט שנפתח מהאווטר לבן במצב הבהיר, אז הטקסט בו כהה ולא לבן כמו בסרגל */
+html.light .nav-glass > div .auth-dropdown .text-white { color: #1D1438 !important; }
+html.light .nav-glass > div .auth-dropdown .text-white\/70 { color: rgba(29,20,56,0.86) !important; }
+html.light .nav-glass > div .auth-dropdown .text-white\/70:hover { color: #1D1438 !important; }
+html.light .nav-glass > div .auth-dropdown .text-white\/50 { color: rgba(29,20,56,0.68) !important; }
+html.light .nav-glass > div .auth-dropdown .text-red-400\/80 { color: #C0262D !important; }
 /* כפתורים צהובים בניווט: טקסט כהה */
 .nav-glass > div :is([style*="var(--accent)"], .text-on-color),
 html.light .nav-glass > div :is([style*="var(--accent)"], .text-on-color),
