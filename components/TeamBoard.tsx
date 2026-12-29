@@ -159,14 +159,18 @@ export default function TeamBoard() {
         const c = cards.current[i];
         if (!c) return;
         const p = Math.min(1, Math.max(0, (t - o.at) / 0.8));
-        if (p <= 0 || fade <= 0) { c.style.opacity = "0"; return; }
+        // כרטיס שכבר נחת לא משתנה, אז לא כותבים אותו שוב בכל פריים
+        const key = p <= 0 || fade <= 0 ? "off" : p >= 1 && fade >= 1 ? "set" : "";
+        if (p > 0.9 && fade > 0) n[o.k] = (n[o.k] ?? 0) + 1;
+        if (key && c.dataset.s === key) return;
+        c.dataset.s = key;
+        if (key === "off") { c.style.opacity = "0"; return; }
         const e = easeOut(p), arc = Math.sin(p * Math.PI);
         const x = L.scout.x + (o.x + o.w / 2 - L.scout.x) * e - o.w / 2;
         const y = L.scout.y + (o.y + o.h / 2 - L.scout.y) * e - o.h / 2 - arc * (50 + 60 * o.sp);
         c.style.opacity = String(Math.min(1, p * 5) * fade);
         c.style.zIndex = p < 1 ? "4" : "2";
         c.style.transform = `translate(${x}px,${y}px) rotate(${o.rot + (1 - e) * (o.sp - 0.5) * 60}deg) scale(${p < 1 ? 0.4 + 0.6 * e : 1})`;
-        if (p > 0.9) n[o.k] = (n[o.k] ?? 0) + 1;
       });
       L.panels.forEach(({ k }) => {
         const c = counts.current[k], v = String(fade < 1 ? 0 : n[k] ?? 0);
@@ -224,7 +228,7 @@ export default function TeamBoard() {
               <div
                 key={`${narrow}-${i}`}
                 ref={(e) => { cards.current[i] = e; }}
-                style={{ position: "absolute", left: 0, top: 0, width: o.w, height: o.h, opacity: 0, overflow: "hidden", background: "#fff", borderRadius: 12, border: "1.5px solid rgba(31,27,16,.12)", boxShadow: "0 3px 10px rgba(31,27,16,.08)", willChange: "transform, opacity", ...o.style }}
+                style={{ position: "absolute", left: 0, top: 0, width: o.w, height: o.h, opacity: 0, overflow: "hidden", background: "#fff", borderRadius: 12, border: "1.5px solid rgba(31,27,16,.12)", boxShadow: "0 3px 10px rgba(31,27,16,.08)", ...o.style }}
               >
                 {o.node}
               </div>

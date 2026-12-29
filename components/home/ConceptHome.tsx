@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { characterSize } from "./characters";
 import Link from "next/link";
 import { AppMode } from "@/lib/types";
 import catalog from "@/lib/libraryCatalog.json";
@@ -126,7 +127,7 @@ function TwoPaths({ onChoose }: { onChoose: (m: AppMode) => void }) {
           <p>איבדתם כיוון, רוצים להחליף מקצוע או להתחיל מחדש? יועץ ה-AI שלנו עוזר לכם לגלות מה באמת מתאים לכם, ובונה איתכם תוכנית צעד אחרי צעד. אף פעם לא מאוחר מדי.</p>
           <button type="button" className="btn dark" onClick={() => onChoose("advisor")}>למצוא כיוון עם יועץ ה-AI</button>
         </div>
-        <img src="/c/noa.webp" alt="" width={400} height={640} loading="lazy" />
+        <img src="/c/noa.webp" alt="" {...characterSize("noa")} loading="lazy" />
       </article>
       <article className="path p-job">
         <div>
@@ -138,7 +139,7 @@ function TwoPaths({ onChoose }: { onChoose: (m: AppMode) => void }) {
             <Link href="/cv-builder" className="btn white">קורות חיים עם AI</Link>
           </div>
         </div>
-        <img src="/c/omer.webp" alt="" width={400} height={640} loading="lazy" />
+        <img src="/c/omer.webp" alt="" {...characterSize("omer")} loading="lazy" />
       </article>
     </section>
   );
@@ -177,7 +178,7 @@ function ToolHead({ id, n, kicker, title, lead, children, img, tone }: { id: str
         <p className="tool-lead">{lead}</p>
         {children}
       </div>
-      <img src={`/c/${img}.webp`} alt="" width={400} height={640} loading="lazy" />
+      <img src={`/c/${img}.webp`} alt="" {...characterSize(img)} loading="lazy" />
     </section>
   );
 }
@@ -370,7 +371,7 @@ function Talk({ onChoose }: { onChoose: (m: AppMode) => void }) {
   const [a, setA] = useState(0);
   return (
     <section className="talk" id="interview">
-      <img src="/c/shira.webp" alt="" width={400} height={640} loading="lazy" />
+      <img src="/c/shira.webp" alt="" {...characterSize("shira")} loading="lazy" />
       <div>
         <h2>״אז ספרי לי על עצמך״</h2>
         <p>מה הייתם עונים?</p>
@@ -442,7 +443,7 @@ function End({ onChoose }: { onChoose: (m: AppMode) => void }) {
       <h2>העבודה הבאה שלכם במרחק צעד אחד</h2>
       <button type="button" className="btn" onClick={() => onChoose("advisor")}>להתחיל בחינם</button>
       <div className="crowd" aria-hidden="true">
-        {["dani", "roni", "lior", "maya", "savta", "idan", "michal", "yon"].map((n) => <img key={n} src={`/c/${n}.webp`} alt="" loading="lazy" />)}
+        {["dani", "roni", "lior", "maya", "savta", "idan", "michal", "yon"].map((n) => <img key={n} src={`/c/${n}.webp`} alt="" {...characterSize(n)} loading="lazy" />)}
       </div>
     </section>
   );

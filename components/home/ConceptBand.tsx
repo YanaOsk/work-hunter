@@ -1,6 +1,7 @@
 "use client";
 
 import ConceptRobot from "./ConceptRobot";
+import { characterSize } from "./characters";
 
 /** פס פתיחה לעמודים הפנימיים, בסגנון דף הבית (סגול עם קרניים / צהוב / לבנדר). */
 export default function ConceptBand({ kicker, title, lead, art = "robot", tone = "violet", children }: {
@@ -24,7 +25,7 @@ export default function ConceptBand({ kicker, title, lead, art = "robot", tone =
           </div>
           {art !== "none" && (
             <div className="art">
-              {art === "robot" ? <ConceptRobot className="bot" /> : <img src={`/c/${art}.webp`} alt="" width={400} height={640} />}
+              {art === "robot" ? <ConceptRobot className="bot" /> : <img src={`/c/${art}.webp`} alt="" {...characterSize(art)} />}
             </div>
           )}
         </div>
