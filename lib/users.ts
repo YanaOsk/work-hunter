@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { sql } from "./db";
+import { ensureUserEmailColumn } from "./analytics";
 
 function hashPassword(password: string, salt: string): string {
   return crypto.pbkdf2Sync(password, salt, 100_000, 64, "sha512").toString("hex");
@@ -64,11 +65,20 @@ export async function getAllUsers(): Promise<
 
 export async function deleteUser(id: string): Promise<boolean> {
   const db = sql();
+  // משתמש שנמחק: המעקב אחריו מתנתק ממנו ונשאר אנונימי
+  const unlink = async (email: string) => {
+    await ensureUserEmailColumn();
+    await db`UPDATE analytics_events SET user_email = NULL WHERE user_email = ${email.toLowerCase()}`;
+  };
   // Email-based user: id is a UUID
-  const emailRows = await db`DELETE FROM users WHERE id = ${id} RETURNING id`;
-  if (emailRows.length > 0) return true;
+  const emailRows = await db`DELETE FROM users WHERE id = ${id} RETURNING email`;
+  if (emailRows.length > 0) {
+    await unlink(emailRows[0].email);
+    return true;
+  }
   // Google user: id is the email address
   const googleRows = await db`DELETE FROM google_accounts WHERE email = ${id} RETURNING email`;
+  if (googleRows.length > 0) await unlink(googleRows[0].email);
   return googleRows.length > 0;
 }
 

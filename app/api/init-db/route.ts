@@ -55,7 +55,8 @@ export async function GET() {
         city TEXT,
         referrer TEXT,
         timestamp TEXT NOT NULL,
-        is_new_session BOOLEAN
+        is_new_session BOOLEAN,
+        user_email TEXT
       )
     `;
 

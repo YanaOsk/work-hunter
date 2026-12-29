@@ -5,6 +5,7 @@ import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import ThemeToggle from "@/components/ThemeToggle";
 import { ltrSpan } from "@/lib/rtl";
+import UserJourneysTab from "@/components/UserJourneysTab";
 
 const ADMIN_EMAIL = "yanaoskin35@gmail.com";
 
@@ -460,7 +461,7 @@ function UsersTab() {
 
 // ─── Main admin page ──────────────────────────────────────────────────────────
 
-type Tab = "users" | "analytics";
+type Tab = "users" | "analytics" | "journeys";
 
 export default function AdminPage() {
   const { data: session, status } = useSession();
@@ -523,12 +524,13 @@ export default function AdminPage() {
         <div className="max-w-6xl mx-auto mt-4 sm:mt-5 flex items-center gap-1 overflow-x-auto pb-0.5">
           {([
             { id: "analytics", label: "📊 טראפיק ואנליטיקס" },
+            { id: "journeys", label: "🧭 מה עשו המשתמשים" },
             { id: "users", label: "👥 משתמשים" },
           ] as { id: Tab; label: string }[]).map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition ${
+              className={`px-4 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap ${
                 tab === t.id
                   ? "bg-purple-600/20 border border-purple-500/30 text-purple-300"
                   : "text-white/40 hover:text-white/70 hover:bg-white/5"
@@ -541,7 +543,7 @@ export default function AdminPage() {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        {tab === "analytics" ? <AnalyticsTab /> : <UsersTab />}
+        {tab === "analytics" ? <AnalyticsTab /> : tab === "journeys" ? <UserJourneysTab /> : <UsersTab />}
       </div>
     </div>
   );

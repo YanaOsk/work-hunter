@@ -13,6 +13,19 @@ export interface AnalyticsEvent {
   referrer?: string;
   timestamp: string;
   isNewSession?: boolean;
+  /** המשתמש המחובר, אם יש. נקבע בשרת לפי ההתחברות, אף פעם לא לפי מה שהדפדפן שולח. */
+  userEmail?: string;
+}
+
+let columnReady: Promise<unknown> | null = null;
+/** מוסיף פעם אחת את העמודה שמקשרת אירוע למשתמש (למעקב "מה עשו המשתמשים"). */
+export function ensureUserEmailColumn() {
+  columnReady ??= (async () => {
+    const db = sql();
+    await db`ALTER TABLE analytics_events ADD COLUMN IF NOT EXISTS user_email TEXT`;
+    await db`CREATE INDEX IF NOT EXISTS idx_analytics_user ON analytics_events(user_email)`;
+  })().catch((err) => { columnReady = null; throw err; });
+  return columnReady;
 }
 
 /**
@@ -46,15 +59,16 @@ export async function resetAnalytics(): Promise<number> {
 }
 
 export async function recordEvent(event: AnalyticsEvent) {
+  await ensureUserEmailColumn();
   const db = sql();
   await db`
     INSERT INTO analytics_events
-      (type, path, event, label, session_id, country, country_code, region, city, referrer, timestamp, is_new_session)
+      (type, path, event, label, session_id, country, country_code, region, city, referrer, timestamp, is_new_session, user_email)
     VALUES (
       ${event.type}, ${event.path}, ${event.event ?? null}, ${event.label ?? null},
       ${event.sessionId}, ${event.country ?? null}, ${event.countryCode ?? null},
       ${event.region ?? null}, ${event.city ?? null}, ${event.referrer ?? null},
-      ${event.timestamp}, ${event.isNewSession ?? null}
+      ${event.timestamp}, ${event.isNewSession ?? null}, ${event.userEmail?.toLowerCase() ?? null}
     )
   `;
 }

@@ -80,6 +80,7 @@ export async function POST(req: NextRequest) {
       referrer: referrer || undefined,
       timestamp: new Date().toISOString(),
       isNewSession,
+      userEmail: session?.user?.email ?? undefined,
     });
 
     return NextResponse.json({ ok: true });
