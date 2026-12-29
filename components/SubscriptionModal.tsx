@@ -42,8 +42,8 @@ export default function SubscriptionModal({ onClose, hiddenCount, trigger = "job
         : "CV download requires a subscription"
       : hiddenCount
         ? lang === "he"
-          ? `פתח עוד ${hiddenCount} משרות שמחכות לך`
-          : `Unlock ${hiddenCount} more jobs waiting for you`
+          ? hiddenCount === 1 ? "המשרה שמצאנו מחכה לכם" : `${hiddenCount} משרות מחכות לכם`
+          : `${hiddenCount} ${hiddenCount === 1 ? "job is" : "jobs are"} waiting for you`
         : tx.paywallCta;
 
   const subheading =
@@ -52,8 +52,8 @@ export default function SubscriptionModal({ onClose, hiddenCount, trigger = "job
         ? "בניית קורות החיים חינמית — הורדה מחייבת מנוי"
         : "Building is free — downloading requires a plan"
       : lang === "he"
-        ? "הצטרף לאלפי מחפשי עבודה שמצאו את תפקידם הבא"
-        : "Join thousands who found their next role";
+        ? "כל מנוי כולל את הסקאוט, יועץ ה-AI וקורות החיים, בלי הגבלה"
+        : "Every plan includes Scout, the AI advisor and the CV builder, unlimited";
 
   return (
     <div

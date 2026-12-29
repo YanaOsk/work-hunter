@@ -158,7 +158,7 @@ function ConvCard({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const jobs = conv.jobs ?? [];
+  const found = conv.jobs?.length || (conv as { jobsLocked?: number }).jobsLocked || 0;
 
   async function commitRename() {
     const trimmed = draft.trim();
@@ -207,10 +207,10 @@ function ConvCard({
             <p className="text-white/60 text-xs mt-0.5">{timeAgo(conv.createdAt, he)}</p>
           </div>
         </div>
-        {jobs.length > 0 && (
+        {found > 0 && (
           <div className="flex items-center gap-1.5">
             <span className="text-xs bg-green-500/15 border border-green-500/25 text-green-400 px-2 py-0.5 rounded-full font-medium">
-              {jobs.length} {he ? "משרות" : "jobs"}
+              {found} {he ? "משרות" : "jobs"}
             </span>
           </div>
         )}

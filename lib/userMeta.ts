@@ -61,6 +61,12 @@ export async function getUserMeta(email: string): Promise<UserMeta | null> {
   };
 }
 
+/** ה-AI מחזיר לפעמים "5+" או "3-4 שנים", והעמודה היא מספר שלם. בלי זה השמירה של כל הפרופיל נכשלה. */
+export function wholeYears(v: unknown): number | null {
+  const m = String(v ?? "").match(/\d+/);
+  return m ? Number(m[0]) : null;
+}
+
 export async function saveUserMeta(email: string, data: Partial<Omit<UserMeta, "email">>): Promise<void> {
   const db = sql();
   const lowerEmail = email.toLowerCase();
@@ -76,7 +82,7 @@ export async function saveUserMeta(email: string, data: Partial<Omit<UserMeta, "
     ) VALUES (
       ${lowerEmail},
       ${data.displayName ?? null},
-      ${data.title ?? null}, ${data.location ?? null}, ${data.yearsExperience ?? null},
+      ${data.title ?? null}, ${data.location ?? null}, ${wholeYears(data.yearsExperience)},
       ${data.education ?? null}, ${data.skills ?? null}, ${data.targetRoles ?? null},
       ${data.workPreference ?? null}, ${data.languages ?? null}, ${data.bio ?? null},
       ${data.volunteering ?? null}, ${data.linkedin ?? null}, ${data.availability ?? null},

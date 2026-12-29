@@ -2,8 +2,22 @@ export const maxDuration = 60;
 import { NextRequest } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
-import { runJobSearch } from "@/lib/jobSearch";
+import { runJobSearch, SearchProviderError } from "@/lib/jobSearch";
+import { sendMonitorAlertEmail } from "@/lib/email";
 import { JobResult, EntryPathResult } from "@/lib/types";
+
+// התראה למנהלת כשספק החיפוש נופל, לכל היותר פעם בשש שעות
+let lastAlert = 0;
+async function alertSearchDown(reason: string) {
+  if (Date.now() - lastAlert < 6 * 3600_000) return;
+  lastAlert = Date.now();
+  const credits = /credit/i.test(reason);
+  await sendMonitorAlertEmail([
+    credits
+      ? "חיפוש המשרות לא עובד: נגמרו הקרדיטים ב-serper.dev. צריך להוסיף קרדיטים כדי שהסקאוט ימצא משרות."
+      : `חיפוש המשרות לא עובד: השירות serper.dev לא עונה (${reason.replace(/[<>&]/g, "")}).`,
+  ]).catch((e) => console.error("search alert failed:", String(e)));
+}
 
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -72,6 +86,7 @@ export async function POST(request: NextRequest) {
       } catch (err) {
         console.error("search-jobs stream error:", err);
         send({ type: "error", message: "Search failed" });
+        if (err instanceof SearchProviderError) await alertSearchDown(err.message);
       } finally {
         controller.close();
       }

@@ -2,6 +2,7 @@ export const maxDuration = 30;
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { JobResult } from "@/lib/types";
+import { canSeeJobs } from "@/lib/scoutAccess";
 
 function buildEmailHtml(jobs: JobResult[], lang: string): string {
   const isHe = lang === "he";
@@ -72,6 +73,9 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    if (!(await canSeeJobs(session.user.email))) {
+      return NextResponse.json({ error: "Subscription required" }, { status: 402 });
+    }
     const { toEmail, jobs, lang } = (await request.json()) as {
       toEmail: string;
       jobs: JobResult[];
