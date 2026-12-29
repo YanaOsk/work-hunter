@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Journey, JourneyStatus, JourneySummary } from "@/lib/userJourney";
-import type { TimelineItem } from "@/lib/userJourneyData";
+import type { JourneyStatus, JourneySummary } from "@/lib/userJourney";
+import type { JourneyWithStory, TimelineItem } from "@/lib/userJourneyData";
 import { ltrSpan } from "@/lib/rtl";
 
 const STATUS: Record<JourneyStatus, { label: string; cls: string }> = {
@@ -15,7 +15,7 @@ const day = (s: string) => new Date(s).toLocaleDateString("he-IL", { day: "numer
 const moment = (s: string) => new Date(s).toLocaleString("he-IL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const ago = (d: number) => (d === 0 ? "היום" : d === 1 ? "אתמול" : `לפני ${d} ימים`);
 
-function Card({ j }: { j: Journey }) {
+function Card({ j }: { j: JourneyWithStory }) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<TimelineItem[] | null>(null);
   const [error, setError] = useState(false);
@@ -41,25 +41,25 @@ function Card({ j }: { j: Journey }) {
         <span className={`text-xs font-semibold px-2.5 py-1 rounded-full flex-shrink-0 ${STATUS[j.status].cls}`}>{STATUS[j.status].label}</span>
       </div>
 
-      <p className="text-white text-sm mt-3">
-        <span className="text-white/50">{gone ? "עצר: " : "נמצא: "}</span>{j.stoppedAt}
-      </p>
       <p className="text-white/50 text-xs mt-1">נרשם {day(j.createdAt)}. פעילות אחרונה: {ago(j.daysQuiet)}</p>
-
-      <ul className="flex flex-wrap gap-1.5 mt-3">
-        {j.steps.map((s) => (
-          <li key={s.key} className={`text-xs px-2.5 py-1 rounded-lg border ${s.done ? "bg-purple-600/20 border-purple-500/30 text-purple-300" : "border-white/10 text-white/50"}`}>
-            {s.done ? "✓ " : ""}{s.label}
-          </li>
-        ))}
+      <ul className="mt-3 space-y-1.5 list-disc ps-5 marker:text-purple-400">
+        {j.story.map((line, i) => <li key={i} className="text-sm text-white/80 leading-relaxed">{line}</li>)}
       </ul>
+      {gone && <p className="text-white text-sm font-semibold mt-3">עצר: {j.stoppedAt}</p>}
 
       <button type="button" onClick={toggle} aria-expanded={open} className="mt-3 min-h-11 text-sm font-medium text-purple-300">
-        {open ? "סגירה" : "כל מה שעשה"}
+        {open ? "סגירה" : "כל הלחיצות והעמודים"}
       </button>
 
       {open && (
         <div className="border-t border-white/10 pt-3 space-y-4">
+          <ul className="flex flex-wrap gap-1.5">
+            {j.steps.map((s) => (
+              <li key={s.key} className={`text-xs px-2.5 py-1 rounded-lg border ${s.done ? "bg-purple-600/20 border-purple-500/30 text-purple-300" : "border-white/10 text-white/50"}`}>
+                {s.done ? "✓ " : ""}{s.label}
+              </li>
+            ))}
+          </ul>
           <ul className="space-y-1.5">
             {j.steps.filter((s) => s.done).map((s) => (
               <li key={s.key} className="text-sm text-white/80">
@@ -95,7 +95,7 @@ function Card({ j }: { j: Journey }) {
 }
 
 export default function UserJourneysTab() {
-  const [data, setData] = useState<{ summary: JourneySummary; journeys: Journey[] } | null>(null);
+  const [data, setData] = useState<{ summary: JourneySummary; journeys: JourneyWithStory[] } | null>(null);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState<"all" | JourneyStatus>("all");
   const [search, setSearch] = useState("");
