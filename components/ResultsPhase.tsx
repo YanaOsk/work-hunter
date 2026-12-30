@@ -11,12 +11,14 @@ import {
   addApplication,
   getApplications,
   isJobSaved,
+  mergeWithServer,
   removeApplication,
   updateApplicationStatus,
 } from "@/lib/applicationTracker";
 import { DEFAULT_ADVISOR_ID } from "@/lib/advisorState";
 import SubscriptionModal from "./SubscriptionModal";
 import ScoutGate from "./ScoutGate";
+import { gateFacts, gateLines } from "@/lib/gateFacts";
 import { SCOUT_CREDIT_JOBS } from "@/lib/plans";
 
 interface Props {
@@ -204,8 +206,9 @@ export default function ResultsPhase({
   };
 
   useEffect(() => {
-    const apps = getApplications(profileId);
-    setSavedIds(new Set(apps.map((a) => a.id)));
+    const show = () => setSavedIds(new Set(getApplications(profileId).map((a) => a.id)));
+    show();
+    mergeWithServer(profileId).then(show);
   }, [profileId]);
 
   const toggleSave = (job: JobResult) => {
@@ -455,6 +458,7 @@ export default function ResultsPhase({
         {locked && jobs.length > 0 ? (
           <ScoutGate
             count={deduped.length}
+            facts={gateLines(gateFacts(deduped, userProfile?.parsedData?.location), lang === "he")}
             searching={isStreaming}
             lang={lang}
             onChoose={() => {

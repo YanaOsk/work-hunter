@@ -47,11 +47,11 @@ export default function WelcomeModal({ userName, userEmail }: Props) {
           </div>
           <h1 className="text-2xl sm:text-4xl font-bold text-white mb-2 sm:mb-3">
             {firstName
-              ? (he ? `ברוך הבא, ${firstName}! 🎉` : `Welcome, ${firstName}! 🎉`)
-              : (he ? "ברוך הבא! 🎉" : "Welcome! 🎉")}
+              ? (he ? `היי ${firstName}, יודעים מה אתם מחפשים?` : `Hi ${firstName}, do you know what you're looking for?`)
+              : (he ? "יודעים מה אתם מחפשים?" : "Do you know what you're looking for?")}
           </h1>
           <p className="text-white/55 text-sm sm:text-lg">
-            {he ? "עם מה נתחיל?" : "What would you like to do first?"}
+            {he ? "תשובה אחת, ומתחילים" : "One answer and we start"}
           </p>
         </div>
 
@@ -67,12 +67,12 @@ export default function WelcomeModal({ userName, userEmail }: Props) {
               </svg>
             </div>
             <h2 className="text-xl font-bold text-white mb-2">
-              {he ? "חיפוש עבודה" : "Job Search"}
+              {he ? "כן, רוצים למצוא עבודה" : "Yes, find me a job"}
             </h2>
             <p className="text-white/55 text-sm leading-relaxed">
               {he
-                ? "העלו קורות חיים ומצאו משרות רלוונטיות עם התאמה חכמה לפרופיל שלכם"
-                : "Upload your CV and find jobs matched to your profile with AI"}
+                ? "הסקאוט שואל כמה שאלות קצרות ומחפש משרות לפי התנאים שלכם"
+                : "Scout asks a few short questions and searches by your terms"}
             </p>
             <div className="mt-3 sm:mt-5 flex items-center gap-1.5 text-purple-400 text-sm font-medium group-hover:gap-2.5 transition-all">
               <span>{he ? "בואו נתחיל" : "Let's go"}</span>
@@ -89,12 +89,12 @@ export default function WelcomeModal({ userName, userEmail }: Props) {
               </svg>
             </div>
             <h2 className="text-xl font-bold text-white mb-2">
-              {he ? "ייעוץ קריירה" : "Career Advisor"}
+              {he ? "עוד לא, צריכים כיוון" : "Not yet, I need direction"}
             </h2>
             <p className="text-white/55 text-sm leading-relaxed">
               {he
-                ? "תוכנית קריירה אישית, שיפור קורות חיים, הכנה לראיון ועוד עם יועץ AI"
-                : "Personal career plan, CV improvement, interview prep & more with AI"}
+                ? "יועץ ה-AI עוזר להבין מה מתאים לכם. השלב הראשון לוקח כ-8 דקות"
+                : "The AI advisor helps you find what fits. The first step takes about 8 minutes"}
             </p>
             <div className="mt-3 sm:mt-5 flex items-center gap-1.5 text-emerald-400 text-sm font-medium group-hover:gap-2.5 transition-all">
               <span>{he ? "בואו נתחיל" : "Let's go"}</span>
@@ -111,11 +111,11 @@ export default function WelcomeModal({ userName, userEmail }: Props) {
               </svg>
             </div>
             <h2 className="text-xl font-bold text-white mb-2">
-              {he ? "בניית קורות חיים" : "CV Builder"}
+              {he ? "קודם קורות חיים" : "CV first"}
             </h2>
             <p className="text-white/55 text-sm leading-relaxed">
               {he
-                ? "בנה קורות חיים מקצועיים בעברית ובאנגלית עם עזרת AI בקלות ובמהירות"
+                ? "כותבים על עצמכם כמה שורות, וה-AI מסדר אותן לקורות חיים"
                 : "Build a professional CV in Hebrew or English with AI assistance"}
             </p>
             <div className="mt-3 sm:mt-5 flex items-center gap-1.5 text-sky-400 text-sm font-medium group-hover:gap-2.5 transition-all">
@@ -125,7 +125,7 @@ export default function WelcomeModal({ userName, userEmail }: Props) {
         </div>
 
         <p className="text-center text-white/20 text-xs mt-5 sm:mt-8">
-          {he ? "תוכל/י לשנות בכל עת מהעמוד הראשי" : "You can always switch from the home page"}
+          {he ? "אפשר לעבור לכל אחד מהם בהמשך" : "You can switch anytime"}
         </p>
       </div>
       </div>

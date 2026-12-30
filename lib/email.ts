@@ -36,6 +36,11 @@ export async function sendAdminNotificationEmail(name: string, email: string): P
   });
 }
 
+/** בודק חיבור והתחברות לשרת המייל, בלי לשלוח. */
+export async function verifyMail(): Promise<void> {
+  await getTransporter().verify();
+}
+
 function getTransporter() {
   return nodemailer.createTransport({
     host: process.env.SMTP_HOST ?? "smtp.gmail.com",

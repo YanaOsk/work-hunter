@@ -26,6 +26,16 @@ export default function NavBar({ hasPaidPlan = false, plan = "free", planReady =
     { href: "/reviews", label: tx.navReviews },
   ];
 
+  // בטלפון, למי שמחובר. "/?start=jobs" נטען מחדש בכוונה, כדי שיעבוד גם מתוך מסך התוצאות
+  const tools = isAuthenticated ? [
+    { href: "/?start=jobs", label: lang === "he" ? "חיפוש עבודה עם הסקאוט" : "Search jobs with Scout", reload: true },
+    { href: "/advisor", label: lang === "he" ? "יועץ ה-AI" : "AI advisor" },
+    { href: "/cv-builder", label: tx.navCvBuilder },
+    { href: "/tracker", label: lang === "he" ? "המשרות ששמרתי" : "Saved jobs" },
+    { href: "/profile", label: lang === "he" ? "הפרופיל שלי" : "My profile" },
+  ] : [];
+  const itemCls = "text-white/80 hover:text-white min-h-12 flex items-center text-base border-b border-white/5 last:border-0";
+
   return (
     <nav className="nav-glass backdrop-blur-2xl border-b border-white/[0.08]">
       <div className="max-w-7xl mx-auto px-4 md:px-6 h-14 md:h-16 flex items-center justify-between gap-4">
@@ -125,6 +135,9 @@ export default function NavBar({ hasPaidPlan = false, plan = "free", planReady =
               {l.label}
             </Link>
           ))}
+          {tools.map((l) => l.reload
+            ? <a key={l.href} href={l.href} className={itemCls}>{l.label}</a>
+            : <Link key={l.href} href={l.href} onClick={() => setMobileOpen(false)} className={itemCls}>{l.label}</Link>)}
           {isAdmin && (
             <Link
               href="/admin"

@@ -2,15 +2,18 @@
 
 import { useLanguage } from "../LanguageProvider";
 import { t } from "@/lib/i18n";
+import type { AdvisorState } from "@/lib/types";
+import ScoutNext from "./ScoutNext";
 
 export type UnlockPlan = "weekly" | "quarterly" | "annual";
 
 interface Props {
+  advisorState: AdvisorState;
   onUnlock: (plan: UnlockPlan) => void;
   onBack: () => void;
 }
 
-export default function SummaryGate({ onUnlock, onBack }: Props) {
+export default function SummaryGate({ advisorState, onUnlock, onBack }: Props) {
   const { lang } = useLanguage();
   const tx = t[lang];
 
@@ -27,6 +30,8 @@ export default function SummaryGate({ onUnlock, onBack }: Props) {
         <button onClick={onBack} className="text-white/50 hover:text-white text-sm mb-8">
           {tx.backToMap}
         </button>
+
+        {advisorState.chosenPath !== "studies" && <ScoutNext state={advisorState} lang={lang} />}
 
         {/* Hero */}
         <div className="text-center mb-10">

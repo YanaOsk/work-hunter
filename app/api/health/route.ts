@@ -2,6 +2,22 @@ import { NextResponse } from "next/server";
 
 export const maxDuration = 10;
 
+// התחברות לשרת המייל בלי לשלוח כלום. נשמר לעשר דקות כדי שהכתובת הציבורית לא תעמיס עליו.
+let mail: { at: number; result: string } | null = null;
+async function mailCheck(): Promise<string> {
+  if (mail && Date.now() - mail.at < 600_000) return mail.result;
+  let result: string;
+  try {
+    const { verifyMail } = await import("@/lib/email");
+    await Promise.race([verifyMail(), new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 4000))]);
+    result = "✅ connected";
+  } catch (e) {
+    result = `❌ ${(e as { code?: string })?.code ?? (e instanceof Error ? e.message.slice(0, 40) : "failed")}`;
+  }
+  mail = { at: Date.now(), result };
+  return result;
+}
+
 export async function GET() {
   const checks: Record<string, string> = {};
 
@@ -34,16 +50,15 @@ export async function GET() {
   try {
     const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) throw new Error("no key");
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "gpt-4o-mini", messages: [{ role: "user", content: "hi" }], max_tokens: 5 }),
-    });
-    const json = await res.json() as Record<string, unknown>;
+    // רשימת המודלים היא חינמית. קודם נשלחה כאן שיחה בתשלום בכל כניסה לכתובת הזאת.
+    const res = await fetch("https://api.openai.com/v1/models", { headers: { "Authorization": `Bearer ${apiKey}` }, signal: AbortSignal.timeout(4000) });
+    const json = res.ok ? {} : (await res.json() as Record<string, unknown>);
     checks.openai = res.ok ? "✅ working" : `❌ ${res.status}: ${JSON.stringify(json.error ?? json).slice(0, 120)}`;
   } catch (e: unknown) {
     checks.openai = `❌ ${e instanceof Error ? e.message : "failed"}`;
   }
+
+  checks.mail = await mailCheck();
 
   return NextResponse.json(checks, { status: 200 });
 }

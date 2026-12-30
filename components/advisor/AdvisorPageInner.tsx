@@ -348,7 +348,7 @@ export default function AdvisorPageInner() {
 
   if (view === "summary") {
     if (!advisorState.isPremium) {
-      return wrap(<SummaryGate onUnlock={onUnlock} onBack={backToMap} />);
+      return wrap(<SummaryGate advisorState={advisorState} onUnlock={onUnlock} onBack={backToMap} />);
     }
     return wrap(
       <SummaryView

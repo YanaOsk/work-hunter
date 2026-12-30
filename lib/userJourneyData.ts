@@ -52,7 +52,7 @@ export async function getUserJourneys() {
     rows(db`
       SELECT LOWER(user_id) AS email, COUNT(*) AS saved, COUNT(*) FILTER (WHERE status <> 'saved') AS applied,
              COUNT(*) FILTER (WHERE status = 'interview') AS interview, MIN(saved_at) AS first
-      FROM job_applications GROUP BY 1`),
+      FROM job_applications WHERE deleted_at IS NULL GROUP BY 1`),
     rows(db`SELECT LOWER(user_email) AS email, plan, status, created_at, paid_at FROM payment_orders`),
   ]);
 

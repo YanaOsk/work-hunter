@@ -130,6 +130,8 @@ export async function GET() {
         applied_at TEXT,
         notes TEXT,
         cover_letter TEXT,
+        interview_date TEXT,
+        deleted_at TEXT,
         PRIMARY KEY (user_id, id)
       )
     `;

@@ -42,8 +42,10 @@ function ScoreBadge({
   const hasReasons = positives.length > 0 || negatives.length > 0;
 
   return (
-    <div className="relative flex-shrink-0" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <div className={`flex items-center gap-1.5 border rounded-full px-3 py-1 cursor-default select-none ${color}`}>
+    <div className="relative flex-shrink-0" onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(true)} onPointerLeave={(e) => e.pointerType === "mouse" && setOpen(false)}>
+      <button type="button" disabled={!hasReasons} aria-expanded={open} aria-label={lang === "he" ? `${score}% התאמה, למה` : `${score}% match, why`}
+        onClick={() => setOpen((v) => !v)} onBlur={() => setOpen(false)}
+        className={`flex items-center gap-1.5 border rounded-full px-3 py-1 min-h-9 select-none ${color}`}>
         <span className="text-sm font-bold">{score}%</span>
         <span className="text-xs opacity-70">{lang === "he" ? "התאמה" : "match"}</span>
         {hasReasons && (
@@ -51,18 +53,16 @@ function ScoreBadge({
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         )}
-      </div>
+      </button>
 
       {open && hasReasons && (
         <div
-          className="absolute top-full mt-2 end-0 z-50 w-72 bg-[#141415] border border-white/10 rounded-xl shadow-2xl p-3 text-xs"
-          style={{ direction: lang === "he" ? "rtl" : "ltr" }}
+          className="absolute top-full mt-2 end-0 z-50 w-72 border border-white/10 rounded-xl shadow-2xl p-4 text-sm"
+          style={{ direction: lang === "he" ? "rtl" : "ltr", background: "var(--surface)" }}
         >
-          <div className="absolute -top-1.5 end-4 w-3 h-3 bg-[#141415] border-t border-e border-white/10 rotate-[-45deg]" />
-
           {positives.length > 0 && (
             <div className="mb-2.5">
-              <p className="text-emerald-400 font-semibold uppercase tracking-wide text-[10px] mb-1.5">
+              <p className="text-emerald-400 font-semibold text-sm mb-1.5">
                 {lang === "he" ? "למה כן" : "Why it fits"}
               </p>
               <div className="space-y-1">
@@ -80,7 +80,7 @@ function ScoreBadge({
 
           {negatives.length > 0 && (
             <div>
-              <p className="text-rose-400 font-semibold uppercase tracking-wide text-[10px] mb-1.5">
+              <p className="text-rose-400 font-semibold text-sm mb-1.5">
                 {lang === "he" ? "למה פחות" : "Potential gaps"}
               </p>
               <div className="space-y-1">
@@ -89,7 +89,7 @@ function ScoreBadge({
                     <svg className="w-3 h-3 text-rose-400 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
                     </svg>
-                    <span className="text-white/70 leading-relaxed">{r}</span>
+                    <span className="text-white/80 leading-relaxed">{r}</span>
                   </div>
                 ))}
               </div>

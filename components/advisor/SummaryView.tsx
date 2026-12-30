@@ -7,6 +7,7 @@ import { AdvisorState, CareerPath, LifePath, SkillGapItem, StudyInstitution, Onb
 import { useLanguage } from "../LanguageProvider";
 import { t } from "@/lib/i18n";
 import { queueAutoStart, queueAdvisorScoutContext } from "@/lib/autoStart";
+import ScoutNext, { scoutContext } from "./ScoutNext";
 
 const CHECKLIST_KEY = "work_hunter_weekly_checklist";
 
@@ -354,14 +355,7 @@ export default function SummaryView({ advisorState, onBack, onOpenInterview, onE
   };
 
   const handleSendToScout = () => {
-    const lines: string[] = [];
-    if (diagnosis?.topRoles?.length)
-      lines.push(`תפקידים שמתאימים לי: ${diagnosis.topRoles.join(", ")}`);
-    if (chosenPath)
-      lines.push(`מסלול: ${pathLabel(chosenPath, tx)}`);
-    if (diagnosis?.strengths?.length)
-      lines.push(`חוזקות: ${diagnosis.strengths.slice(0, 3).join(", ")}`);
-    queueAdvisorScoutContext(lines.join("\n"));
+    queueAdvisorScoutContext(scoutContext(advisorState));
     queueAutoStart("jobs");
     router.push("/");
   };
@@ -437,6 +431,8 @@ export default function SummaryView({ advisorState, onBack, onOpenInterview, onE
             <div className="absolute bottom-1 end-5 text-5xl leading-none text-purple-500/20 select-none">"</div>
           </div>
         )}
+
+        {!isStudyPath && <ScoutNext state={advisorState} lang={lang} />}
 
         {/* Weekly action checklist */}
         {checklist.length > 0 && (

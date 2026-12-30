@@ -5,8 +5,10 @@ import { PLANS } from "@/lib/plans";
 const FEATURES_EN = ["Unlimited Scout job search", "Unlimited career advisor", "Professional AI CV builder", "CV analysis and upgrade", "Smart CV translation (Hebrew ↔ English)"];
 
 /** מה שרואה מי שחיפש בלי מנוי: כמה משרות נמצאו, ומה המנוי כולל. בלי שום פרט על המשרות. */
-export default function ScoutGate({ count, searching, lang, onChoose, credit }: {
+export default function ScoutGate({ count, facts = [], searching, lang, onChoose, credit }: {
   count: number;
+  /** נתונים כלליים על המשרות (אחוז, אזור, מהבית). בלי שמות */
+  facts?: string[];
   searching: boolean;
   lang: string;
   onChoose: () => void;
@@ -30,7 +32,12 @@ export default function ScoutGate({ count, searching, lang, onChoose, credit }: 
       <h2 className="text-white text-2xl sm:text-3xl font-bold leading-tight">
         {he ? (count === 1 ? "הסקאוט מצא לכם משרה אחת" : `הסקאוט מצא לכם ${count} משרות`) : `Scout found ${count} ${count === 1 ? "job" : "jobs"} for you`}
       </h2>
-      <p className="text-white/70 text-base mt-3">
+      {facts.length > 0 && (
+        <ul className="flex flex-wrap justify-center gap-2 mt-4">
+          {facts.map((f) => <li key={f} className="px-3.5 py-1.5 rounded-full bg-purple-600/20 border border-purple-500/30 text-white text-sm font-semibold">{f}</li>)}
+        </ul>
+      )}
+      <p className="text-white/70 text-base mt-4">
         {he ? `כדי לראות ${count === 1 ? "אותה" : "אותן"} צריך מנוי. המנוי כולל את כל הכלים באתר:` : "You need a plan to see them. Every plan includes all the tools on the site:"}
       </p>
       <ul className="mt-6 mb-8 space-y-2.5 text-start max-w-sm mx-auto">

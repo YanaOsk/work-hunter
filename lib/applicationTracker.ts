@@ -27,28 +27,31 @@ function syncToServerAsync(apps: JobApplication[]): void {
   }).catch(() => {});
 }
 
-export async function loadFromServer(): Promise<JobApplication[] | null> {
+export async function loadFromServer(): Promise<{ applications: JobApplication[]; removed: string[] } | null> {
   try {
     const res = await fetch("/api/tracker");
     if (!res.ok) return null;
     const data = await res.json();
-    return Array.isArray(data.applications) ? data.applications : null;
+    return Array.isArray(data.applications) ? { applications: data.applications, removed: Array.isArray(data.removed) ? data.removed : [] } : null;
   } catch {
     return null;
   }
 }
 
+/** החשבון קובע. מהמכשיר מתווסף רק מה שלא קיים בחשבון ולא נמחק ממכשיר אחר. */
+export function mergeApplications(local: JobApplication[], server: JobApplication[], removed: string[]) {
+  const known = new Set([...server.map((a) => a.id), ...removed]);
+  const missing = local.filter((a) => !known.has(a.id));
+  return { merged: [...server, ...missing], missing };
+}
+
 export async function mergeWithServer(profileId: string): Promise<void> {
-  const serverApps = await loadFromServer();
-  if (!serverApps) return;
-  const local = getApplications(profileId);
-  const merged = [...serverApps];
-  for (const localApp of local) {
-    if (!merged.find((a) => a.id === localApp.id)) {
-      merged.push(localApp);
-    }
-  }
+  const server = await loadFromServer();
+  if (!server) return;
+  const { merged, missing } = mergeApplications(getApplications(profileId), server.applications, server.removed);
   localStorage.setItem(`${TRACKER_KEY}_${profileId}`, JSON.stringify(merged));
+  // משרות שהיו שמורות רק במכשיר הזה עולות עכשיו לחשבון
+  if (missing.length > 0) syncToServerAsync(missing);
 }
 
 export function addApplication(profileId: string, job: JobResult): JobApplication {
@@ -67,7 +70,8 @@ export function addApplication(profileId: string, job: JobResult): JobApplicatio
 
 export function removeApplication(profileId: string, jobId: string): void {
   const apps = getApplications(profileId).filter((a) => a.id !== jobId);
-  saveApplications(profileId, apps);
+  localStorage.setItem(`${TRACKER_KEY}_${profileId}`, JSON.stringify(apps));
+  fetch(`/api/tracker?id=${encodeURIComponent(jobId)}`, { method: "DELETE" }).catch(() => {});
 }
 
 export function updateApplicationStatus(
