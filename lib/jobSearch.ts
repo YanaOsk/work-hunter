@@ -394,7 +394,7 @@ async function analyzeMatch(profileText: string, job: TaggedResult, lang = "he")
       id: Math.random().toString(36).substr(2, 9),
       title: job.title,
       company: analysis.companyName || extractCompany(job.title),
-      location: analysis.isRemote ? "מרחוק" : (analysis.location || "ראה מודעה"),
+      location: analysis.isRemote ? "מרחוק" : (String(analysis.location || "ראה מודעה").replace("פתח תקוה", "פתח תקווה")),
       url: job.link,
       description: job.snippet,
       matchScore: analysis.matchScore ?? 0,

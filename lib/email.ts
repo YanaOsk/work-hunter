@@ -36,6 +36,11 @@ export async function sendAdminNotificationEmail(name: string, email: string): P
   });
 }
 
+/** מייל ללקוח אחד. תשובות מגיעות לצוות. */
+export async function sendHtmlEmail(to: string, subject: string, html: string): Promise<void> {
+  await getTransporter().sendMail({ from: process.env.SMTP_FROM ?? "Work Hunter <noreply@workhunter.com>", to, replyTo: TEAM_EMAIL, subject, html });
+}
+
 /** בודק חיבור והתחברות לשרת המייל, בלי לשלוח. */
 export async function verifyMail(): Promise<void> {
   await getTransporter().verify();

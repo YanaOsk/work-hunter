@@ -81,31 +81,16 @@ export default function Home() {
   const router = useRouter();
   const { data: session, status } = useSession();
   const { lang } = useLanguage();
-  const [mode, setMode] = useState<AppMode | null>(() => {
-    if (typeof window === "undefined") return null;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("fromCheckout") && sessionStorage.getItem("wh_pending_jobs")) return "jobs";
-    return null;
-  });
-  const [state, setState] = useState<AppState>(() => {
-    if (typeof window === "undefined") return initialState;
-    try {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("fromCheckout")) {
-        const saved = sessionStorage.getItem("wh_pending_jobs");
-        if (saved) {
-          const jobs: JobResult[] = JSON.parse(saved);
-          if (jobs.length > 0) return { ...initialState, phase: "results", jobResults: jobs, userProfile: emptyProfile };
-        }
-      }
-    } catch {}
-    return initialState;
-  });
+  // המצב אחרי תשלום משוחזר ב-effect למטה. קריאה שלו כבר ברינדור הראשון יצרה פער מול השרת,
+  // ו-React בנה את הדף מחדש בלי ערכת הצבעים (האתר קפץ לעיצוב הכהה מיד אחרי תשלום).
+  const [mode, setMode] = useState<AppMode | null>(null);
+  const [state, setState] = useState<AppState>(initialState);
   const [showWelcome, setShowWelcome] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
   // נקבע רק לפי תשובת השרת. בעבר הכתובת ?fromCheckout=1 לבדה פתחה את כל המשרות בלי תשלום.
   const [isSubscribed, setIsSubscribed] = useState(false);
+  const [justPaid, setJustPaid] = useState(false);
   const [hadFileUpload, setHadFileUpload] = useState(false);
   const [resumeConv, setResumeConv] = useState<{
     id: string;
@@ -138,6 +123,8 @@ export default function Home() {
       const restoredJobs: JobResult[] = JSON.parse(saved);
       sessionStorage.removeItem("wh_pending_jobs");
       if (restoredJobs.length > 0) {
+        setJustPaid(true);
+        setMode("jobs");
         setState({ ...initialState, phase: "results", jobResults: restoredJobs, userProfile: emptyProfile });
       }
     } catch {}
@@ -593,6 +580,7 @@ export default function Home() {
           isSubscribed={isSubscribed}
           isStreaming={isStreaming}
           searchError={state.error}
+          justPaid={justPaid}
           onReset={handleReset}
           onRefine={scoutContextRef.current ? handleRefineSearch : undefined}
           onFindSimilar={scoutContextRef.current ? handleFindSimilar : undefined}

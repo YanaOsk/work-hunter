@@ -75,6 +75,7 @@ export default function CvBuilderPage() {
   const [showExamples, setShowExamples] = useState(false);
   const [showCheck, setShowCheck] = useState(false);
   const [showWizard, setShowWizard] = useState(false);
+  const [wizardAd, setWizardAd] = useState("");
   const [checkAd, setCheckAd] = useState("");
   const [exampleCat, setExampleCat] = useState("all");
   const [showImportModal, setShowImportModal] = useState(false);
@@ -177,6 +178,14 @@ export default function CvBuilderPage() {
     } catch {}
     if (isLoggedIn) {
       fetchList();
+      // הגיעו ממשרה שהסקאוט מצא: מסמך חדש, והאשף פתוח כשהמשרה כבר בפנים
+      const ad = sessionStorage.getItem("wh_cv_job");
+      if (ad) {
+        sessionStorage.removeItem("wh_cv_job");
+        openNew();
+        setWizardAd(ad);
+        setShowWizard(true);
+      }
     } else {
       // Guest: load from localStorage, go straight to editor
       setListLoading(false);
@@ -1008,6 +1017,7 @@ export default function CvBuilderPage() {
         <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
           <div className="bg-slate-900 border border-white/15 rounded-2xl p-5 sm:p-6 w-full max-w-xl shadow-2xl my-6">
             <CvWizard
+              initialAd={wizardAd}
               current={data}
               hasContent={hasContent}
               onClose={() => setShowWizard(false)}

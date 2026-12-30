@@ -10,20 +10,23 @@ interface Props {
   advisorState: AdvisorState;
   onBack: () => void;
   onUpdate: (next: MockInterview) => void;
+  /** תרגול למשרה מסוימת, מתוך מעקב ההגשות או מסך המשרות */
+  forRole?: string;
 }
 
 type Stage = "intro" | "role" | "loading-questions" | "questions" | "chatting" | "fetching-feedback" | "done";
 
-export default function MockInterviewTool({ advisorState, onBack, onUpdate }: Props) {
+export default function MockInterviewTool({ advisorState, onBack, onUpdate, forRole }: Props) {
   const { lang } = useLanguage();
   const tx = t[lang];
-  const existing = advisorState.mockInterview;
+  // ראיון שמור של משרה אחרת לא ממשיך לתוך המשרה הזאת
+  const existing = forRole && advisorState.mockInterview?.role !== forRole ? null : advisorState.mockInterview;
 
   const [stage, setStage] = useState<Stage>(
-    existing?.feedback ? "done" : existing?.messages.length ? "chatting" : "intro"
+    existing?.feedback ? "done" : existing?.messages.length ? "chatting" : forRole ? "role" : "intro"
   );
   const suggestedRoles = advisorState.diagnosis?.topRoles ?? [];
-  const [role, setRole] = useState(existing?.role || advisorState.diagnosis?.topRoles?.[0] || "");
+  const [role, setRole] = useState(forRole || existing?.role || advisorState.diagnosis?.topRoles?.[0] || "");
   const [messages, setMessages] = useState<ChatMessage[]>(existing?.messages || []);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);

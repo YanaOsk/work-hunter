@@ -591,6 +591,14 @@ export default function ApplicationTracker() {
                   );
                 })()}
 
+                {/* תרגול לפני הראיון */}
+                {app.status === "interview" && (
+                  <a href={`/advisor?view=interview&role=${encodeURIComponent(app.job.title.slice(0, 80))}`}
+                    className="flex items-center justify-center min-h-12 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-base font-semibold transition">
+                    {lang === "he" ? "לתרגל את הראיון הזה" : "Practice this interview"}
+                  </a>
+                )}
+
                 {/* Post-interview follow-up templates */}
                 {app.status === "interview" && (
                   <details className="group">

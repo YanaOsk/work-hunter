@@ -18,6 +18,7 @@ import {
 import { DEFAULT_ADVISOR_ID } from "@/lib/advisorState";
 import SubscriptionModal from "./SubscriptionModal";
 import ScoutGate from "./ScoutGate";
+import { FirstSteps, WeeklyJobs } from "./SubscriberStart";
 import { gateFacts, gateLines } from "@/lib/gateFacts";
 import { SCOUT_CREDIT_JOBS } from "@/lib/plans";
 
@@ -28,6 +29,8 @@ interface Props {
   demoMode: boolean;
   isSubscribed?: boolean;
   isStreaming?: boolean;
+  /** חזרו עכשיו מהתשלום */
+  justPaid?: boolean;
   /** החיפוש נכשל (להבדיל מחיפוש תקין שלא מצא כלום) */
   searchError?: string | null;
   onReset: () => void;
@@ -154,6 +157,7 @@ export default function ResultsPhase({
   isSubscribed = false,
   isStreaming = false,
   searchError = null,
+  justPaid = false,
   onReset,
   onRefine,
   onFindSimilar,
@@ -234,7 +238,7 @@ export default function ResultsPhase({
   };
 
   const uniqueLocations = useMemo(() => {
-    const locs = [...new Set(jobs.map((j) => j.location).filter(Boolean))].sort();
+    const locs = [...new Set(jobs.map((j) => j.location).filter((l) => l && l !== "ראה מודעה"))].sort();
     return locs;
   }, [jobs]);
 
@@ -486,6 +490,8 @@ export default function ResultsPhase({
             </button>
           </div>
         ) : (<>
+        {isSubscribed && justPaid && <FirstSteps job={deduped.find((j) => savedIds.has(j.id)) ?? filtered[0]} saved={savedIds.size > 0} lang={lang} />}
+        {isSubscribed && !isStreaming && <WeeklyJobs lang={lang} />}
         {/* Filters + sort row */}
         <div className="flex flex-wrap items-center gap-2 mb-6">
           <button

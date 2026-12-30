@@ -22,11 +22,11 @@ const ABOUT_HINT = `כתבו חופשי, כמו שמספרים לחבר. למש�
 
 type Step = 1 | 2;
 
-export default function CvWizard({ current, hasContent, onDone, onClose }: {
-  current: CvData; hasContent: boolean; onDone: (cv: CvData, jobAd: string, missing: string[]) => void; onClose: () => void;
+export default function CvWizard({ current, hasContent, initialAd = "", onDone, onClose }: {
+  initialAd?: string; current: CvData; hasContent: boolean; onDone: (cv: CvData, jobAd: string, missing: string[]) => void; onClose: () => void;
 }) {
   const [step, setStep] = useState<Step>(1);
-  const [jobAd, setJobAd] = useState("");
+  const [jobAd, setJobAd] = useState(initialAd);
   const [f, setF] = useState({ fullName: current.personal.fullName, phone: current.personal.phone, email: current.personal.email, city: current.personal.location, about: "", gender: "" as "" | "m" | "f" });
   const [extras, setExtras] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);

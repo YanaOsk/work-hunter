@@ -113,6 +113,11 @@ function highlightSkills(text: string, skills: string[]): React.ReactNode {
   );
 }
 
+/** כשהמודעה עצמה מזכירה שכר, ההערכה שלנו רק סותרת אותה. */
+export function salaryInAd(text: string | undefined): boolean {
+  return /\d[\d,.]{2,}\s*(-|–|עד)?\s*[\d,.]*\s*(אלף\s*)?(₪|ש["״']{1,2}ח|שח\b|שקל)/.test(text ?? "") || /₪\s*\d/.test(text ?? "");
+}
+
 function formatPostedDate(dateStr: string, lang: string): string {
   try {
     const d = new Date(dateStr);
@@ -195,7 +200,7 @@ export default function JobCard({ job, rank, saved = false, onToggleSave, onAppl
             )}
           </div>
           <h3 className="text-white font-semibold text-base sm:text-lg leading-tight">{job.title}</h3>
-          <p className="text-purple-300 text-sm mt-0.5">{job.company}</p>
+          {job.company && job.company !== "ראה מודעה" && <p className="text-purple-300 text-sm mt-0.5">{job.company}</p>}
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">
           <ScoreBadge score={job.matchScore} positives={job.matchReasons ?? []} negatives={job.matchNegatives ?? []} lang={lang} />
@@ -221,7 +226,7 @@ export default function JobCard({ job, rank, saved = false, onToggleSave, onAppl
           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
           </svg>
-          {job.location}
+          {job.location === "ראה מודעה" ? (lang === "he" ? "המיקום במודעה" : "Location in the ad") : job.location}
         </span>
         {job.salaryRange && (
           <span className="flex items-center gap-1">
@@ -247,8 +252,8 @@ export default function JobCard({ job, rank, saved = false, onToggleSave, onAppl
         </span>
       </div>
 
-      {job.salaryNote && (
-        <p className="text-amber-400/70 text-xs mb-2 flex items-start gap-1">
+      {job.salaryNote && !salaryInAd(job.description) && (
+        <p className="text-white/70 text-sm mb-2 flex items-start gap-1.5">
           <svg className="w-3 h-3 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>

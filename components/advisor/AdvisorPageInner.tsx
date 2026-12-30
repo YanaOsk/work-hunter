@@ -95,6 +95,9 @@ export default function AdvisorPageInner() {
   const [advisorState, setAdvisorState] = useState<AdvisorState | null>(null);
   const [previousSnapshot, setPreviousSnapshot] = useState<CompletionSnapshot | null>(null);
   const [view, setView] = useState<View>(() => (params.get("view") as View) ?? "map");
+  // תרגול ראיון למשרה מסוימת: ‎/advisor?view=interview&role=...
+  const [forRole] = useState(() => (params.get("view") === "interview" ? params.get("role")?.slice(0, 80) || null : null));
+  const [accessChecked, setAccessChecked] = useState(false);
 
   const setViewAndUrl = (v: View) => {
     setView(v);
@@ -153,7 +156,7 @@ export default function AdvisorPageInner() {
     if (localState) {
       const normalized = { ...localState, currentStage: normalizeStage(localState.currentStage) };
       setAdvisorState(normalized);
-      if (normalized.currentStage === "done") setViewAndUrl("summary");
+      if (normalized.currentStage === "done" && !forRole) setViewAndUrl("summary");
       return;
     }
 
@@ -167,7 +170,7 @@ export default function AdvisorPageInner() {
               const normalized = { ...serverState, currentStage: normalizeStage(serverState.currentStage) };
               saveAdvisorState(profileId, normalized);
               setAdvisorState(normalized);
-              if (normalized.currentStage === "done") setViewAndUrl("summary");
+              if (normalized.currentStage === "done" && !forRole) setViewAndUrl("summary");
               return;
             } catch { /* fall through */ }
           }
@@ -210,7 +213,8 @@ export default function AdvisorPageInner() {
           }
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setAccessChecked(true));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session?.user?.email, profileId]);
 
@@ -320,6 +324,12 @@ export default function AdvisorPageInner() {
       <AdvisorHomeButton />
     </>
   );
+
+  if (forRole && view === "interview") {
+    if (!accessChecked) return <div style={{ background: "var(--background)" }} className="min-h-screen " />;
+    if (!advisorState.isPremium) return wrap(<SummaryGate advisorState={advisorState} onUnlock={onUnlock} onBack={() => router.push("/tracker")} />);
+    return wrap(<MockInterviewTool advisorState={advisorState} forRole={forRole} onBack={() => router.push("/tracker")} onUpdate={onInterview} />);
+  }
 
   if (!advisorState.introDismissed) {
     return wrap(
