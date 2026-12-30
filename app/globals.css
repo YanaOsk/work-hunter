@@ -869,18 +869,18 @@ html.light .text-on-color { color: var(--accent-ink) !important; }
 /* Accent (yellow) used as a text colour: use the brand violet instead, it reads on white */
 html.light [style^="color: var(--accent)"], html.light [style*="; color: var(--accent)"] { color: #5B3BC9 !important; }
 
-/* ניווט בסגול של העיצוב החדש, בשני המצבים */
+/* ניווט בסגול של העיצוב החדש, בשני המצבים. טקסט לבן רק בפס עצמו (הילד הראשון), לא בתפריט הטלפון שנפתח מתחתיו */
 .nav-glass, html.light .nav-glass {
   background: #7B52E8 !important;
   backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
   box-shadow: none !important; border-color: rgba(255,255,255,0.12) !important;
 }
-.nav-glass > div :is(.text-white, .text-purple-400, .text-purple-300),
-html.light .nav-glass > div :is(.text-white, .text-purple-400, .text-purple-300) { color: #fff !important; }
-.nav-glass > div :is(.text-white\/70, .text-white\/80, .text-white\/60),
-html.light .nav-glass > div :is(.text-white\/70, .text-white\/80, .text-white\/60) { color: rgba(255,255,255,0.82) !important; }
-.nav-glass > div :is(.text-white\/70, .text-white\/80):hover,
-html.light .nav-glass > div :is(.text-white\/70, .text-white\/80):hover { color: #fff !important; }
+.nav-glass > div:where(:first-child) :is(.text-white, .text-purple-400, .text-purple-300),
+html.light .nav-glass > div:where(:first-child) :is(.text-white, .text-purple-400, .text-purple-300) { color: #fff !important; }
+.nav-glass > div:where(:first-child) :is(.text-white\/70, .text-white\/80, .text-white\/60),
+html.light .nav-glass > div:where(:first-child) :is(.text-white\/70, .text-white\/80, .text-white\/60) { color: rgba(255,255,255,0.82) !important; }
+.nav-glass > div:where(:first-child) :is(.text-white\/70, .text-white\/80):hover,
+html.light .nav-glass > div:where(:first-child) :is(.text-white\/70, .text-white\/80):hover { color: #fff !important; }
 .nav-glass > div [class*="bg-purple-500\/10"] { background: rgba(255,255,255,0.14) !important; border-color: rgba(255,255,255,0.3) !important; }
 /* התפריט שנפתח מהאווטר לבן במצב הבהיר, אז הטקסט בו כהה ולא לבן כמו בסרגל */
 html.light .nav-glass > div .auth-dropdown .text-white { color: #1D1438 !important; }
@@ -893,6 +893,6 @@ html.light .nav-glass > div .auth-dropdown .text-red-400\/80 { color: #C0262D !i
 html.light .nav-glass > div :is([style*="var(--accent)"], .text-on-color),
 .nav-glass > div [style*="var(--accent)"] *, html.light .nav-glass > div [style*="var(--accent)"] * { color: #1D1438 !important; }
 /* עיגול האווטר בניווט: צהוב, כדי שלא ייבלע בסגול */
-.nav-glass > div .rounded-full.bg-purple-600 { background: #F5CF47 !important; color: #1D1438 !important; }
+.nav-glass > div .rounded-full.bg-purple-600, html.light .nav-glass > div .rounded-full.bg-purple-600 { background: #F5CF47 !important; color: #1D1438 !important; }
 /* כפתורי מעבר צבע סגול: טקסט לבן */
 [class*="from-purple-"].text-white, html.light [class*="from-purple-"].text-white { color: #fff !important; }
