@@ -1,6 +1,6 @@
 export const maxDuration = 30;
 import { NextRequest, NextResponse } from "next/server";
-import nodemailer from "nodemailer";
+import { sendMail, usesResend } from "@/lib/mailer";
 import { JobResult } from "@/lib/types";
 import { canSeeJobs } from "@/lib/scoutAccess";
 
@@ -93,19 +93,11 @@ export async function POST(request: NextRequest) {
     const smtpUser = process.env.SMTP_USER;
     const smtpPass = process.env.SMTP_PASS;
 
-    if (!smtpHost || !smtpUser || !smtpPass) {
+    if (!usesResend() && (!smtpHost || !smtpUser || !smtpPass)) {
       return NextResponse.json({ sent: true, demo: true });
     }
 
-    const transporter = nodemailer.createTransport({
-      host: smtpHost,
-      port: Number(process.env.SMTP_PORT ?? 587),
-      secure: process.env.SMTP_SECURE === "true",
-      auth: { user: smtpUser, pass: smtpPass },
-    });
-
-    await transporter.sendMail({
-      from: `"Work Hunter Scout" <${smtpUser}>`,
+    await sendMail({
       to: toEmail,
       subject: isHe
         ? `Scout מצא ${jobs.length} משרות מותאמות לכם ✨`

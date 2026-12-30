@@ -48,14 +48,10 @@ export const authOptions: NextAuthOptions = {
               ON CONFLICT (email) DO NOTHING
             `;
             // fire-and-forget — don't block token creation on email delivery
-            import("./email").then(({ sendWelcomeEmail, sendAdminNotificationEmail }) =>
-              Promise.all([
-                sendWelcomeEmail(user.name ?? "", email),
-                sendAdminNotificationEmail(user.name ?? "", email),
-              ])
-            ).catch((emailErr) => {
-              console.error("[auth] email send failed:", emailErr);
-            });
+            const [{ sendWelcomeEmail, sendAdminNotificationEmail }, { mailInBackground }] = await Promise.all([import("./email"), import("./mailer")]);
+            const name = user.name ?? "";
+            mailInBackground("welcome", () => sendWelcomeEmail(name, email));
+            mailInBackground("admin notify", () => sendAdminNotificationEmail(name, email));
           } else {
             token.isNewUser = false;
           }

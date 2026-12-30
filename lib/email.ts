@@ -1,4 +1,4 @@
-import nodemailer from "nodemailer";
+import { sendMail, transport } from "./mailer";
 import type { Plan } from "./plans";
 
 export async function sendWelcomeEmail(name: string, email: string): Promise<void> {
@@ -12,13 +12,12 @@ export async function sendWelcomeEmail(name: string, email: string): Promise<voi
     <div style="color:#F5CF47;font-weight:800;font-size:18px">Work Hunter</div>
   </div>
   <div style="background:#1a1730;border:1px solid rgba(168,85,247,0.25);border-radius:24px;padding:36px 32px">
-    <h1 style="margin:0 0 12px;font-size:22px;font-weight:800">שלום ${firstName ? firstName : ""}! 👋</h1>
+    <h1 style="margin:0 0 12px;font-size:22px;font-weight:800">שלום ${escapeText(firstName)}! 👋</h1>
     <p style="color:rgba(240,240,245,0.65);line-height:1.6">ברוכים הבאים ל-Work Hunter — הסקאוט האישי שלכם לקריירה.<br>אנחנו כאן כדי לעזור לכם למצוא את המשרה הבאה.</p>
     <a href="${appUrl}" style="display:inline-block;margin-top:24px;background:#F5CF47;color:#1F1B10;font-weight:700;font-size:15px;padding:14px 32px;border-radius:12px;text-decoration:none">התחילו עכשיו ←</a>
   </div>
 </div></body></html>`;
-  await getTransporter().sendMail({
-    from: process.env.SMTP_FROM ?? "Work Hunter <noreply@workhunter.com>",
+  await sendMail({
     to: email,
     subject: "ברוך הבא ל-Work Hunter! 🎯",
     html,
@@ -26,10 +25,8 @@ export async function sendWelcomeEmail(name: string, email: string): Promise<voi
 }
 
 export async function sendAdminNotificationEmail(name: string, email: string): Promise<void> {
-  const adminEmail = process.env.SMTP_USER ?? process.env.SMTP_FROM;
-  if (!adminEmail) return;
-  await getTransporter().sendMail({
-    from: process.env.SMTP_FROM ?? "Work Hunter <noreply@workhunter.com>",
+  const adminEmail = TEAM_EMAIL;
+  await sendMail({
     to: adminEmail,
     subject: `[Work Hunter] משתמש חדש: ${name}`,
     text: `משתמש חדש נרשם:\nשם: ${name}\nאימייל: ${email}\nזמן: ${new Date().toISOString()}`,
@@ -38,21 +35,12 @@ export async function sendAdminNotificationEmail(name: string, email: string): P
 
 /** מייל ללקוח אחד. תשובות מגיעות לצוות. */
 export async function sendHtmlEmail(to: string, subject: string, html: string): Promise<void> {
-  await getTransporter().sendMail({ from: process.env.SMTP_FROM ?? "Work Hunter <noreply@workhunter.com>", to, replyTo: TEAM_EMAIL, subject, html });
+  await sendMail({ to, replyTo: TEAM_EMAIL, subject, html });
 }
 
 /** בודק חיבור והתחברות לשרת המייל, בלי לשלוח. */
 export async function verifyMail(): Promise<void> {
-  await getTransporter().verify();
-}
-
-function getTransporter() {
-  return nodemailer.createTransport({
-    host: process.env.SMTP_HOST ?? "smtp.gmail.com",
-    port: Number(process.env.SMTP_PORT ?? 587),
-    secure: process.env.SMTP_SECURE === "true",
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
-  });
+  await transport().verify();
 }
 
 export async function sendPasswordResetEmail(email: string, resetUrl: string): Promise<void> {
@@ -70,8 +58,7 @@ export async function sendPasswordResetEmail(email: string, resetUrl: string): P
     <p style="color:rgba(240,240,245,0.35);font-size:12px;margin-top:24px">אם לא ביקשת איפוס סיסמה, אפשר להתעלם ממייל זה.</p>
   </div>
 </div></body></html>`;
-  await getTransporter().sendMail({
-    from: process.env.SMTP_FROM ?? "Work Hunter <noreply@workhunter.com>",
+  await sendMail({
     to: email,
     subject: "איפוס סיסמה — Work Hunter",
     html,
@@ -88,8 +75,7 @@ function escapeText(s: string): string {
 
 /** התראה לצוות על פנייה חדשה מטופס "צור קשר". */
 export async function sendContactNotificationEmail(name: string, email: string, subject: string, message: string): Promise<void> {
-  await getTransporter().sendMail({
-    from: process.env.SMTP_FROM ?? "Work Hunter <noreply@workhunter.com>",
+  await sendMail({
     to: TEAM_EMAIL,
     replyTo: email,
     subject: `[Work Hunter] פנייה חדשה: ${subject || name}`,
@@ -108,8 +94,7 @@ export async function sendAdminPurchaseNotificationEmail(
   price: string,
 ): Promise<void> {
   const now = new Date().toLocaleString("he-IL", { timeZone: "Asia/Jerusalem" });
-  await getTransporter().sendMail({
-    from: process.env.SMTP_FROM ?? "Work Hunter <noreply@workhunter.com>",
+  await sendMail({
     to: TEAM_EMAIL,
     subject: `💰 רכישה חדשה: ${planNameHe} — ${userName}`,
     html: `<!DOCTYPE html>
@@ -154,8 +139,7 @@ export function buildLibraryAccessEmailHtml(name: string, link: string): string 
 }
 
 export async function sendLibraryAccessEmail(toEmail: string, toName: string, link: string): Promise<void> {
-  await getTransporter().sendMail({
-    from: process.env.SMTP_FROM ?? "Work Hunter <noreply@workhunter.com>",
+  await sendMail({
     to: toEmail,
     subject: "ספריית המדריכים של Work Hunter: הקישור שלך",
     html: buildLibraryAccessEmailHtml(toName, link),
@@ -256,8 +240,7 @@ export async function sendPurchaseConfirmationEmail(
 ): Promise<void> {
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || "https://work-hunter-five.vercel.app").replace(/\/$/, "");
   const html = buildWelcomeEmailHtml({ name: toName, plan, expiryDate, appUrl });
-  await getTransporter().sendMail({
-    from: process.env.SMTP_FROM ?? "Work Hunter <noreply@workhunter.com>",
+  await sendMail({
     to: toEmail,
     subject: "ברוכים הבאים ל-Work Hunter! המסלול שלכם פעיל",
     html,
@@ -269,8 +252,7 @@ export async function sendMonitorAlertEmail(issues: string[]): Promise<void> {
   const issuesHtml = issues
     .map((i) => `<li style="margin-bottom:8px;color:#f87171">${i}</li>`)
     .join("");
-  await getTransporter().sendMail({
-    from: process.env.SMTP_FROM ?? "Work Hunter <noreply@workhunter.com>",
+  await sendMail({
     to: ADMIN_EMAIL,
     subject: `[Work Hunter] התראת מערכת — ${issues.length} בעיה(ות) זוהו`,
     html: `<!DOCTYPE html>
@@ -299,8 +281,7 @@ export interface DailyStats {
 
 export async function sendDailyReportEmail(stats: DailyStats): Promise<void> {
   const now = new Date().toLocaleString("he-IL", { timeZone: "Asia/Jerusalem" });
-  await getTransporter().sendMail({
-    from: process.env.SMTP_FROM ?? "Work Hunter <noreply@workhunter.com>",
+  await sendMail({
     to: ADMIN_EMAIL,
     subject: `[Work Hunter] דוח יומי — ${new Date().toLocaleDateString("he-IL")}`,
     html: `<!DOCTYPE html>

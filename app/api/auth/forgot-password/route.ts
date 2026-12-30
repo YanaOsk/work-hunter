@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createPasswordResetToken } from "@/lib/users";
 import { sendPasswordResetEmail } from "@/lib/email";
+import { mailInBackground } from "@/lib/mailer";
 
 export async function POST(request: NextRequest) {
   try {
@@ -13,9 +14,8 @@ export async function POST(request: NextRequest) {
     if (token) {
       const appUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
       const resetUrl = `${appUrl}/auth/reset-password?token=${token}`;
-      sendPasswordResetEmail(email.trim().toLowerCase(), resetUrl).catch((e) =>
-        console.error("[forgot-password] email failed:", e)
-      );
+      const to = email.trim().toLowerCase();
+      mailInBackground("password reset", () => sendPasswordResetEmail(to, resetUrl));
     }
     // Always respond with success — don't reveal whether email exists
     return NextResponse.json({ success: true });

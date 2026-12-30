@@ -7,6 +7,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
 import { t } from "@/lib/i18n";
 import WelcomeModal from "@/components/WelcomeModal";
+import { suggestEmail } from "@/lib/emailAddress";
 import ConceptRobot from "@/components/home/ConceptRobot";
 
 type Tab = "signin" | "register";
@@ -192,6 +193,12 @@ function SignInContent() {
               autoComplete={tab === "register" ? "email" : "username"}
               className="w-full bg-white/5 border border-white/15 focus:border-purple-500 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none text-sm transition"
             />
+            {tab === "register" && suggestEmail(email) && (
+              <button type="button" onClick={() => { setEmail(suggestEmail(email)!); setError(""); }}
+                className="w-full min-h-11 text-start text-sm text-white/80 bg-purple-600/20 border border-purple-500/30 rounded-xl px-4 py-2">
+                {lang === "he" ? "התכוונתם ל-" : "Did you mean "}<b dir="ltr">{suggestEmail(email)}</b>{lang === "he" ? "? לחצו לתיקון" : "? Tap to fix"}
+              </button>
+            )}
             <div className="space-y-1">
               <input
                 type="password"
